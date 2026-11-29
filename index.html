@@ -1695,10 +1695,10 @@
       .operator-onboarding-heading h3 { margin:0 0 6px !important; padding:0 !important; border:0 !important; color:#152543 !important; font-size:24px; }
       .operator-onboarding-heading p { max-width:760px; margin:0; color:#64748b; line-height:1.55; }
       .operator-onboarding-tag { padding:7px 11px; border:1px solid #d7e3f5; border-radius:999px; background:#f1f6ff; color:#29446f; font-size:11px; font-weight:800; letter-spacing:.08em; white-space:nowrap; }
-      .operator-onboarding-card { max-width:900px; margin:0 0 24px; padding:clamp(18px,3vw,28px); border:1px solid #dce5f0; border-radius:18px; background:linear-gradient(145deg,#fff,#f8fbff); box-shadow:0 12px 32px rgba(21,37,67,.07); }
+      .operator-onboarding-card { max-width:1100px; margin:0 0 24px; padding:clamp(18px,3vw,28px); border:1px solid #dce5f0; border-radius:18px; background:linear-gradient(145deg,#fff,#f8fbff); box-shadow:0 12px 32px rgba(21,37,67,.07); }
       .operator-onboarding-card h4 { margin:0 0 7px; color:#152543; font-size:19px; }
       .operator-onboarding-intro { margin:0 0 18px; color:#64748b; font-size:13px; line-height:1.55; }
-      .operator-onboarding-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0 0 24px; padding:0; list-style:none; }
+      .operator-onboarding-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin:0 0 24px; padding:0; list-style:none; }
       .operator-onboarding-steps li { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 11px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; color:#64748b; font-size:12px; font-weight:700; }
       .operator-onboarding-steps li span { display:grid; place-items:center; width:25px; height:25px; flex:0 0 25px; border-radius:50%; background:#edf2f8; color:#475569; }
       .operator-onboarding-steps li[aria-current="step"] { border-color:#9bb4d8; background:#f1f6ff; color:#152543; }
@@ -1706,7 +1706,22 @@
       .operator-onboarding-form [data-onboarding-step] { min-height:190px; }
       .admin-content .operator-onboarding-form { max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
       .operator-onboarding-form label { display:block; margin:14px 0 6px; color:#344054; font-size:13px; font-weight:700; }
-      .operator-onboarding-form input:not([type="checkbox"]) { width:100%; max-width:620px; min-height:46px; margin:0; padding:11px 13px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#1e293b; font:inherit; }
+      .operator-onboarding-form input:not([type="checkbox"]), .operator-onboarding-form select, .operator-onboarding-form textarea { width:100%; min-height:46px; margin:0; padding:11px 13px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#1e293b; font:inherit; }
+      .operator-onboarding-form textarea { min-height:88px; resize:vertical; }
+      .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+      .operator-onboarding-field--wide { grid-column:1/-1; }
+      .operator-onboarding-section-title { margin:18px 0 0; padding-top:14px; border-top:1px solid #e5eaf1; color:#23446f; font-size:14px; }
+      .operator-onboarding-file { margin:0 0 14px; padding:14px; border:1px dashed #bdcde0; border-radius:12px; background:#fff; }
+      .operator-onboarding-file input { display:block; width:100%; margin-top:8px; }
+      .operator-onboarding-file small { display:block; margin-top:5px; color:#718096; line-height:1.45; }
+      .operator-onboarding-confirm input { width:17px; min-height:17px; }
+      .operator-onboarding-modal { position:fixed; inset:0; z-index:10020; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.58); }
+      .operator-onboarding-modal[hidden] { display:none; }
+      .operator-onboarding-modal-card { width:min(760px,100%); max-height:min(85vh,900px); overflow:auto; padding:24px; border-radius:18px; background:#fff; box-shadow:0 24px 80px rgba(15,23,42,.25); }
+      .operator-onboarding-modal-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .operator-onboarding-modal-card dl div,.operator-onboarding-modal-doc { padding:12px; border:1px solid #e5eaf1; border-radius:10px; overflow-wrap:anywhere; }
+      .operator-onboarding-modal-card dt { color:#718096; font-size:12px; font-weight:700; }
+      .operator-onboarding-modal-card dd { margin:4px 0 0; color:#1e2a3d; font-size:13px; font-weight:700; }
       .operator-onboarding-help { max-width:620px; margin:8px 0 0; color:#718096; font-size:12px; line-height:1.55; }
       .operator-onboarding-review { display:grid; gap:9px; max-width:620px; margin:14px 0; }
       .operator-onboarding-review div { display:grid; grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr); gap:12px; padding:11px 13px; border:1px solid #e5eaf1; border-radius:10px; background:#fff; }
@@ -1722,9 +1737,11 @@
       .operator-onboarding-actions .operator-onboarding-spacer { flex:1; }
       @media(max-width:640px) {
         .operator-onboarding-heading { flex-direction:column; }
-        .operator-onboarding-steps { grid-template-columns:1fr; }
+        .operator-onboarding-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .operator-onboarding-form [data-onboarding-step] { min-height:0; }
         .operator-onboarding-review div { grid-template-columns:1fr; gap:4px; }
+        .operator-onboarding-grid,.operator-onboarding-modal-card dl { grid-template-columns:1fr; }
+        .operator-onboarding-field--wide { grid-column:auto; }
         .operator-onboarding-actions { flex-wrap:wrap; }
         .operator-onboarding-actions button { flex:1 1 auto; }
         .operator-onboarding-actions .operator-onboarding-spacer { display:none; }
@@ -5627,53 +5644,102 @@
               <div class="operator-onboarding-heading">
                 <div>
                   <h3>Operator onboarding</h3>
-                  <p>Create an operator profile in three steps. New profiles stay inactive until the business details are checked and the matching Supabase sign-in account is ready.</p>
+                  <p>Collect the operator’s legal and service profile, owner contacts, KYC, settlement bank details and supporting documents. New profiles stay inactive until KYC is verified and sign-in access is ready.</p>
                 </div>
                 <span class="operator-onboarding-tag">ADMIN WORKFLOW</span>
               </div>
               <section class="operator-onboarding-card" aria-labelledby="operatorOnboardingTitle">
-                <h4 id="operatorOnboardingTitle">Start an operator profile</h4>
-                <p class="operator-onboarding-intro">Use the operator or company name, then add the primary contact details used for operator access.</p>
+                <h4 id="operatorOnboardingTitle">Start operator onboarding</h4>
+                <p class="operator-onboarding-intro">Keep the company, owner, service and settlement details handy. You can review everything before saving the inactive profile.</p>
                 <form id="currentOperatorForm" class="operator-onboarding-form" novalidate>
                   <ol class="operator-onboarding-steps" aria-label="Operator onboarding steps">
-                    <li data-onboarding-indicator="1" aria-current="step"><span>1</span> Business</li>
-                    <li data-onboarding-indicator="2"><span>2</span> Contact</li>
-                    <li data-onboarding-indicator="3"><span>3</span> Review</li>
+                    <li data-onboarding-indicator="1" aria-current="step"><span>1</span> Business &amp; service</li>
+                    <li data-onboarding-indicator="2"><span>2</span> Owner &amp; contacts</li>
+                    <li data-onboarding-indicator="3"><span>3</span> KYC &amp; bank</li>
+                    <li data-onboarding-indicator="4"><span>4</span> Documents</li>
+                    <li data-onboarding-indicator="5"><span>5</span> Review</li>
                   </ol>
                   <div data-onboarding-step="1">
-                    <h4>Business details</h4>
-                    <label for="currentOperatorName">Operator or company name</label>
-                    <input id="currentOperatorName" name="operator_name" type="text" autocomplete="organization" maxlength="120" required />
-                    <p class="operator-onboarding-help">Enter the name that should appear in BusTrip operator records and fleet management.</p>
+                    <h4>Operator, company &amp; bus service</h4>
+                    <p class="operator-onboarding-intro">Record the registered business identity and how its bus services operate.</p>
+                    <div class="operator-onboarding-grid">
+                      <div><label for="currentOperatorName">Operator/display name *</label><input id="currentOperatorName" name="operator_name" data-onboarding-field type="text" autocomplete="organization" maxlength="120" required /></div>
+                      <div><label for="operatorLegalName">Registered legal name *</label><input id="operatorLegalName" data-onboarding-field name="legal_name" type="text" maxlength="160" required /></div>
+                      <div><label for="operatorBrandName">Brand name</label><input id="operatorBrandName" data-onboarding-field name="brand_name" type="text" maxlength="120" /></div>
+                      <div><label for="operatorBusinessType">Business constitution *</label><select id="operatorBusinessType" data-onboarding-field name="business_type" required><option value="">Select business type</option><option>Proprietorship</option><option>Partnership</option><option>Limited Liability Partnership</option><option>Private Limited Company</option><option>Public Limited Company</option><option>Other</option></select></div>
+                      <div><label for="operatorRegistrationId">CIN / LLPIN / registration number</label><input id="operatorRegistrationId" data-onboarding-field name="registration_id" maxlength="40" /></div>
+                      <div><label for="operatorEstablishedYear">Year established</label><input id="operatorEstablishedYear" data-onboarding-field name="established_year" type="number" min="1900" max="2026" inputmode="numeric" /></div>
+                      <div><label for="currentOperatorPhone">Business contact phone *</label><input id="currentOperatorPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /></div>
+                      <div><label for="currentOperatorEmail">Operator sign-in email *</label><input id="currentOperatorEmail" name="email" type="email" autocomplete="email" maxlength="254" required /></div>
+                      <div><label for="operatorFleetSize">Current bus fleet size *</label><input id="operatorFleetSize" data-onboarding-field name="fleet_size" type="number" min="1" max="10000" required /></div>
+                      <div><label for="operatorWebsite">Website</label><input id="operatorWebsite" data-onboarding-field name="website" type="url" placeholder="https://" maxlength="200" /></div>
+                      <div><label for="operatorServiceModel">Service model *</label><select id="operatorServiceModel" data-onboarding-field name="service_model" required><option value="">Select service model</option><option>Scheduled routes</option><option>Charter / contract</option><option>Scheduled and charter</option></select></div>
+                      <div><label for="operatorBusTypes">Bus types and services *</label><input id="operatorBusTypes" data-onboarding-field name="bus_service_types" maxlength="240" required placeholder="AC seater, non-AC sleeper, Volvo, etc." /></div>
+                      <div class="operator-onboarding-field--wide"><label for="operatorServiceRegions">Operating cities / states *</label><textarea id="operatorServiceRegions" data-onboarding-field name="operating_regions" maxlength="800" required placeholder="e.g. Madhya Pradesh: Rewa, Shahdol, Bhopal"></textarea></div>
+                      <div class="operator-onboarding-field--wide"><label for="operatorBusinessAddress">Registered office address *</label><textarea id="operatorBusinessAddress" data-onboarding-field name="registered_address" autocomplete="street-address" maxlength="500" required></textarea></div>
+                    </div>
+                    <p class="operator-onboarding-help">The sign-in email must match the Supabase Auth account that will access BusTrip Operator.</p>
                   </div>
                   <div data-onboarding-step="2" hidden>
-                    <h4>Primary contact</h4>
-                    <label for="currentOperatorPhone">Contact phone</label>
-                    <input id="currentOperatorPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
-                    <label for="currentOperatorEmail">Operator sign-in email</label>
-                    <input id="currentOperatorEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
-                    <p class="operator-onboarding-help">The email must match the Supabase Auth user that will sign in to BusTrip Operator.</p>
+                    <h4>Owner, authorised person &amp; operating contacts</h4>
+                    <div class="operator-onboarding-grid">
+                      <div><label for="operatorOwnerName">Owner / authorised person full name *</label><input id="operatorOwnerName" data-onboarding-field name="owner_name" autocomplete="name" maxlength="120" required /></div>
+                      <div><label for="operatorOwnerRole">Role / designation *</label><input id="operatorOwnerRole" data-onboarding-field name="owner_role" maxlength="80" required placeholder="Owner, Partner, Director" /></div>
+                      <div><label for="operatorOwnerPhone">Owner mobile *</label><input id="operatorOwnerPhone" data-onboarding-field name="owner_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /></div>
+                      <div><label for="operatorOwnerEmail">Owner email *</label><input id="operatorOwnerEmail" data-onboarding-field name="owner_email" type="email" autocomplete="email" maxlength="254" required /></div>
+                      <div><label for="operatorOwnerDob">Owner date of birth</label><input id="operatorOwnerDob" data-onboarding-field name="owner_dob" type="date" /></div>
+                      <div><label for="operatorEmergencyPhone">Alternate / emergency phone</label><input id="operatorEmergencyPhone" data-onboarding-field name="emergency_phone" type="tel" inputmode="tel" maxlength="30" /></div>
+                      <h5 class="operator-onboarding-section-title operator-onboarding-field--wide">Day-to-day service contact</h5>
+                      <div><label for="operatorOpsContactName">Operations contact name *</label><input id="operatorOpsContactName" data-onboarding-field name="operations_contact_name" maxlength="120" required /></div>
+                      <div><label for="operatorOpsContactPhone">Operations contact phone *</label><input id="operatorOpsContactPhone" data-onboarding-field name="operations_contact_phone" type="tel" inputmode="tel" maxlength="30" required /></div>
+                      <div><label for="operatorOpsContactEmail">Operations contact email</label><input id="operatorOpsContactEmail" data-onboarding-field name="operations_contact_email" type="email" maxlength="254" /></div>
+                      <div class="operator-onboarding-field--wide"><label for="operatorOwnerAddress">Owner residential address *</label><textarea id="operatorOwnerAddress" data-onboarding-field name="owner_address" autocomplete="street-address" maxlength="500" required></textarea></div>
+                    </div>
                   </div>
                   <div data-onboarding-step="3" hidden>
-                    <h4>Review and save</h4>
-                    <dl class="operator-onboarding-review">
-                      <div><dt>Operator</dt><dd id="operatorOnboardingReviewName">—</dd></div>
-                      <div><dt>Phone</dt><dd id="operatorOnboardingReviewPhone">—</dd></div>
-                      <div><dt>Sign-in email</dt><dd id="operatorOnboardingReviewEmail">—</dd></div>
-                    </dl>
-                    <div class="operator-onboarding-notice"><strong>Before activation:</strong> verify the operator details and create the matching Supabase Auth user. This form saves the profile as inactive; it does not create or email login credentials.</div>
-                    <label class="operator-onboarding-confirm"><input id="operatorOnboardingConfirm" type="checkbox" required /> I understand this new profile remains inactive until access is set up and verified.</label>
+                    <h4>Tax identity, KYC &amp; bank settlement</h4>
+                    <p class="operator-onboarding-intro">Bank details are used for operator settlement. Verify the account holder and IFSC before activation.</p>
+                    <div class="operator-onboarding-grid">
+                      <div><label for="operatorBusinessPan">Business PAN *</label><input id="operatorBusinessPan" data-onboarding-field name="business_pan" maxlength="10" required placeholder="ABCDE1234F" /></div>
+                      <div><label for="operatorOwnerPan">Owner / authorised person PAN *</label><input id="operatorOwnerPan" data-onboarding-field name="owner_pan" maxlength="10" required placeholder="ABCDE1234F" /></div>
+                      <div><label for="operatorGstin">GSTIN</label><input id="operatorGstin" data-onboarding-field name="gstin" maxlength="15" placeholder="15-character GSTIN" /></div>
+                      <div><label for="operatorBankName">Bank name *</label><input id="operatorBankName" data-onboarding-field name="bank_name" maxlength="100" required /></div>
+                      <div><label for="operatorAccountHolder">Bank account holder name *</label><input id="operatorAccountHolder" data-onboarding-field name="account_holder" maxlength="120" required /></div>
+                      <div><label for="operatorAccountType">Account type *</label><select id="operatorAccountType" data-onboarding-field name="account_type" required><option value="">Select account type</option><option>Current</option><option>Savings</option></select></div>
+                      <div><label for="operatorAccountNumber">Bank account number *</label><input id="operatorAccountNumber" data-onboarding-field name="account_number" type="password" inputmode="numeric" autocomplete="off" maxlength="34" required /></div>
+                      <div><label for="operatorAccountNumberConfirm">Confirm account number *</label><input id="operatorAccountNumberConfirm" name="account_number_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="34" required /></div>
+                      <div><label for="operatorIfsc">IFSC *</label><input id="operatorIfsc" data-onboarding-field name="ifsc" autocapitalize="characters" maxlength="11" required placeholder="SBIN0001234" /></div>
+                      <div><label for="operatorBankBranch">Branch</label><input id="operatorBankBranch" data-onboarding-field name="bank_branch" maxlength="100" /></div>
+                    </div>
+                    <p class="operator-onboarding-help">Collect only the bank details needed for settlements. Never request card PIN, CVV, OTP, UPI PIN or net-banking password.</p>
+                  </div>
+                  <div data-onboarding-step="4" hidden>
+                    <h4>Upload verification documents</h4>
+                    <p class="operator-onboarding-intro">Documents are stored in a private bucket. PDF, JPG, PNG or WEBP, up to 8 MB per file. PAN and bank proof are required before review.</p>
+                    <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" required /><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN *</label><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" required /><small>Used to verify the authorised person listed above.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" required /><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocRegistration">Business registration certificate</label><input id="operatorDocRegistration" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="registration" /><small>Required for registered entities when applicable.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocGst">GST registration certificate</label><input id="operatorDocGst" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="gst_certificate" /><small>Upload if the operator is GST registered.</small></div>
+                  </div>
+                  <div data-onboarding-step="5" hidden>
+                    <h4>Review &amp; save pending operator</h4>
+                    <p class="operator-onboarding-intro">Check the profile, bank settlement information and uploaded evidence before saving.</p>
+                    <dl id="operatorOnboardingReview" class="operator-onboarding-review"></dl>
+                    <div class="operator-onboarding-notice"><strong>Before activation:</strong> verify identity, legal and bank details, then create the matching sign-in account. This form saves the operator as inactive and does not create login credentials.</div>
+                    <label class="operator-onboarding-confirm"><input id="operatorOnboardingConfirm" type="checkbox" required /> I confirm the information was provided for operator onboarding and will be verified before activation.</label>
                   </div>
                   <div class="operator-onboarding-actions">
                     <button id="operatorOnboardingBack" type="button" hidden>Back</button>
                     <span class="operator-onboarding-spacer"></span>
-                    <button id="operatorOnboardingNext" type="button">Continue to contact</button>
+                    <button id="operatorOnboardingNext" type="button">Continue</button>
                     <button id="operatorOnboardingSubmit" type="submit" hidden>Save pending operator</button>
                   </div>
                 </form>
               </section>
+              <div id="operatorOnboardingDetailsModal" class="operator-onboarding-modal" hidden role="dialog" aria-modal="true" aria-labelledby="operatorDetailsModalTitle"><section class="operator-onboarding-modal-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 id="operatorDetailsModalTitle">Operator onboarding details</h3><button type="button" id="operatorOnboardingDetailsClose" class="row-action">Close</button></div><div id="operatorOnboardingDetailsContent"></div></section></div>
               <h4>Operator records</h4>
-              <p class="operator-onboarding-intro">Approve an inactive profile only after its contact details and sign-in account are ready.</p>
+              <p class="operator-onboarding-intro">Review the saved documents and mark KYC verified before activation. Sign-in credentials must be provisioned separately.</p>
               <div id="currentOperators"></div>
             </div>
 
@@ -10500,7 +10566,7 @@
           const isFare = id === "currentTripFares";
           const labels =
             id === "currentOperators"
-              ? ["Operator", "Phone", "Email", "Status", "Action"]
+              ? ["Operator", "Phone", "Email", "Status", "Onboarding", "Action"]
               : id === "currentBuses"
                 ? [
                     "Bus Name",
@@ -10544,6 +10610,7 @@
                 x.phone || "—",
                 x.email || "—",
                 x.active ? "Active" : "Inactive",
+                x.app_operator_onboarding?.[0]?.status?.replaceAll("_", " ") || "Not started",
               ];
             else if (id === "currentBuses")
               cells = [
@@ -10596,16 +10663,66 @@
             });
             const td = document.createElement("td");
             td.className = "action-cell";
+            if (id === "currentOperators") {
+              const view = document.createElement("button");
+              view.type = "button";
+              view.className = "row-action";
+              view.textContent = "View onboarding";
+              view.onclick = async () => {
+                try {
+                  const saved = await req("app_operator_onboarding?select=details,documents,status,updated_at&operator_id=eq." + enc(x.id));
+                  const record = Array.isArray(saved) ? saved[0] : null;
+                  if (!record) { msg("No onboarding details have been saved for this operator yet.", true); return; }
+                  const modal = $a("operatorOnboardingDetailsModal"), content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
+                  content.replaceChildren();
+                  const status = document.createElement("p"); status.className = "operator-onboarding-notice"; status.textContent = "Review status: " + (record.status || "pending_review").replaceAll("_", " ") + " · Updated " + new Date(record.updated_at).toLocaleString(); content.appendChild(status);
+                  if (record.review_note) { const note = document.createElement("p"); note.textContent = "Review note: " + record.review_note; content.appendChild(note); }
+                  const dl = document.createElement("dl");
+                  Object.entries(details).forEach(([key, value]) => { if (value === null || value === "" || key === "account_number_confirm") return; const box = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); dd.textContent = String(value); box.append(dt, dd); dl.appendChild(box); });
+                  content.appendChild(dl);
+                  const docsHeading = document.createElement("h4"); docsHeading.textContent = "Verification documents"; content.appendChild(docsHeading);
+                  for (const doc of (record.documents || [])) {
+                    const item = document.createElement("div"); item.className = "operator-onboarding-modal-doc";
+                    const link = document.createElement("a"); link.textContent = (doc.label || onboardingDocumentLabels[doc.type] || "Document") + " · " + doc.file_name; link.href = "#"; link.rel = "noopener"; link.target = "_blank";
+                    link.onclick = async (click) => { click.preventDefault(); const popup = window.open("about:blank", "_blank"); try { const signed = await adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + doc.path.split("/").map(encodeURIComponent).join("/"), { method: "POST", body: JSON.stringify({ expiresIn: 3600 }) }); const target = signed.signedURL || signed.signedUrl; if (!target) throw new Error("Signed document link was not returned."); const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/, "") + target; if (popup) popup.location = url; else link.href = url; } catch (error) { popup?.close(); msg("Could not open document: " + error.message, true); } };
+                    item.appendChild(link); content.appendChild(item);
+                  }
+                  if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; content.appendChild(empty); }
+                  const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
+                  const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.textContent = "Mark KYC verified";
+                  verifyProfile.onclick = async () => {
+                    const requiredFields = ["legal_name", "business_type", "owner_name", "business_pan", "owner_pan", "bank_name", "account_holder", "account_number", "ifsc", "operating_regions", "registered_address", "service_model", "bus_service_types"];
+                    const requiredDocs = ["business_pan", "owner_pan", "bank_proof"];
+                    if (requiredFields.some((key) => !details[key]) || requiredDocs.some((key) => !(record.documents || []).some((doc) => doc.type === key))) { msg("Complete all required profile, bank and KYC document fields before marking verified.", true); return; }
+                    try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); modal.hidden = true; } catch (error) { msg("Could not update KYC status: " + error.message, true); }
+                  };
+                  const requestChanges = document.createElement("button"); requestChanges.type = "button"; requestChanges.className = "danger"; requestChanges.textContent = "Request changes";
+                  requestChanges.onclick = async () => { const note = prompt("Tell the operator what needs correction:"); if (!note?.trim()) return; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: note.trim(), updated_at: new Date().toISOString() }) }); msg("Changes requested and recorded."); await loadAll(); modal.hidden = true; } catch (error) { msg("Could not record the review note: " + error.message, true); } };
+                  reviewActions.append(verifyProfile, requestChanges); content.appendChild(reviewActions);
+                  modal.hidden = false;
+                } catch (error) { msg("Could not load onboarding details: " + error.message, true); }
+              };
+              td.appendChild(view);
+            }
             const edit = document.createElement("button");
             edit.type = "button";
             edit.className = "row-action";
             edit.textContent = id === "currentTripsAdmin" ? "Details" : "Edit";
-            edit.onclick = () => {
+            edit.onclick = async () => {
               if (id === "currentOperators") {
+                let onboarding = null;
+                try {
+                  const saved = await req("app_operator_onboarding?select=details,documents,status&operator_id=eq." + enc(x.id));
+                  onboarding = Array.isArray(saved) ? saved[0] : null;
+                } catch (error) { msg("Could not load private onboarding details: " + error.message, true); return; }
                 editingOperatorId = x.id;
                 $a("currentOperatorName").value = x.operator_name || "";
                 $a("currentOperatorPhone").value = x.phone || "";
                 $a("currentOperatorEmail").value = x.email || "";
+                const profile = onboarding?.details || {};
+                $a("currentOperatorForm").querySelectorAll("[data-onboarding-field]").forEach((field) => { field.value = profile[field.name] ?? ""; });
+                $a("operatorAccountNumberConfirm").value = profile.account_number || "";
+                operatorOnboardingExistingDocs = onboarding?.documents || [];
                 setOperatorOnboardingStep(1);
                 $a("currentOperatorForm").scrollIntoView({
                   behavior: "smooth",
@@ -10687,7 +10804,11 @@
               approve.className = "row-action";
               approve.textContent = "Approve & activate";
               approve.onclick = async () => {
-                if (!confirm("Activate this operator? Verify the contact details and create the matching Supabase Auth account first.")) return;
+                try {
+                  const onboarding = await req("app_operator_onboarding?select=status&operator_id=eq." + enc(x.id));
+                  if (!Array.isArray(onboarding) || onboarding[0]?.status !== "verified") { msg("Review and mark the operator's KYC verified before activation.", true); return; }
+                } catch (error) { msg("Could not verify onboarding status: " + error.message, true); return; }
+                if (!confirm("Activate this KYC-verified operator? Create the matching Supabase Auth account first.")) return;
                 approve.disabled = true;
                 try {
                   await req("app_operators?id=eq." + enc(x.id), {
@@ -10775,7 +10896,7 @@
           el.appendChild(wrap);
           const queryFor = () => {
             const queries = {
-              currentOperators: "app_operators?select=id,operator_name,phone,email,active&order=operator_name",
+              currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status)&order=operator_name",
               currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,active&order=bus_name",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
@@ -11394,88 +11515,127 @@ if (recentContainer) {
             });
         };
         let operatorOnboardingStep = 1;
+        let operatorOnboardingExistingDocs = [];
+        const onboardingDocumentLabels = { business_pan: "Business PAN", owner_pan: "Owner PAN", bank_proof: "Bank proof", registration: "Registration certificate", gst_certificate: "GST certificate" };
+        function onboardingProfile() {
+          const profile = {};
+          $a("currentOperatorForm")?.querySelectorAll("[data-onboarding-field]").forEach((field) => {
+            profile[field.name] = field.value.trim();
+          });
+          profile.established_year = profile.established_year ? Number(profile.established_year) : null;
+          profile.fleet_size = profile.fleet_size ? Number(profile.fleet_size) : null;
+          profile.business_pan = (profile.business_pan || "").toUpperCase();
+          profile.owner_pan = (profile.owner_pan || "").toUpperCase();
+          profile.gstin = (profile.gstin || "").toUpperCase();
+          profile.ifsc = (profile.ifsc || "").toUpperCase();
+          return profile;
+        }
+        function renderOperatorOnboardingReview() {
+          const out = $a("operatorOnboardingReview");
+          if (!out) return;
+          const profile = onboardingProfile();
+          const account = profile.account_number || "";
+          const rows = [
+            ["Operator", profile.operator_name], ["Legal business", profile.legal_name], ["Business type", profile.business_type], ["Registration", profile.registration_id], ["Service model and fleet", [profile.service_model, profile.bus_service_types, profile.fleet_size ? profile.fleet_size + " buses" : ""].filter(Boolean).join(" · ")],
+            ["Business phone", $a("currentOperatorPhone").value.trim()], ["Sign-in email", $a("currentOperatorEmail").value.trim()], ["Service area", profile.operating_regions], ["Fleet size", profile.fleet_size],
+            ["Owner / authorised person", profile.owner_name], ["Owner role", profile.owner_role], ["Owner phone and email", [profile.owner_phone, profile.owner_email].filter(Boolean).join(" · ")], ["Operations contact", [profile.operations_contact_name, profile.operations_contact_phone, profile.operations_contact_email].filter(Boolean).join(" · ")],
+            ["Business PAN", profile.business_pan], ["Owner PAN", profile.owner_pan], ["GSTIN", profile.gstin], ["Bank", [profile.bank_name, profile.bank_branch].filter(Boolean).join(" · ")], ["Account holder", profile.account_holder], ["Account number", account ? "••••" + account.slice(-4) : "—"], ["IFSC", profile.ifsc],
+            ["Documents", operatorOnboardingDocumentInputs().map((input) => input.files?.[0]?.name || operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument)?.file_name || "").filter(Boolean).join(", ") || "No documents selected"],
+          ];
+          out.replaceChildren(...rows.map(([label, value]) => { const item = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = label; dd.textContent = String(value || "—"); item.append(dt, dd); return item; }));
+        }
+        function operatorOnboardingDocumentInputs() { return [...($a("currentOperatorForm")?.querySelectorAll("[data-operator-document]") || [])]; }
         function setOperatorOnboardingStep(step) {
           const form = $a("currentOperatorForm");
           if (!form) return;
-          operatorOnboardingStep = Math.max(1, Math.min(3, step));
-          form.querySelectorAll("[data-onboarding-step]").forEach((panel) => {
-            panel.hidden = Number(panel.dataset.onboardingStep) !== operatorOnboardingStep;
-          });
-          form.querySelectorAll("[data-onboarding-indicator]").forEach((item) => {
-            if (Number(item.dataset.onboardingIndicator) === operatorOnboardingStep) item.setAttribute("aria-current", "step");
-            else item.removeAttribute("aria-current");
-          });
-          const next = $a("operatorOnboardingNext");
-          const back = $a("operatorOnboardingBack");
-          const submit = $a("operatorOnboardingSubmit");
-          if (next) {
-            next.hidden = operatorOnboardingStep === 3;
-            next.textContent = operatorOnboardingStep === 1 ? "Continue to contact" : "Review details";
-          }
+          operatorOnboardingStep = Math.max(1, Math.min(5, step));
+          form.querySelectorAll("[data-onboarding-step]").forEach((panel) => { panel.hidden = Number(panel.dataset.onboardingStep) !== operatorOnboardingStep; });
+          form.querySelectorAll("[data-onboarding-indicator]").forEach((item) => { if (Number(item.dataset.onboardingIndicator) === operatorOnboardingStep) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current"); });
+          const next = $a("operatorOnboardingNext"), back = $a("operatorOnboardingBack"), submit = $a("operatorOnboardingSubmit");
+          if (next) { next.hidden = operatorOnboardingStep === 5; next.textContent = ["", "Continue to owner", "Continue to KYC & bank", "Continue to documents", "Review details"][operatorOnboardingStep] || "Continue"; }
           if (back) back.hidden = operatorOnboardingStep === 1;
-          if (submit) {
-            submit.hidden = operatorOnboardingStep !== 3;
-            submit.textContent = editingOperatorId ? "Update operator details" : "Save pending operator";
-          }
-          if (operatorOnboardingStep === 3) {
-            $a("operatorOnboardingReviewName").textContent = $a("currentOperatorName").value.trim() || "—";
-            $a("operatorOnboardingReviewPhone").textContent = $a("currentOperatorPhone").value.trim() || "—";
-            $a("operatorOnboardingReviewEmail").textContent = $a("currentOperatorEmail").value.trim() || "—";
-          }
+          if (submit) { submit.hidden = operatorOnboardingStep !== 5; submit.textContent = editingOperatorId ? "Save operator details" : "Save pending operator"; }
+          if (operatorOnboardingStep === 5) renderOperatorOnboardingReview();
         }
-        function advanceOperatorOnboarding() {
-          const form = $a("currentOperatorForm");
-          const panel = form?.querySelector(`[data-onboarding-step="${operatorOnboardingStep}"]`);
-          if (!panel) return;
-          for (const input of panel.querySelectorAll("input[required]")) {
-            if (!input.reportValidity()) return;
+        function validateOperatorOnboardingStep() {
+          const form = $a("currentOperatorForm"), panel = form?.querySelector(`[data-onboarding-step="${operatorOnboardingStep}"]`);
+          if (!panel) return false;
+          for (const field of panel.querySelectorAll("input[required],select[required],textarea[required]")) if (!field.reportValidity()) return false;
+          if (operatorOnboardingStep === 3) {
+            const account = $a("operatorAccountNumber"), confirm = $a("operatorAccountNumberConfirm");
+            if (account.value.trim() !== confirm.value.trim()) { confirm.setCustomValidity("Account numbers do not match."); confirm.reportValidity(); confirm.setCustomValidity(""); return false; }
+            if (!/^[0-9]{6,34}$/.test(account.value.trim())) { account.setCustomValidity("Enter a bank account number using 6 to 34 digits."); account.reportValidity(); account.setCustomValidity(""); return false; }
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test($a("operatorBusinessPan").value.trim().toUpperCase()) || !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test($a("operatorOwnerPan").value.trim().toUpperCase())) { msg("Enter valid 10-character PAN numbers.", true); return false; }
+            const gstin = $a("operatorGstin").value.trim().toUpperCase();
+            if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) { $a("operatorGstin").setCustomValidity("Enter a valid 15-character GSTIN."); $a("operatorGstin").reportValidity(); $a("operatorGstin").setCustomValidity(""); return false; }
+            const ifsc = $a("operatorIfsc").value.trim().toUpperCase();
+            if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) { $a("operatorIfsc").setCustomValidity("Enter a valid 11-character IFSC."); $a("operatorIfsc").reportValidity(); $a("operatorIfsc").setCustomValidity(""); return false; }
           }
-          setOperatorOnboardingStep(operatorOnboardingStep + 1);
+          if (operatorOnboardingStep === 4) {
+            for (const input of operatorOnboardingDocumentInputs()) {
+              const selected = input.files?.[0], hasExisting = operatorOnboardingExistingDocs.some((doc) => doc.type === input.dataset.operatorDocument);
+              if (input.dataset.required === "true" && !selected && !hasExisting) { msg((onboardingDocumentLabels[input.dataset.operatorDocument] || "Required document") + " is required.", true); input.focus(); return false; }
+              if (selected && selected.size > 8 * 1024 * 1024) { msg(selected.name + " exceeds the 8 MB file limit.", true); input.focus(); return false; }
+              if (selected && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(selected.type)) { msg("Upload a PDF, JPG, PNG or WEBP document.", true); input.focus(); return false; }
+            }
+          }
+          return true;
+        }
+        function advanceOperatorOnboarding() { if (validateOperatorOnboardingStep()) setOperatorOnboardingStep(operatorOnboardingStep + 1); }
+        async function uploadOperatorOnboardingDocument(operatorId, input) {
+          const file = input.files?.[0];
+          if (!file) return operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument) || null;
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "document";
+          const objectPath = `${operatorId}/${input.dataset.operatorDocument}/${Date.now()}_${safeName}`;
+          await adminBusRequest(`/storage/v1/object/operator-onboarding/${objectPath.split("/").map(encodeURIComponent).join("/")}`, { method: "POST", headers: { "Content-Type": file.type, "x-upsert": "false" }, body: file });
+          return { type: input.dataset.operatorDocument, label: onboardingDocumentLabels[input.dataset.operatorDocument], file_name: file.name, content_type: file.type, size: file.size, path: objectPath, uploaded_at: new Date().toISOString() };
         }
         $a("operatorOnboardingNext")?.addEventListener("click", advanceOperatorOnboarding);
         $a("operatorOnboardingBack")?.addEventListener("click", () => setOperatorOnboardingStep(operatorOnboardingStep - 1));
+        operatorOnboardingDocumentInputs().forEach((input) => { input.dataset.required = ["business_pan", "owner_pan", "bank_proof"].includes(input.dataset.operatorDocument) ? "true" : "false"; input.addEventListener("change", renderOperatorOnboardingReview); });
+        $a("operatorOnboardingDetailsClose")?.addEventListener("click", () => { $a("operatorOnboardingDetailsModal").hidden = true; });
+        $a("operatorOnboardingDetailsModal")?.addEventListener("click", (event) => { if (event.target === $a("operatorOnboardingDetailsModal")) $a("operatorOnboardingDetailsModal").hidden = true; });
         setOperatorOnboardingStep(1);
         $a("currentOperatorForm")?.addEventListener("submit", async (event) => {
           event.preventDefault();
-          if (operatorOnboardingStep < 3) {
-            advanceOperatorOnboarding();
-            return;
-          }
-          const form = $a("currentOperatorForm");
-          const reviewPanel = form.querySelector('[data-onboarding-step="' + operatorOnboardingStep + '"]');
-          for (const input of reviewPanel.querySelectorAll("input[required]")) {
-            if (!input.reportValidity()) return;
-          }
+          if (operatorOnboardingStep < 5) { advanceOperatorOnboarding(); return; }
+          if (!validateOperatorOnboardingStep()) return;
           const submit = $a("operatorOnboardingSubmit");
           if (submit.disabled) return;
           submit.disabled = true;
-          const isNewOperator = !editingOperatorId;
-          const payload = {
-            operator_name: $a("currentOperatorName").value.trim(),
-            phone: $a("currentOperatorPhone").value.trim(),
-            email: $a("currentOperatorEmail").value.trim(),
-          };
-          if (isNewOperator) payload.active = false;
+          const wasNewOperator = !editingOperatorId;
+          const payload = { operator_name: $a("currentOperatorName").value.trim(), phone: $a("currentOperatorPhone").value.trim(), email: $a("currentOperatorEmail").value.trim() };
+          if (wasNewOperator) payload.active = false;
           try {
-            await req(
-              editingOperatorId ? "app_operators?id=eq." + enc(editingOperatorId) : "app_operators",
-              {
-                method: editingOperatorId ? "PATCH" : "POST",
-                body: JSON.stringify(payload),
-              },
-            );
+            let operatorId = editingOperatorId;
+            if (operatorId) await req("app_operators?id=eq." + enc(operatorId), { method: "PATCH", body: JSON.stringify(payload) });
+            else {
+              const inserted = await req("app_operators", { method: "POST", body: JSON.stringify(payload) });
+              operatorId = Array.isArray(inserted) ? inserted[0]?.id : inserted?.id;
+              if (!operatorId) throw new Error("Operator record was saved but its ID was not returned. Reload the list before retrying.");
+              editingOperatorId = operatorId;
+            }
+            const newDocuments = [];
+            for (const input of operatorOnboardingDocumentInputs()) {
+              const uploaded = await uploadOperatorOnboardingDocument(operatorId, input);
+              if (uploaded) newDocuments.push(uploaded);
+              operatorOnboardingExistingDocs = [...newDocuments];
+            }
+            const profile = onboardingProfile();
+            delete profile.account_number_confirm;
+            const savedDocs = newDocuments.filter(Boolean);
+            operatorOnboardingExistingDocs = savedDocs;
+            const onboarding = { operator_id: operatorId, details: profile, documents: savedDocs, status: "pending_review", submitted_by: null, updated_at: new Date().toISOString() };
+            await req("app_operator_onboarding?on_conflict=operator_id", { method: "POST", headers: { Prefer: "return=representation,resolution=merge-duplicates" }, body: JSON.stringify(onboarding) });
             editingOperatorId = null;
-            form.reset();
+            operatorOnboardingExistingDocs = [];
+            $a("currentOperatorForm").reset();
             setOperatorOnboardingStep(1);
-            msg(isNewOperator
-              ? "Operator profile saved as inactive. Verify details and set up sign-in before activating."
-              : "Operator details updated.");
+            msg(wasNewOperator ? "Complete operator onboarding saved as inactive. Verify KYC and bank details before activation." : "Operator onboarding details updated.");
             await loadAll();
           } catch (error) {
-            msg("Could not save operator profile: " + error.message, true);
-          } finally {
-            submit.disabled = false;
-          }
+            msg("Could not finish operator onboarding: " + error.message + ". The operator remains inactive; retry after correcting the issue.", true);
+          } finally { submit.disabled = false; }
         });
         function updateAdminBusLayouts(){
           const combo=$a("currentBusType").value.includes("Sleeper"), select=$a("currentBusLayout");
