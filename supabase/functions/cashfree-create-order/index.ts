@@ -47,9 +47,8 @@ Deno.serve(async (request) => {
     if (!operatorId) return json({ error: "This bus operator is not configured for online settlement yet" }, 409);
     const onboardingRows = await rows(`/app_operator_onboarding?select=status,cashfree_vendor_id,cashfree_vendor_status&operator_id=eq.${encodeURIComponent(operatorId)}&limit=1`);
     const onboarding = onboardingRows[0];
-    if (onboarding?.status !== "verified" || !onboarding.cashfree_vendor_id || String(onboarding.cashfree_vendor_status ?? "").toUpperCase() !== "ACTIVE") {
-      return json({ error: "This operator is completing payment account verification. Please choose another bus or try later." }, 409);
-    }
+    const vendorReady = onboarding?.status === "verified" && Boolean(onboarding.cashfree_vendor_id)
+      && String(onboarding.cashfree_vendor_status ?? "").toUpperCase() === "ACTIVE";
     const settingsRows = await rows("/app_settlement_settings?select=platform_commission_percent&id=eq.true&limit=1");
     const commissionPercent = Number(settingsRows[0]?.platform_commission_percent);
     if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent >= 100) return json({ error: "Operator settlement is not configured" }, 503);
@@ -143,6 +142,8 @@ Deno.serve(async (request) => {
         platform_commission_percent: commissionPercent,
         platform_commission_amount: platformCommissionAmount,
         operator_amount: Math.round(amount * 100) / 100 - platformCommissionAmount,
+        status: vendorReady ? "awaiting_payment" : "blocked",
+        last_error: vendorReady ? null : "Settlement held until this operator's Cashfree vendor and bank details are active",
       }),
     });
     if (!settlementInsert.ok) {

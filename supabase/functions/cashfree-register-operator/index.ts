@@ -1,4 +1,5 @@
 import { adminRest, cashfreeBase, cashfreeHeaders, errorMessage, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
+import { scheduleCashfreeSettlement } from "../_shared/easy_split.ts";
 
 async function rows(path: string): Promise<Record<string, unknown>[]> {
   const response = await adminRest(path);
@@ -34,6 +35,19 @@ Deno.serve(async (request) => {
       const body = await response.text();
       if (!response.ok) throw new Error(body || "Could not refresh Cashfree vendor status");
       vendor = body ? JSON.parse(body) as Record<string, unknown> : {};
+      const existingSchedule = typeof vendor.schedule_option === "object" && vendor.schedule_option !== null
+        ? Number((vendor.schedule_option as Record<string, unknown>).schedule_id ?? 0)
+        : Number(vendor.schedule_option ?? 0);
+      if (!existingSchedule) {
+        const scheduled = await fetch(`${cashfreeBase()}/easy-split/vendors/${encodeURIComponent(vendorId)}`, {
+          method: "PATCH",
+          headers: cashfreeHeaders(),
+          body: JSON.stringify({ schedule_option: 1 }),
+        });
+        const scheduleBody = await scheduled.text();
+        if (!scheduled.ok) throw new Error(scheduleBody || "Could not set the default T+1 settlement schedule");
+        vendor = scheduleBody ? JSON.parse(scheduleBody) as Record<string, unknown> : vendor;
+      }
     } else {
       const ownerName = String(details.owner_name ?? operator.operator_name ?? "").trim();
       const email = String(details.owner_email ?? details.operations_contact_email ?? operator.email ?? "").trim().toLowerCase();
@@ -92,7 +106,26 @@ Deno.serve(async (request) => {
       }),
     });
     if (!update.ok) throw new Error("Cashfree vendor registered but local status could not be saved");
-    return json({ operator_id: operatorId, vendor_id: vendorId, status: vendorStatus });
+    let releasedSettlements = 0;
+    let moreHeldSettlements = false;
+    if (vendorStatus === "ACTIVE") {
+      const held = await rows(`/app_operator_settlements?select=order_id&operator_id=eq.${encodeURIComponent(operatorId)}&status=eq.blocked&order=created_at.asc&limit=500`);
+      moreHeldSettlements = held.length === 500;
+      const orderIds = held.map((settlement) => String(settlement.order_id ?? "")).filter((orderId) => /^BT_[a-f0-9]{32}$/.test(orderId));
+      if (orderIds.length) {
+        const released = await adminRest(`/app_operator_settlements?operator_id=eq.${encodeURIComponent(operatorId)}&status=eq.blocked&order_id=in.(${orderIds.map(encodeURIComponent).join(",")})`, {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ status: "awaiting_payment", cashfree_vendor_id: vendorId, settlement_due_at: null, last_error: null, updated_at: new Date().toISOString() }),
+        });
+        const rowsText = await released.text();
+        if (!released.ok) throw new Error(rowsText || "Could not release operator's held settlements");
+        const releasedRows = rowsText ? JSON.parse(rowsText) as Record<string, unknown>[] : [];
+        releasedSettlements = releasedRows.length;
+        releasedRows.forEach((settlement) => scheduleCashfreeSettlement(String(settlement.order_id)));
+      }
+    }
+    return json({ operator_id: operatorId, vendor_id: vendorId, status: vendorStatus, released_settlements: releasedSettlements, more_held_settlements: moreHeldSettlements, default_schedule: "T+1" });
   } catch (error) {
     console.error("Cashfree operator registration failed", errorMessage(error));
     return json({ error: errorMessage(error) }, 400);
