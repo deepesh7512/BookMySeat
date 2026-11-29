@@ -2909,28 +2909,10 @@
       #seatPanel,
       #passengerPanel,
       #reviewPanel,
-      #paymentPanel {
-        width: 100%;
-        max-width: 1220px;
-        margin: 22px auto 36px;
-        padding: clamp(18px, 3vw, 32px);
-        border: 1px solid #e1e7ef;
-        border-top: 4px solid #a5262d;
-        border-radius: 22px;
-        background: #fff;
-        box-shadow: 0 14px 38px rgba(15, 23, 42, 0.07);
-      }
       #results > h2,
       #seatPanel > h2,
       #passengerPanel > h2,
       #reviewPanel > h2,
-      #paymentPanel > h2 {
-        margin: 0 0 20px;
-        color: #182234;
-        font-size: clamp(23px, 3vw, 30px);
-        font-weight: 750;
-        letter-spacing: -0.04em;
-      }
       #results > h2::before,
       #seatPanel > h2::before,
       #passengerPanel > h2::before,
@@ -3299,6 +3281,12 @@
       #reviewPanel > form > label { color: #475569; font-weight: 650; }
       #reviewPanel > form > select { max-width: 520px; }
       #reviewPanel .review-payment-note { margin: 0; color: #64748b; line-height: 1.55; }
+      .review-payment-card { margin-top: 6px; padding: 18px; border: 1px solid #dce3eb; border-radius: 18px; background: linear-gradient(145deg, #f8fafc, #fff); }
+      .review-payment-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+      .review-payment-heading span { color:#64748b; font-size:11px; font-weight:750; letter-spacing:.1em; }
+      .review-payment-heading strong { color:#182234; font-size:14px; }
+      #reviewPanel .review-payment-card #paymentStatus { margin:0 0 12px; }
+      #reviewPanel .review-payment-card button { min-height:52px; width:min(100%, 520px); border-radius:14px !important; }
       .booking-step-back {
         display: inline-flex;
         align-items: center;
@@ -3329,25 +3317,21 @@
       }
       #searchForm button[type="submit"], #results button, #seatPanel > button,
       #passengerPanel > button, #passengerForm > button[type="submit"], #reviewPanel > button,
-      #reviewForm button, #paymentPanel > button:not(.booking-step-back), #ticketPanel button {
+      #reviewForm button, #ticketPanel button {
         background: linear-gradient(135deg, #b91c1c, #e34242) !important;
         border-color: #b91c1c !important;
         color: #fff !important;
       }
       #searchForm button[type="submit"]:hover, #results button:hover, #seatPanel > button:hover,
       #passengerPanel > button:hover, #passengerForm > button[type="submit"]:hover,
-      #reviewPanel > button:hover, #reviewForm button:hover, #paymentPanel > button:not(.booking-step-back):hover, #ticketPanel button:hover {
+      #reviewPanel > button:hover, #reviewForm button:hover, #ticketPanel button:hover {
         filter: brightness(1.05);
       }
-      #paymentPanel > button:not(.booking-step-back) { min-height: 50px; width: min(100%, 520px); border-radius: 14px !important; }
-      #paymentSummaryDetails { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
-      #paymentSummaryDetails .review-detail { min-width:0; }
       #paymentStatus { padding:13px 15px; margin:12px 0; border:1px solid #dce3eb; border-radius:12px; background:#f8fafc; }
       #paymentStatus[data-state="success"] { color:#166534; border-color:#bbf7d0; background:#f0fdf4; }
       #paymentStatus[data-state="failed"], #paymentStatus[data-state="cancelled"], #paymentStatus[data-state="error"] { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
       @media (max-width: 720px) {
         #reviewDetails { grid-template-columns: minmax(0, 1fr); }
-        #paymentSummaryDetails { grid-template-columns:minmax(0,1fr); }
         #passengers { grid-template-columns: minmax(0, 1fr); }
       }
       @media (max-width: 440px) {
@@ -5276,20 +5260,17 @@
       </section>
       <section id="reviewPanel" hidden>
         <button id="reviewBackBtn" class="booking-step-back" type="button" aria-label="Back to passenger details" title="Back to passenger details">←</button>
-        <h2>Trip Details &amp; Payment</h2>
+        <h2>Review &amp; Pay</h2>
+        <p class="review-payment-note">Check your journey, seats and passenger details before paying. Your ticket is confirmed only after Cashfree verifies your UPI payment.</p>
         <div id="reviewRouteSummary"></div>
         <div id="reviewDetails"></div>
         <form id="reviewForm">
-          <p class="review-payment-note"><strong>Payment method: UPI · Cashfree</strong><br>Secure checkout ke baad payment verify hote hi ticket confirm hogi.</p>
-          <button id="confirmBookingBtn" type="submit">Continue to payment details</button>
+          <div class="review-payment-card">
+            <div class="review-payment-heading"><span>PAYMENT</span><strong>UPI · Cashfree</strong></div>
+            <p id="paymentStatus" class="review-payment-note" data-state="ready" role="status" aria-live="polite">Your seat fare is shown above. Continue to secure UPI checkout.</p>
+            <button id="confirmBookingBtn" type="submit">Pay with UPI</button>
+          </div>
         </form>
-      </section>
-      <section id="paymentPanel" hidden>
-        <button id="paymentHomeBtn" class="booking-step-back" type="button" aria-label="Return to home" title="Return to home">←</button>
-        <h2>Payment Summary &amp; Details</h2>
-        <div id="paymentSummaryDetails"></div>
-        <p id="paymentStatus" class="review-payment-note" role="status" aria-live="polite">Payment is ready. Continue to secure UPI checkout.</p>
-        <button id="paymentCheckoutBtn" type="button">Pay with UPI</button>
       </section>
       <div id="ticketBackdrop"></div>
       <section id="ticketPanel" hidden>
@@ -7058,20 +7039,27 @@
           if (state.panel === "searchPanel") { showCustomer(); return; }
           if (state.panel === "dashboardPanel") { showDashboard(); return; }
           if (state.panel === "adminPanel" || state.panel === "adminLoginPanel") { showAdmin(); return; }
-          ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "ticketPanel", "dashboardPanel", "adminPanel", "adminLoginPanel", "authPanel", "pnrPanel"].forEach((id) => { const element = $(id); if (element) element.hidden = true; });
-          const target = $(state.panel);
+          ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "ticketPanel", "dashboardPanel", "adminPanel", "adminLoginPanel", "authPanel", "pnrPanel"].forEach((id) => { const element = $(id); if (element) element.hidden = true; });
+          const restoredPanel = state.panel === "paymentPanel" ? "reviewPanel" : state.panel;
+          const target = $(restoredPanel);
           if (target) target.hidden = false;
           if (["results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "ticketPanel"].includes(state.panel)) $("searchPanel").hidden = true;
           window.scrollTo({ top: 0, behavior: "instant" });
         } finally { restoringAppNavigation = false; }
       }
       function navigateAppBack(fallback) {
-        if (visible("paymentPanel")) { window.leavePaymentToHome?.(); return; }
         if (history.state?.busTripNavigation) { history.back(); return; }
         fallback();
       }
       window.addEventListener("popstate", (event) => {
-        if (visible("paymentPanel")) { window.leavePaymentToHome?.(); return; }
+        if (visible("reviewPanel") && event.state?.panel === "passengerPanel") {
+          if (cashfreeCheckoutInProgress || paymentVerificationInProgress) { history.forward(); return; }
+          if (q("paymentStatus").dataset.state === "success") { history.forward(); return; }
+          if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
+          activePaymentBooking = null; activePaymentPayload = null; activePaymentOrder = null;
+          sessionStorage.removeItem("bustrip_cashfree_pending");
+          sessionStorage.removeItem("bookmyseat_cashfree_pending");
+        }
         restoreAppNavigation(event.state);
       });
       function saveActiveTab(tabName) {
@@ -11794,7 +11782,7 @@ if (recentContainer) {
           reviewPeople = [],
           passengerSeatKey = "";
         let bookingPopupTimer = null;
-        let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false;
+        let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false, cashfreeCheckoutInProgress = false;
         let currentBoarding = null,
           currentDropping = null,
           currentFare = 0,
@@ -12321,6 +12309,12 @@ if (recentContainer) {
           navigateAppBack(() => { q("passengerPanel").hidden = true;q("seatPanel").hidden = false;q("seatPanel").scrollIntoView({ behavior: "smooth" }); });
         };
         q("reviewBackBtn").onclick = function () {
+          if (cashfreeCheckoutInProgress || paymentVerificationInProgress) return;
+          if (q("paymentStatus").dataset.state === "success") return;
+          if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
+          activePaymentBooking = null; activePaymentPayload = null; activePaymentOrder = null;
+          sessionStorage.removeItem("bustrip_cashfree_pending");
+          sessionStorage.removeItem("bookmyseat_cashfree_pending");
           navigateAppBack(() => { q("reviewPanel").hidden = true;q("passengerPanel").hidden = false;q("passengerPanel").scrollIntoView({ behavior: "smooth" }); });
         };
         q("continueBtn").onclick = function () {
@@ -12488,6 +12482,7 @@ if (recentContainer) {
           addReviewDetail("Seat No.", [...seats].sort((a, b) => a - b).map((seat) => displaySeatLabel(seat)).join(", "));
           addReviewDetail("Passengers", people.map((person, i) => `${i + 1}. ${person.name} · Age ${person.age} · ${person.gender[0].toUpperCase() + person.gender.slice(1)}`).join("; "));
           addReviewDetail("Total Fare", money(reviewFare));
+          addReviewDetail("Payment Method", "UPI · Cashfree");
           q("passengerPanel").hidden = true;
           q("reviewPanel").hidden = false;
           recordAppNavigation("reviewPanel", "bookTab");
@@ -12502,9 +12497,8 @@ if (recentContainer) {
           }
           if (!currentTrip || !seats.length || !reviewPeople.length) return;
           const submit = q("confirmBookingBtn");
-          const originalText = submit.textContent;
           submit.disabled = true;
-          submit.textContent = "Booking in progress…";
+          submit.textContent = "Preparing secure checkout…";
           try {
             const sortedSeats = [...seats].sort((a, b) => a - b);
             const selectedPaymentMethod = "upi";
@@ -12561,16 +12555,15 @@ if (recentContainer) {
             activePaymentPayload = bookingPayload;
             activePaymentOrder = null;
             renderPaymentSummary(booking);
-            q("reviewPanel").hidden = true;
-            q("paymentPanel").hidden = false;
-            replaceAppNavigation("paymentPanel", "bookTab");
-            q("paymentPanel").scrollIntoView({ behavior: "smooth" });
+            await startWebCashfreeCheckout();
           } catch (err) {
             sessionStorage.removeItem("bustrip_cashfree_pending"); sessionStorage.removeItem("bookmyseat_cashfree_pending");
             showBookingPopup("Booking failed: " + err.message + ". Please review the trip and try again.", true);
           } finally {
-            submit.disabled = false;
-            submit.textContent = originalText;
+            if (q("paymentStatus").dataset.state !== "success") {
+              submit.disabled = false;
+              submit.textContent = activePaymentOrder ? "Retry UPI payment" : "Pay with UPI";
+            }
           }
         };
         // Limited-information PNR lookup as defined by the current RPC.
@@ -12679,7 +12672,7 @@ if (recentContainer) {
         }
         function renderPaymentSummary(booking) {
           if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
-          const details = q("paymentSummaryDetails");
+          const details = q("reviewDetails");
           details.replaceChildren();
           const addDetail = (label, value) => {
             const card = document.createElement("div");
@@ -12695,6 +12688,7 @@ if (recentContainer) {
           };
           addDetail("Bus Operator", booking.operatorName);
           addDetail("Bus", booking.bus + " · " + booking.busNumber);
+          addDetail("Bus Type", booking.busType);
           addDetail("Journey", booking.from + " → " + booking.to);
           addDetail("Journey Date", booking.date);
           addDetail("Seats", (booking.seatLabels || booking.seats || []).join(", "));
@@ -12702,22 +12696,14 @@ if (recentContainer) {
           addDetail("Total Fare", money(booking.total));
           addDetail("Payment Method", "UPI · Cashfree");
           if (activePaymentOrder?.orderId) addDetail("Transaction / Order ID", activePaymentOrder.orderId);
-          q("paymentCheckoutBtn").disabled = false;
-          q("paymentCheckoutBtn").textContent = "Pay with UPI";
+          q("confirmBookingBtn").disabled = false;
+          q("confirmBookingBtn").textContent = "Pay with UPI";
           setPaymentStatus("ready", "Payment is ready. Continue to secure UPI checkout.");
         }
-        function leavePaymentToHome() {
-          if (history.state?.busTripNavigation && history.state.panel === "paymentPanel") { history.back(); return; }
-          if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
-          sessionStorage.removeItem("bustrip_cashfree_pending");
-          sessionStorage.removeItem("bookmyseat_cashfree_pending");
-          showCustomer();
-          replaceAppNavigation("searchPanel", "bookTab");
-        }
-        window.leavePaymentToHome = leavePaymentToHome;
         async function startWebCashfreeCheckout() {
-          const button = q("paymentCheckoutBtn");
+          const button = q("confirmBookingBtn");
           if (!activePaymentBooking || !activePaymentPayload || paymentVerificationInProgress) return;
+          cashfreeCheckoutInProgress = true;
           button.disabled = true;
           button.textContent = activePaymentOrder ? "Opening UPI checkout…" : "Preparing checkout…";
           setPaymentStatus("pending", "Connecting to Cashfree secure checkout…");
@@ -12733,8 +12719,8 @@ if (recentContainer) {
               activePaymentOrder = { orderId: order.order_id, paymentSessionId: order.payment_session_id, mode: String(order.mode).toLowerCase(), amount };
               renderPaymentSummary(activePaymentBooking);
               setPaymentStatus("pending", "Opening Cashfree secure checkout…");
-              q("paymentCheckoutBtn").disabled = true;
-              q("paymentCheckoutBtn").textContent = "Opening UPI checkout…";
+              q("confirmBookingBtn").disabled = true;
+              q("confirmBookingBtn").textContent = "Opening UPI checkout…";
             }
             const pending = { booking: activePaymentBooking, bookingPayload: activePaymentPayload, ...activePaymentOrder };
             pending.orderId = activePaymentOrder.orderId;
@@ -12746,20 +12732,19 @@ if (recentContainer) {
           } catch (error) {
             setPaymentStatus("error", "Checkout could not be completed: " + error.message + ". You can retry payment.");
           } finally {
-            if (q("paymentPanel") && !q("paymentPanel").hidden && q("paymentStatus").dataset.state !== "success") {
+            cashfreeCheckoutInProgress = false;
+            if (q("reviewPanel") && !q("reviewPanel").hidden && q("paymentStatus").dataset.state !== "success") {
               button.disabled = false;
               button.textContent = activePaymentOrder ? "Retry UPI payment" : "Pay with UPI";
             }
           }
         }
-        q("paymentCheckoutBtn").onclick = startWebCashfreeCheckout;
-        q("paymentHomeBtn").onclick = leavePaymentToHome;
         async function verifyAndDisplayCashfreeBooking(orderId, booking) {
           if (paymentVerificationInProgress) return false;
           paymentVerificationInProgress = true;
           setPaymentStatus("pending", "Verifying payment securely with Cashfree…");
-          q("paymentCheckoutBtn").disabled = true;
-          q("paymentCheckoutBtn").textContent = "Verifying payment…";
+          q("confirmBookingBtn").disabled = true;
+          q("confirmBookingBtn").textContent = "Verifying payment…";
           try {
             for (let attempt = 0; attempt < 5; attempt++) {
               const result = await cashfreeFunction("cashfree-verify-payment", { order_id: orderId });
@@ -12771,17 +12756,17 @@ if (recentContainer) {
                 booking.paymentMethod = "upi";
                 booking.paymentStatus = "paid";
                 setPaymentStatus("success", "Payment successful. Ticket confirmed · PNR " + booking.id + ". Opening your ticket in 3 seconds…");
-                q("paymentCheckoutBtn").disabled = true;
-                q("paymentCheckoutBtn").textContent = "Payment successful";
+                q("confirmBookingBtn").disabled = true;
+                q("confirmBookingBtn").textContent = "Payment successful";
                 if (paymentSuccessTimer) clearTimeout(paymentSuccessTimer);
                 paymentSuccessTimer = setTimeout(() => {
                   paymentSuccessTimer = null;
-                  if (q("paymentPanel").hidden || q("paymentStatus").dataset.state !== "success") return;
+                  if (q("reviewPanel").hidden || q("paymentStatus").dataset.state !== "success") return;
                   sessionStorage.removeItem("bustrip_cashfree_pending");
                   sessionStorage.removeItem("bookmyseat_cashfree_pending");
                   renderTicket(booking);
                   q("ticketPanel").dataset.newBookingConfirmation = "true";
-                  ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
+                  ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
                   q("ticketPanel").hidden = false;
                   replaceAppNavigation("searchPanel", "bookTab");
                   recordAppNavigation("ticketPanel", "bookTab");
@@ -12793,15 +12778,15 @@ if (recentContainer) {
               }
               if (["FAILED", "CANCELLED"].includes(state)) {
                 setPaymentStatus(state.toLowerCase(), state === "CANCELLED" ? "Payment cancelled. No ticket was booked. Retry UPI payment to complete this booking." : "Payment failed. No ticket was booked. Retry UPI payment to complete this booking.");
-                q("paymentCheckoutBtn").disabled = false;
-                q("paymentCheckoutBtn").textContent = "Retry UPI payment";
+                q("confirmBookingBtn").disabled = false;
+                q("confirmBookingBtn").textContent = "Retry UPI payment";
                 return false;
               }
               if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 1500));
             }
             setPaymentStatus("pending", "Payment is still processing or not confirmed yet. Check again or retry UPI payment; no ticket is confirmed until verification succeeds.");
-            q("paymentCheckoutBtn").disabled = false;
-            q("paymentCheckoutBtn").textContent = "Retry UPI payment";
+            q("confirmBookingBtn").disabled = false;
+            q("confirmBookingBtn").textContent = "Retry UPI payment";
             return false;
           } finally {
             paymentVerificationInProgress = false;
@@ -12827,15 +12812,14 @@ if (recentContainer) {
           activePaymentPayload = pending.bookingPayload || null;
           activePaymentOrder = pending.paymentSessionId ? pending : null;
           renderPaymentSummary(activePaymentBooking);
-          q("paymentPanel").hidden = false;
-          q("reviewPanel").hidden = true;
-          replaceAppNavigation("paymentPanel", "bookTab");
+          q("reviewPanel").hidden = false;
+          replaceAppNavigation("reviewPanel", "bookTab");
           try {
             await verifyAndDisplayCashfreeBooking(selectedOrderId, pending.booking);
           } catch (error) {
-            setPaymentStatus("error", "Could not verify payment: " + error.message + ". You can retry or return home.");
-            q("paymentCheckoutBtn").disabled = false;
-            q("paymentCheckoutBtn").textContent = "Retry UPI payment";
+            setPaymentStatus("error", "Could not verify payment: " + error.message + ". You can retry payment or go back to passenger details.");
+            q("confirmBookingBtn").disabled = false;
+            q("confirmBookingBtn").textContent = "Retry UPI payment";
           }
         }
         restoreCashfreeCheckoutReturn();
