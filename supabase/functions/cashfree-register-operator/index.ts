@@ -1,0 +1,96 @@
+import { adminRest, cashfreeBase, cashfreeHeaders, errorMessage, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
+
+async function rows(path: string): Promise<Record<string, unknown>[]> {
+  const response = await adminRest(path);
+  const body = await response.text();
+  if (!response.ok) throw new Error("Could not load operator onboarding details");
+  return body ? JSON.parse(body) as Record<string, unknown>[] : [];
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" } });
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  try {
+    const user = await getAuthenticatedUser(request);
+    const uid = String(user.id ?? "");
+    const admins = await rows(`/admin_users?select=user_id&user_id=eq.${encodeURIComponent(uid)}&limit=1`);
+    if (!admins.length) return json({ error: "Admin access required" }, 403);
+    const input = await request.json() as Record<string, unknown>;
+    const operatorId = String(input.operator_id ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(operatorId)) return json({ error: "Valid operator_id is required" }, 400);
+
+    const onboardingRows = await rows(`/app_operator_onboarding?select=details,status,cashfree_vendor_id&operator_id=eq.${encodeURIComponent(operatorId)}&limit=1`);
+    const record = onboardingRows[0];
+    if (!record || record.status !== "verified") return json({ error: "Operator onboarding must be verified before Cashfree registration" }, 409);
+    const details = (record.details ?? {}) as Record<string, unknown>;
+    const operatorRows = await rows(`/app_operators?select=operator_name,phone,email&id=eq.${encodeURIComponent(operatorId)}&limit=1`);
+    const operator = operatorRows[0];
+    if (!operator) return json({ error: "Operator not found" }, 404);
+
+    const vendorId = String(record.cashfree_vendor_id || `BT_${operatorId.replaceAll("-", "")}`);
+    let vendor: Record<string, unknown>;
+    if (record.cashfree_vendor_id) {
+      const response = await fetch(`${cashfreeBase()}/easy-split/vendors/${encodeURIComponent(vendorId)}`, { headers: cashfreeHeaders() });
+      const body = await response.text();
+      if (!response.ok) throw new Error(body || "Could not refresh Cashfree vendor status");
+      vendor = body ? JSON.parse(body) as Record<string, unknown> : {};
+    } else {
+      const ownerName = String(details.owner_name ?? operator.operator_name ?? "").trim();
+      const email = String(details.owner_email ?? details.operations_contact_email ?? operator.email ?? "").trim().toLowerCase();
+      const phone = String(details.owner_phone ?? details.operations_contact_phone ?? operator.phone ?? "").replace(/\D/g, "").slice(-10);
+      const accountNumber = String(details.account_number ?? "").replace(/\s/g, "");
+      const ifsc = String(details.ifsc ?? "").trim().toUpperCase();
+      const businessPan = String(details.business_pan ?? "").trim().toUpperCase();
+      if (!ownerName || !email || !/^[6-9]\d{9}$/.test(phone) || !accountNumber || !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc) || !/^[A-Z]{5}\d{4}[A-Z]$/.test(businessPan)) {
+        return json({ error: "Verified onboarding must include owner name, email, mobile, bank account, IFSC and business PAN" }, 409);
+      }
+      const cleanName = ownerName.replace(/[^A-Za-z0-9 .\-/&]/g, " ").replace(/\s+/g, " ").trim();
+      const kyc: Record<string, unknown> = { account_type: "BUSINESS", pan: businessPan };
+      if (details.gstin) kyc.gst = String(details.gstin).trim().toUpperCase();
+      if (details.registration_id) kyc.cin = String(details.registration_id).trim().toUpperCase();
+      const response = await fetch(`${cashfreeBase()}/easy-split/vendors`, {
+        method: "POST",
+        headers: cashfreeHeaders({ "x-idempotency-key": operatorId }),
+        body: JSON.stringify({
+          vendor_id: vendorId,
+          status: "ACTIVE",
+          name: cleanName,
+          email,
+          phone,
+          verify_account: true,
+          dashboard_access: false,
+          schedule_option: 1,
+          bank: { account_number: accountNumber, account_holder: String(details.account_holder ?? ownerName).trim(), ifsc },
+          kyc_details: kyc,
+        }),
+      });
+      const body = await response.text();
+      if (!response.ok && response.status === 409) {
+        const existing = await fetch(`${cashfreeBase()}/easy-split/vendors/${encodeURIComponent(vendorId)}`, { headers: cashfreeHeaders() });
+        const existingBody = await existing.text();
+        if (!existing.ok) throw new Error(body || "Cashfree rejected operator vendor registration");
+        vendor = existingBody ? JSON.parse(existingBody) as Record<string, unknown> : {};
+      } else {
+        if (!response.ok) throw new Error(body || "Cashfree rejected operator vendor registration");
+        vendor = body ? JSON.parse(body) as Record<string, unknown> : {};
+      }
+    }
+
+    const vendorStatus = String(vendor.status ?? "UNKNOWN").toUpperCase();
+    const update = await adminRest(`/app_operator_onboarding?operator_id=eq.${encodeURIComponent(operatorId)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        cashfree_vendor_id: vendorId,
+        cashfree_vendor_status: vendorStatus,
+        cashfree_vendor_synced_at: new Date().toISOString(),
+        cashfree_vendor_error: null,
+      }),
+    });
+    if (!update.ok) throw new Error("Cashfree vendor registered but local status could not be saved");
+    return json({ operator_id: operatorId, vendor_id: vendorId, status: vendorStatus });
+  } catch (error) {
+    console.error("Cashfree operator registration failed", errorMessage(error));
+    return json({ error: errorMessage(error) }, 400);
+  }
+});
