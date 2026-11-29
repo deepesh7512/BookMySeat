@@ -1711,6 +1711,14 @@
       .operator-onboarding-form textarea { min-height:66px; resize:vertical; }
       .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
       .operator-onboarding-field--wide { grid-column:1/-1; }
+      .operator-state-picker { margin-top:7px; }
+      .operator-onboarding-form .operator-state-picker__title { margin:8px 0 5px; color:#344054; font-size:12px; font-weight:700; }
+      .operator-state-picker__actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; color:#718096; font-size:11px; }
+      .operator-state-picker__actions button { padding:4px 8px; border:1px solid #d7e0eb; border-radius:6px; background:#fff; color:#34547f; font:inherit; font-weight:700; cursor:pointer; }
+      .operator-state-options { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px 8px; padding:9px; border:1px solid #e2e8f0; border-radius:8px; background:#fbfcfe; }
+      .operator-onboarding-form .operator-state-option { display:flex; align-items:center; gap:6px; min-width:0; margin:0; padding:5px 6px; border-radius:6px; color:#334155; font-size:11px; font-weight:600; cursor:pointer; }
+      .operator-state-option input { width:14px; height:14px; flex:0 0 14px; margin:0; accent-color:#23446f; }
+      .operator-state-option span { min-width:0; overflow-wrap:anywhere; }
       .operator-onboarding-section-title { margin:12px 0 0; padding-top:10px; border-top:1px solid #e5eaf1; color:#23446f; font-size:13px; }
       .operator-onboarding-file { margin:0 0 8px; padding:8px 0; border:0; border-bottom:1px solid #e5eaf1; border-radius:0; background:transparent; }
       .operator-onboarding-file input { display:block; width:100%; margin-top:8px; }
@@ -1751,6 +1759,7 @@
         .operator-onboarding-form [data-onboarding-step] { min-height:0; }
         .operator-onboarding-review div { grid-template-columns:1fr; gap:4px; }
         .operator-onboarding-grid,.operator-onboarding-detail-grid { grid-template-columns:1fr; }
+        .operator-state-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
         .operator-onboarding-review-status__top { align-items:flex-start; flex-direction:column; }
         .operator-onboarding-review-status .operator-review-remark { grid-template-columns:1fr; gap:2px; }
         .operator-onboarding-field--wide { grid-column:auto; }
@@ -1758,6 +1767,7 @@
         .operator-onboarding-actions button { flex:1 1 auto; }
         .operator-onboarding-actions .operator-onboarding-spacer { display:none; }
       }
+      @media(max-width:420px) { .operator-state-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       .shared-route-row {
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
         padding: 14px; margin: 10px 0; border: 1px solid #e5eaf1; border-radius: 14px;
@@ -5696,7 +5706,11 @@
                       <div><label for="operatorWebsite">Website</label><input id="operatorWebsite" data-onboarding-field name="website" type="url" placeholder="https://" maxlength="200" /></div>
                       <div><label for="operatorServiceModel">Service model *</label><select id="operatorServiceModel" data-onboarding-field name="service_model" required><option value="">Select service model</option><option>Scheduled routes</option><option>Charter / contract</option><option>Scheduled and charter</option></select></div>
                       <div><label for="operatorBusTypes">Bus types and services *</label><input id="operatorBusTypes" data-onboarding-field name="bus_service_types" maxlength="240" required placeholder="AC seater, non-AC sleeper, Volvo, etc." /></div>
-                      <div class="operator-onboarding-field--wide"><label for="operatorServiceRegions">Operating cities / states *</label><textarea id="operatorServiceRegions" data-onboarding-field name="operating_regions" maxlength="800" required placeholder="e.g. Madhya Pradesh: Rewa, Shahdol, Bhopal"></textarea></div>
+                      <div class="operator-onboarding-field--wide operator-state-picker">
+                        <p class="operator-state-picker__title">Operating states &amp; Union Territories *</p>
+                        <div class="operator-state-picker__actions"><button type="button" id="operatorStatesSelectAll">Select all</button><button type="button" id="operatorStatesClearAll">Clear all</button><span>Choose service areas. Saved as short codes such as MP, UP and DL.</span></div>
+                        <div id="operatorServiceRegions" class="operator-state-options" role="group" aria-label="Operating states and Union Territories"></div>
+                      </div>
                       <div class="operator-onboarding-field--wide"><label for="operatorBusinessAddress">Registered office address *</label><textarea id="operatorBusinessAddress" data-onboarding-field name="registered_address" autocomplete="street-address" maxlength="500" required></textarea></div>
                     </div>
                     <p class="operator-onboarding-help">The sign-in email must match the Supabase Auth account that will access BusTrip Operator.</p>
@@ -10712,7 +10726,7 @@
                   if (record.review_note) { const remark = document.createElement("div"), label = document.createElement("strong"), note = document.createElement("span"); remark.className = "operator-review-remark"; label.textContent = "Admin remark"; note.textContent = record.review_note; remark.append(label, note); reviewStatus.appendChild(remark); }
                   content.appendChild(reviewStatus);
                   const detailGroups = [
-                    ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["brand_name", "Brand name"], ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["established_year", "Year established"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["fleet_size", "Current bus fleet size"], ["website", "Website"], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating cities / states"], ["registered_address", "Registered office address"]]],
+                    ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["brand_name", "Brand name"], ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["established_year", "Year established"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["fleet_size", "Current bus fleet size"], ["website", "Website"], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating states & UTs"], ["registered_address", "Registered office address"]]],
                     ["Owner & contacts", [["owner_name", "Owner / authorised person"], ["owner_role", "Role / designation"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"], ["owner_dob", "Owner date of birth"], ["emergency_phone", "Alternate / emergency phone"], ["operations_contact_name", "Operations contact name"], ["operations_contact_phone", "Operations contact phone"], ["operations_contact_email", "Operations contact email"], ["owner_address", "Owner residential address"]]],
                     ["KYC & settlement bank", [["business_pan", "Business PAN"], ["owner_pan", "Owner / authorised person PAN"], ["gstin", "GSTIN"], ["bank_name", "Bank name"], ["account_holder", "Bank account holder"], ["account_type", "Account type"], ["account_number", "Bank account number"], ["ifsc", "IFSC"], ["bank_branch", "Bank branch"]]],
                   ];
@@ -10771,6 +10785,7 @@
                 $a("currentOperatorEmail").value = x.email || "";
                 const profile = onboarding?.details || {};
                 $a("currentOperatorForm").querySelectorAll("[data-onboarding-field]").forEach((field) => { field.value = profile[field.name] ?? ""; });
+                setOperatorRegions(profile.operating_regions || "");
                 $a("operatorAccountNumberConfirm").value = profile.account_number || "";
                 operatorOnboardingExistingDocs = onboarding?.documents || [];
                 setOperatorOnboardingStep(1);
@@ -11583,11 +11598,40 @@ if (recentContainer) {
         $a("operatorOnboardingDetailsBack")?.addEventListener("click", () => setOperatorOnboardingView("landing"));
         setOperatorOnboardingView("landing");
         const onboardingDocumentLabels = { business_pan: "Business PAN", owner_pan: "Owner PAN", bank_proof: "Bank proof", registration: "Registration certificate", gst_certificate: "GST certificate" };
+        const operatorIndiaRegions = [
+          { code: "AP", name: "Andhra Pradesh" }, { code: "AR", name: "Arunachal Pradesh" }, { code: "AS", name: "Assam" }, { code: "BR", name: "Bihar" },
+          { code: "CG", name: "Chhattisgarh" }, { code: "GA", name: "Goa" }, { code: "GJ", name: "Gujarat" }, { code: "HR", name: "Haryana" },
+          { code: "HP", name: "Himachal Pradesh" }, { code: "JH", name: "Jharkhand" }, { code: "KA", name: "Karnataka" }, { code: "KL", name: "Kerala" },
+          { code: "MP", name: "Madhya Pradesh" }, { code: "MH", name: "Maharashtra" }, { code: "MN", name: "Manipur" }, { code: "ML", name: "Meghalaya" },
+          { code: "MZ", name: "Mizoram" }, { code: "NL", name: "Nagaland" }, { code: "OD", name: "Odisha" }, { code: "PB", name: "Punjab" },
+          { code: "RJ", name: "Rajasthan" }, { code: "SK", name: "Sikkim" }, { code: "TN", name: "Tamil Nadu" }, { code: "TS", name: "Telangana" },
+          { code: "TR", name: "Tripura" }, { code: "UP", name: "Uttar Pradesh" }, { code: "UK", name: "Uttarakhand" }, { code: "WB", name: "West Bengal" },
+          { code: "AN", name: "Andaman and Nicobar Islands" }, { code: "CH", name: "Chandigarh" }, { code: "DD", name: "Dadra and Nagar Haveli and Daman and Diu" }, { code: "DL", name: "Delhi (NCT)" },
+          { code: "JK", name: "Jammu and Kashmir" }, { code: "LA", name: "Ladakh" }, { code: "LD", name: "Lakshadweep" }, { code: "PY", name: "Puducherry" },
+        ];
+        const operatorRegionsBox = $a("operatorServiceRegions");
+        if (operatorRegionsBox) operatorRegionsBox.replaceChildren(...operatorIndiaRegions.map((region) => {
+          const label = document.createElement("label"), input = document.createElement("input"), name = document.createElement("span");
+          label.className = "operator-state-option"; input.type = "checkbox"; input.value = region.code; input.dataset.operatorRegion = "true";
+          input.setAttribute("aria-label", region.name + " (" + region.code + ")");
+          name.textContent = region.name + " (" + region.code + ")"; label.append(input, name); return label;
+        }));
+        function selectedOperatorRegions() { return [...(operatorRegionsBox?.querySelectorAll("input[data-operator-region]:checked") || [])].map((input) => input.value); }
+        function setOperatorRegions(values) {
+          const selected = new Set(String(values || "").split(/[,;|]/).map((value) => value.trim().toLowerCase()).filter(Boolean));
+          operatorRegionsBox?.querySelectorAll("input[data-operator-region]").forEach((input) => {
+            const region = operatorIndiaRegions.find((item) => item.code === input.value);
+            input.checked = selected.has(region.code.toLowerCase()) || selected.has(region.name.toLowerCase());
+          });
+        }
+        $a("operatorStatesSelectAll")?.addEventListener("click", () => operatorRegionsBox?.querySelectorAll("input[data-operator-region]").forEach((input) => { input.checked = true; }));
+        $a("operatorStatesClearAll")?.addEventListener("click", () => operatorRegionsBox?.querySelectorAll("input[data-operator-region]").forEach((input) => { input.checked = false; }));
         function onboardingProfile() {
           const profile = {};
           $a("currentOperatorForm")?.querySelectorAll("[data-onboarding-field]").forEach((field) => {
             profile[field.name] = field.value.trim();
           });
+          profile.operating_regions = selectedOperatorRegions().join(", ");
           profile.business_phone = $a("currentOperatorPhone")?.value.trim() || "";
           profile.operator_email = $a("currentOperatorEmail")?.value.trim() || "";
           profile.established_year = profile.established_year ? Number(profile.established_year) : null;
@@ -11605,7 +11649,7 @@ if (recentContainer) {
           const account = profile.account_number || "";
           const rows = [
             ["Operator", profile.operator_name], ["Legal business", profile.legal_name], ["Business type", profile.business_type], ["Registration", profile.registration_id], ["Service model and fleet", [profile.service_model, profile.bus_service_types, profile.fleet_size ? profile.fleet_size + " buses" : ""].filter(Boolean).join(" · ")],
-            ["Business phone", $a("currentOperatorPhone").value.trim()], ["Sign-in email", $a("currentOperatorEmail").value.trim()], ["Service area", profile.operating_regions], ["Fleet size", profile.fleet_size],
+            ["Business phone", $a("currentOperatorPhone").value.trim()], ["Sign-in email", $a("currentOperatorEmail").value.trim()], ["Operating states & UTs", profile.operating_regions], ["Fleet size", profile.fleet_size],
             ["Owner / authorised person", profile.owner_name], ["Owner role", profile.owner_role], ["Owner phone and email", [profile.owner_phone, profile.owner_email].filter(Boolean).join(" · ")], ["Operations contact", [profile.operations_contact_name, profile.operations_contact_phone, profile.operations_contact_email].filter(Boolean).join(" · ")],
             ["Business PAN", profile.business_pan], ["Owner PAN", profile.owner_pan], ["GSTIN", profile.gstin], ["Bank", [profile.bank_name, profile.bank_branch].filter(Boolean).join(" · ")], ["Account holder", profile.account_holder], ["Account number", account ? "••••" + account.slice(-4) : "—"], ["IFSC", profile.ifsc],
             ["Documents", operatorOnboardingDocumentInputs().map((input) => input.files?.[0]?.name || operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument)?.file_name || "").filter(Boolean).join(", ") || "No documents selected"],
@@ -11629,6 +11673,7 @@ if (recentContainer) {
           const form = $a("currentOperatorForm"), panel = form?.querySelector(`[data-onboarding-step="${operatorOnboardingStep}"]`);
           if (!panel) return false;
           for (const field of panel.querySelectorAll("input[required],select[required],textarea[required]")) if (!field.reportValidity()) return false;
+          if (operatorOnboardingStep === 1 && !selectedOperatorRegions().length) { msg("Select at least one operating state or Union Territory.", true); operatorRegionsBox?.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
           if (operatorOnboardingStep === 3) {
             const account = $a("operatorAccountNumber"), confirm = $a("operatorAccountNumberConfirm");
             if (account.value.trim() !== confirm.value.trim()) { confirm.setCustomValidity("Account numbers do not match."); confirm.reportValidity(); confirm.setCustomValidity(""); return false; }
