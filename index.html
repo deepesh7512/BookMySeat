@@ -12711,7 +12711,17 @@ if (recentContainer) {
           addDetail("Passengers", (booking.people || []).map((person) => person.name + " · " + person.age + " · " + person.gender).join("; "));
           addDetail("Total Fare", money(booking.total));
           addDetail("Payment Method", "UPI · Cashfree");
-          if (activePaymentOrder?.orderId) addDetail("Transaction / Order ID", activePaymentOrder.orderId);
+          if (activePaymentOrder?.orderId) {
+            const orderId = activePaymentOrder.orderId;
+            const compactOrderId = orderId.length > 22 ? `${orderId.slice(0, 10)}…${orderId.slice(-6)}` : orderId;
+            addDetail("Order ID", compactOrderId);
+            const orderValue = details.lastElementChild?.querySelector(".review-detail-value");
+            if (orderValue) {
+              orderValue.title = orderId;
+              orderValue.setAttribute("aria-label", `Full payment order ID: ${orderId}`);
+              orderValue.style.fontVariantNumeric = "tabular-nums";
+            }
+          }
           q("confirmBookingBtn").disabled = false;
           q("confirmBookingBtn").textContent = "Pay with UPI";
           setPaymentStatus("ready", "Payment is ready. Continue to secure UPI checkout.");
