@@ -2908,11 +2908,27 @@
       #results,
       #seatPanel,
       #passengerPanel,
-      #reviewPanel,
+      #reviewPanel {
+        width: 100%;
+        max-width: 1220px;
+        margin: 22px auto 36px;
+        padding: clamp(18px, 3vw, 32px);
+        border: 1px solid #e1e7ef;
+        border-top: 4px solid #a5262d;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, 0.07);
+      }
       #results > h2,
       #seatPanel > h2,
       #passengerPanel > h2,
-      #reviewPanel > h2,
+      #reviewPanel > h2 {
+        margin: 0 0 20px;
+        color: #182234;
+        font-size: clamp(23px, 3vw, 30px);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+      }
       #results > h2::before,
       #seatPanel > h2::before,
       #passengerPanel > h2::before,
