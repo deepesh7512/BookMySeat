@@ -6369,7 +6369,7 @@
         const status = $("adminPromoStatus");
         status.textContent = "Loading current promo…";
         try {
-          const rows = await adminBusRequest("/rest/v1/bms_app_settings?select=promo_enabled,promo_eyebrow,promo_title,promo_subtitle,promo_cta,promo_link,campaign_enabled,campaign_type,campaign_title,campaign_message,campaign_cta,campaign_link,campaign_show_on_launch,campaign_updated_at&id=eq.home_promo");
+          const rows = await adminBusRequest("/rest/v1/bt_app_settings?select=promo_enabled,promo_eyebrow,promo_title,promo_subtitle,promo_cta,promo_link,campaign_enabled,campaign_type,campaign_title,campaign_message,campaign_cta,campaign_link,campaign_show_on_launch,campaign_updated_at&id=eq.home_promo");
           const promo = rows?.[0];
           if (!promo) throw new Error("Promo settings were not found. Apply the customer home promo migration first.");
           $("adminPromoEnabled").checked = promo.promo_enabled !== false;
@@ -6405,7 +6405,7 @@
         const button = $("adminPromoSave"); button.disabled = true; status.textContent = "Publishing…";
         const payload = { promo_enabled: $("adminPromoEnabled").checked, promo_eyebrow: $("adminPromoEyebrow").value.trim(), promo_title: $("adminPromoTitle").value.trim(), promo_subtitle: $("adminPromoSubtitle").value.trim(), promo_cta: $("adminPromoCta").value.trim(), promo_link: link, updated_at: new Date().toISOString() };
         try {
-          await adminBusRequest("/rest/v1/bms_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+          await adminBusRequest("/rest/v1/bt_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
           status.textContent = "Promo published for customers";
         } catch (error) { status.textContent = "Could not publish: " + error.message; }
         finally { button.disabled = false; }
@@ -6429,7 +6429,7 @@
         const button = $("adminCampaignSave"); button.disabled = true; status.textContent = "Publishing campaign…";
         const payload = { campaign_enabled: enabled, campaign_type: $("adminCampaignType").value, campaign_title: title, campaign_message: message, campaign_cta: $("adminCampaignCta").value.trim() || "Explore now", campaign_link: link, campaign_show_on_launch: $("adminCampaignShowOnLaunch").checked, campaign_updated_at: new Date().toISOString(), updated_at: new Date().toISOString() };
         try {
-          await adminBusRequest("/rest/v1/bms_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+          await adminBusRequest("/rest/v1/bt_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
           status.textContent = enabled ? "Campaign published to the customer app" : "Campaign turned off for customers";
         } catch (error) { status.textContent = "Could not publish: " + error.message; }
         finally { button.disabled = false; }
