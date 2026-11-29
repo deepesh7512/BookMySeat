@@ -10708,7 +10708,7 @@
               view.textContent = "View onboarding";
               view.onclick = async () => {
                 try {
-                  const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at&operator_id=eq." + enc(x.id));
+                  const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
                   const record = Array.isArray(saved) ? saved[0] : null;
                   if (!record) { msg("No onboarding details have been saved for this operator yet.", true); return; }
                   const content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
@@ -10725,6 +10725,13 @@
                   reviewStatus.appendChild(statusTop);
                   if (record.review_note) { const remark = document.createElement("div"), label = document.createElement("strong"), note = document.createElement("span"); remark.className = "operator-review-remark"; label.textContent = "Admin remark"; note.textContent = record.review_note; remark.append(label, note); reviewStatus.appendChild(remark); }
                   content.appendChild(reviewStatus);
+                  const settlementCard = document.createElement("section"); settlementCard.className = "operator-onboarding-notice";
+                  const settlementStatus = record.cashfree_vendor_status ? `Cashfree vendor: ${record.cashfree_vendor_status}` : "Cashfree vendor is not registered";
+                  const settlementText = document.createElement("span"); settlementText.textContent = `${settlementStatus} · Platform commission 7% · Operator share 93%`;
+                  settlementCard.appendChild(settlementText);
+                  if (record.cashfree_vendor_id) { const vendorMeta = document.createElement("small"); vendorMeta.style.display = "block"; vendorMeta.style.marginTop = "4px"; vendorMeta.textContent = `Vendor ID ${record.cashfree_vendor_id}${record.cashfree_vendor_synced_at ? " · Checked " + new Date(record.cashfree_vendor_synced_at).toLocaleString() : ""}`; settlementCard.appendChild(vendorMeta); }
+                  if (record.cashfree_vendor_error) { const vendorError = document.createElement("small"); vendorError.style.display = "block"; vendorError.style.marginTop = "4px"; vendorError.textContent = record.cashfree_vendor_error; settlementCard.appendChild(vendorError); }
+                  content.appendChild(settlementCard);
                   const detailGroups = [
                     ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["brand_name", "Brand name"], ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["established_year", "Year established"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["fleet_size", "Current bus fleet size"], ["website", "Website"], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating states & UTs"], ["registered_address", "Registered office address"]]],
                     ["Owner & contacts", [["owner_name", "Owner / authorised person"], ["owner_role", "Role / designation"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"], ["owner_dob", "Owner date of birth"], ["emergency_phone", "Alternate / emergency phone"], ["operations_contact_name", "Operations contact name"], ["operations_contact_phone", "Operations contact phone"], ["operations_contact_email", "Operations contact email"], ["owner_address", "Owner residential address"]]],
@@ -10753,6 +10760,21 @@
                   }
                   if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; content.appendChild(empty); }
                   const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
+                  if (rawStatus === "verified") {
+                    const cashfreeVendor = document.createElement("button"); cashfreeVendor.type = "button"; cashfreeVendor.textContent = record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement";
+                    cashfreeVendor.onclick = async () => {
+                      cashfreeVendor.disabled = true; cashfreeVendor.textContent = "Checking Cashfree…";
+                      try {
+                        const result = await adminBusRequest("/functions/v1/cashfree-register-operator", { method: "POST", body: JSON.stringify({ operator_id: x.id }) });
+                        msg(`Cashfree vendor ${result.status || "registered"}. Refresh this view after verification completes.`);
+                        const latest = await req("app_operator_onboarding?select=cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at&operator_id=eq." + enc(x.id));
+                        const latestRecord = Array.isArray(latest) ? latest[0] : null;
+                        if (latestRecord) { settlementText.textContent = `Cashfree vendor: ${latestRecord.cashfree_vendor_status || "UNKNOWN"} · Platform commission 7% · Operator share 93%`; cashfreeVendor.textContent = "Refresh Cashfree verification"; }
+                      } catch (error) { msg("Cashfree vendor setup failed: " + error.message, true); cashfreeVendor.textContent = "Retry Cashfree setup"; }
+                      finally { cashfreeVendor.disabled = false; }
+                    };
+                    reviewActions.appendChild(cashfreeVendor);
+                  }
                   const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.textContent = "Mark KYC verified";
                   verifyProfile.onclick = async () => {
                     const requiredFields = ["legal_name", "business_type", "owner_name", "business_pan", "owner_pan", "bank_name", "account_holder", "account_number", "ifsc", "operating_regions", "registered_address", "service_model", "bus_service_types"];
