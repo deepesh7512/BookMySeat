@@ -8,6 +8,16 @@ async function rows(path: string): Promise<Record<string, unknown>[]> {
   return body ? JSON.parse(body) as Record<string, unknown>[] : [];
 }
 
+function cashfreeError(body: string, fallback: string): string {
+  try {
+    const parsed = JSON.parse(body) as Record<string, unknown>;
+    const message = String(parsed.message ?? "").trim();
+    return message || body || fallback;
+  } catch {
+    return body || fallback;
+  }
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" } });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -59,9 +69,9 @@ Deno.serve(async (request) => {
         return json({ error: "Verified onboarding must include owner name, email, mobile, bank account, IFSC and business PAN" }, 409);
       }
       const cleanName = ownerName.replace(/[^A-Za-z0-9 .\-/&]/g, " ").replace(/\s+/g, " ").trim();
-      const businessType = String(details.business_type ?? "").trim();
-      if (!businessType) return json({ error: "Verified onboarding must include the business constitution before Cashfree registration" }, 409);
-      const kyc: Record<string, unknown> = { account_type: "BUSINESS", business_type: businessType, pan: businessPan };
+      // Cashfree expects an industry category here, not the legal constitution
+      // (Proprietorship / Partnership / Pvt Ltd) captured in onboarding.
+      const kyc: Record<string, unknown> = { account_type: "BUSINESS", business_type: "Travel and Hospitality", pan: businessPan };
       if (details.gstin) kyc.gst = String(details.gstin).trim().toUpperCase();
       if (details.registration_id) kyc.cin = String(details.registration_id).trim().toUpperCase();
       const response = await fetch(`${cashfreeBase()}/easy-split/vendors`, {
@@ -87,7 +97,7 @@ Deno.serve(async (request) => {
         if (!existing.ok) throw new Error(body || "Cashfree rejected operator vendor registration");
         vendor = existingBody ? JSON.parse(existingBody) as Record<string, unknown> : {};
       } else {
-        if (!response.ok) throw new Error(body || "Cashfree rejected operator vendor registration");
+        if (!response.ok) throw new Error(cashfreeError(body, "Cashfree rejected operator vendor registration"));
         vendor = body ? JSON.parse(body) as Record<string, unknown> : {};
       }
     }
