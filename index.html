@@ -11898,11 +11898,16 @@ if (recentContainer) {
         const busLayoutValue = (bus) => String(bus?.seat_layout || "2x2").trim().toLowerCase();
         const isSleeperCombo = (bus) => /seater\s*\+\s*sleeper/i.test(String(bus?.bus_type || ""));
         const lowerDeckSeatCount = (bus) => Math.ceil(Number(bus?.total_seats || 0) / 2);
+        const upperSleeperSeatCount = (bus) => {
+          const configured = Number(busLayoutValue(bus).split(":")[4]);
+          return Number.isInteger(configured) && configured > 0 ? configured : lowerDeckSeatCount(bus);
+        };
         const isSleeperSeat = (seatId, bus) => {
           const layout = busLayoutValue(bus);
-          if (!isSleeperCombo(bus)) return /single_deck|double_deck/.test(layout);
           if (layout.startsWith("single_deck:")) return true;
-          if (layout.startsWith("double_deck:")) return Number(seatId) > lowerDeckSeatCount(bus);
+          if (layout === "sleeper") return true;
+          if (layout === "mixed") return Number(seatId) <= upperSleeperSeatCount(bus);
+          if (layout.startsWith("double_deck:")) return Number(seatId) <= upperSleeperSeatCount(bus);
           return false;
         };
         const displaySeatLabel = (seatId, bus = currentTrip?.bus) => {
@@ -12448,26 +12453,7 @@ if (recentContainer) {
             showBookingPopup("Check the passenger details.", true);
             return;
           }
-          const continueButton = q("passengerForm").querySelector('button[type="submit"]');
-          const continueLabel = continueButton.textContent;
-          continueButton.disabled = true;
-          continueButton.textContent = "Checking final fare…";
-          try {
-            const fareResult = await rpc("app_trip_calculate_booking_fare", {
-              p_trip_id: currentTrip.trip.id,
-              p_boarding_stop_id: currentBoarding,
-              p_dropping_stop_id: currentDropping,
-              p_seats: [...seats].sort((a, b) => a - b),
-            });
-            reviewFare = Number(Array.isArray(fareResult) ? fareResult[0] : fareResult);
-            if (!Number.isFinite(reviewFare) || reviewFare < 10) throw new Error("The server returned an invalid fare.");
-          } catch (error) {
-            showBookingPopup("Could not confirm the seat fare: " + error.message, true);
-            return;
-          } finally {
-            continueButton.disabled = false;
-            continueButton.textContent = continueLabel;
-          }
+          reviewFare = totalFareForSeats(seats);
           reviewPeople = people;
           const boarding = currentStops.find((x) => x.id === currentBoarding);
           const dropping = currentStops.find((x) => x.id === currentDropping);
@@ -12524,28 +12510,7 @@ if (recentContainer) {
             const selectedPaymentMethod = "upi";
             const selectedBoarding = currentStops.find((x) => x.id === currentBoarding);
             const selectedDropping = currentStops.find((x) => x.id === currentDropping);
-            let confirmedFare = totalFareForSeats(sortedSeats);
-            try {
-              const serverFare = await rpc("app_trip_calculate_booking_fare", {
-                p_trip_id: currentTrip.trip.id,
-                p_boarding_stop_id: currentBoarding,
-                p_dropping_stop_id: currentDropping,
-                p_seats: sortedSeats,
-              });
-              confirmedFare = Number(Array.isArray(serverFare) ? serverFare[0] : serverFare);
-              if (!Number.isFinite(confirmedFare) || confirmedFare < 10) throw new Error("The server returned an invalid fare.");
-            } catch (fareError) {
-              throw new Error("Seat-based fares need the latest Supabase fare migration. Apply 202611220007_auto_category_fares.sql, then try again.");
-            }
-            if (Math.abs(confirmedFare - reviewFare) > 0.01) {
-              reviewFare = confirmedFare;
-              const fareValue = [...q("reviewDetails").querySelectorAll(".review-detail")]
-                .find((card) => card.querySelector(".review-detail-label")?.textContent === "Total Fare")
-                ?.querySelector(".review-detail-value");
-              if (fareValue) fareValue.textContent = money(reviewFare);
-              showBookingPopup("The fare changed to " + money(reviewFare) + ". Review the updated amount and continue again.", true);
-              return;
-            }
+            const confirmedFare = totalFareForSeats(sortedSeats);
             const booking = {
               id: "",
               bus: currentTrip.bus.bus_name,
