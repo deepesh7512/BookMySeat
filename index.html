@@ -1851,6 +1851,51 @@
         width: 100%;
         border-collapse: collapse;
       }
+      .money-center-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:0 0 18px; }
+      .money-center-heading h3 { margin:4px 0 5px; color:#152543; font-size:25px; }
+      .money-center-heading p { margin:0; color:#64748b; font-size:13px; }
+      .money-center-actions { display:flex; flex-wrap:wrap; gap:8px; }
+      .money-center-actions button,.money-center-workflow button,.money-vendor-actions button,.money-row-actions button { min-height:36px; padding:8px 12px; border:1px solid #d5deeb; border-radius:9px; background:#fff; color:#243b5b; font-size:12px; font-weight:750; cursor:pointer; }
+      .money-center-toolbar { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin:0 0 16px; padding:12px; border:1px solid #e1e8f1; border-radius:12px; background:#fff; }
+      .money-center-toolbar label,.money-center-filter-row label { display:grid; gap:4px; color:#64748b; font-size:11px; font-weight:750; }
+      .money-center-toolbar input,.money-center-filter-row select,.money-vendor-schedule { min-height:36px; padding:7px 9px; border:1px solid #d5deeb; border-radius:8px; background:#fff; color:#1e293b; font:inherit; font-size:12px; }
+      .money-center-toolbar input[type=search] { min-width:210px; }
+      .money-center-commission { margin-left:auto; color:#245b3f; font-size:12px; font-weight:800; }
+      .money-center-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding:5px; border:1px solid #e1e8f1; border-radius:11px; background:#f1f5f9; }
+      .money-center-tabs button { padding:9px 13px; border:0; border-radius:8px; background:transparent; color:#5b6c84; font-size:12px; font-weight:750; cursor:pointer; }
+      .money-center-tabs button.is-active { background:#fff; color:#152543; box-shadow:0 1px 4px #0f172a1a; }
+      .money-center-panel { display:none; }
+      .money-center-panel.is-active { display:block; }
+      .money-center-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+      .money-center-stats article { min-width:0; padding:14px; border:1px solid #e1e8f1; border-radius:11px; background:#fff; }
+      .money-center-stats article span,.money-center-stats article small { display:block; color:#64748b; font-size:11px; font-weight:650; }
+      .money-center-stats article strong { display:block; margin:7px 0 4px; color:#172b4d; font-size:22px; }
+      .money-center-workflow { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:14px 0; padding:13px 14px; border:1px solid #d9e4f3; border-radius:11px; background:#f6f9ff; }
+      .money-center-workflow strong { color:#1e3a61; font-size:13px; }
+      .money-center-workflow span { flex:1; min-width:220px; color:#536780; font-size:12px; line-height:1.5; }
+      .money-center-table-wrap { margin-top:16px; }
+      .money-center-table-wrap h4 { margin:0 0 8px; color:#1e3355; }
+      .money-center-filter-row { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
+      .money-center-note,.money-center-message { color:#64748b; font-size:12px; line-height:1.5; }
+      .money-center-message { margin-top:12px; }
+      .money-center-message.is-error { color:#a11b1b; }
+      .money-center-message.is-success { color:#197044; }
+      .money-center-table { width:100%; border-collapse:collapse; font-size:12px; }
+      .money-center-table th,.money-center-table td { padding:9px 8px; border-bottom:1px solid #e7edf4; text-align:left; vertical-align:top; }
+      .money-center-table th { color:#64748b; font-size:10px; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+      .money-center-table td { color:#25344b; }
+      .money-center-table-wrap,.money-center-panel > div[id$="Table"] { max-width:100%; overflow-x:auto; }
+      .money-status-pill { display:inline-block; padding:4px 7px; border-radius:999px; background:#eef2f7; color:#475569; font-size:10px; font-weight:800; white-space:nowrap; }
+      .money-status-pill.is-good { background:#e7f7ed; color:#1b6940; }
+      .money-status-pill.is-warn { background:#fff5dc; color:#895e08; }
+      .money-status-pill.is-bad { background:#fff0f0; color:#a31d1d; }
+      .money-row-actions,.money-vendor-actions { display:flex; flex-wrap:wrap; gap:5px; }
+      .money-row-actions button { min-height:30px; padding:6px 8px; font-size:10px; }
+      .money-vendor-schedule { min-width:175px; }
+      .money-reports-summary { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+      .money-reports-summary span { padding:8px 10px; border:1px solid #e1e8f1; border-radius:8px; background:#fff; color:#344b6b; font-size:11px; font-weight:750; }
+      @media(max-width:900px) { .money-center-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .money-center-heading { flex-direction:column; } }
+      @media(max-width:560px) { .money-center-stats { grid-template-columns:1fr; } .money-center-toolbar input[type=search] { min-width:0; width:100%; } .money-center-commission { margin-left:0; } .money-center-actions { width:100%; } }
 
       .admin-content th,
       .admin-content td {
@@ -5449,6 +5494,13 @@
             </details>
 
             <details class="admin-nav-group">
+              <summary>Payments</summary>
+              <div class="admin-nav-group-items">
+                <button type="button" class="admin-nav-btn" data-admin-target="payments-settlements">💳 Payments &amp; Settlements</button>
+              </div>
+            </details>
+
+            <details class="admin-nav-group">
               <summary>Reports &amp; tools</summary>
               <div class="admin-nav-group-items">
                 <button type="button" class="admin-nav-btn" data-admin-target="reports">📊 Reports</button>
@@ -5961,6 +6013,51 @@
               <hr />
               <h3>All Bookings</h3>
               <div id="adminBookings"></div>
+            </div>
+
+            <div class="admin-section-view" data-admin-view="payments-settlements">
+              <div class="money-center-heading">
+                <div><span class="admin-overview-eyebrow">CASHFREE EASY SPLIT</span><h3>Payments &amp; Settlements</h3><p>UPI collections, platform commission, operator splits and Cashfree settlement reconciliation.</p></div>
+                <div class="money-center-actions"><button id="refreshMoneyCenter" type="button">↻ Refresh</button><button id="exportMoneyReport" type="button">Download CSV</button></div>
+              </div>
+              <div class="money-center-toolbar">
+                <label>From <input id="moneyDateFrom" type="date" /></label>
+                <label>To <input id="moneyDateTo" type="date" /></label>
+                <label>Search <input id="moneySearch" type="search" placeholder="Order ID, PNR or operator" /></label>
+                <span id="moneyCommissionSummary" class="money-center-commission">Platform fee 7% · Operator share 93%</span>
+              </div>
+              <div class="money-center-tabs" role="tablist" aria-label="Payments and settlements sections">
+                <button type="button" class="is-active" data-money-tab="overview" role="tab" aria-selected="true">Overview</button>
+                <button type="button" data-money-tab="payments" role="tab" aria-selected="false">Payments &amp; splits</button>
+                <button type="button" data-money-tab="vendors" role="tab" aria-selected="false">Vendors &amp; schedules</button>
+                <button type="button" data-money-tab="reports" role="tab" aria-selected="false">Reports &amp; actions</button>
+              </div>
+              <div class="money-center-panel is-active" data-money-panel="overview">
+                <div class="money-center-stats">
+                  <article><span>UPI collection</span><strong id="moneyTotalCollected">₹0</strong><small id="moneyPaidCount">0 paid orders</small></article>
+                  <article><span>Platform commission</span><strong id="moneyPlatformTotal">₹0</strong><small>7% on successful orders</small></article>
+                  <article><span>Operator share</span><strong id="moneyOperatorTotal">₹0</strong><small>93% of successful orders</small></article>
+                  <article><span>Awaiting split</span><strong id="moneyPendingCount">0</strong><small id="moneyPendingAmount">₹0 operator share</small></article>
+                  <article><span>Split submitted</span><strong id="moneySubmittedCount">0</strong><small id="moneySubmittedAmount">₹0 operator share</small></article>
+                  <article><span>Settled / needs attention</span><strong id="moneySettledCount">0 / 0</strong><small id="moneySettledAmount">₹0 settled</small></article>
+                </div>
+                <div class="money-center-workflow"><strong>Automatic payment trigger</strong><span>UPI payment verified → wait 2 minutes → split request → Cashfree vendor settlement cycle → reconcile status and UTR.</span><button id="processDueMoneySettlements" type="button">Process due settlement queue</button></div>
+                <div class="money-center-table-wrap"><h4>Latest payment and settlement activity</h4><div id="moneyOverviewTable"></div></div>
+              </div>
+              <div class="money-center-panel" data-money-panel="payments" hidden>
+                <div class="money-center-filter-row"><label>Payment <select id="moneyPaymentFilter"><option value="all">All payment states</option><option value="SUCCESS">Paid</option><option value="FAILED">Failed</option><option value="PENDING">Pending</option></select></label><label>Settlement <select id="moneySettlementFilter"><option value="all">All settlement states</option><option value="awaiting_payment">Awaiting payment</option><option value="waiting_window">Waiting window</option><option value="processing">Processing</option><option value="submitted">Split submitted</option><option value="settled">Settled</option><option value="failed">Failed</option><option value="blocked">Blocked</option><option value="not_linked">Not linked</option></select></label></div>
+                <div id="moneyPaymentsTable"></div>
+              </div>
+              <div class="money-center-panel" data-money-panel="vendors" hidden>
+                <p class="money-center-note">Bank account numbers stay private. This view shows Cashfree vendor status and the current settlement schedule only.</p>
+                <div id="moneyVendorsTable"></div>
+              </div>
+              <div class="money-center-panel" data-money-panel="reports" hidden>
+                <div class="money-center-workflow"><strong>Cashfree actions &amp; reconciliation</strong><span>Reconcile an order to fetch Easy Split and vendor reconciliation data. Failed or blocked splits can be retried after the vendor is ACTIVE.</span></div>
+                <div id="moneyReportsSummary" class="money-reports-summary"></div>
+                <div id="moneyReportsTable"></div>
+              </div>
+              <div id="moneyCenterMessage" class="money-center-message" role="status" aria-live="polite">Loading settlement data…</div>
             </div>
 
             <div class="admin-section-view" data-admin-view="booking-delete">
@@ -11997,6 +12094,102 @@ if (recentContainer) {
         const originalRenderAdmin = window.renderAdmin;
         document.addEventListener("DOMContentLoaded", () => {});
 
+        let moneyCenterData = null;
+        const moneyCurrency = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const moneyStatusClass = (value) => ["settled", "success", "active"].includes(String(value).toLowerCase()) ? "is-good" : ["failed", "blocked", "not_linked"].includes(String(value).toLowerCase()) ? "is-bad" : "is-warn";
+        const moneySettlementLabel = (value) => ({ awaiting_payment:"Awaiting payment", waiting_window:"2-minute wait", ready:"Ready", processing:"Processing", submitted:"Split submitted", settled:"Settled", failed:"Failed", blocked:"Blocked", not_linked:"No settlement link" }[value] || value || "—");
+        const moneyCycleLabel = (value) => ({ 1:"Cashfree default (1)", 8:"Instant schedule (8)", 9:"Instant schedule (9)" }[Number(value)] || "Not set");
+        function moneyCenterMessage(text, state = "") { const node = $a("moneyCenterMessage"); if (!node) return; node.textContent = text; node.className = "money-center-message" + (state ? " is-" + state : ""); }
+        async function moneyCenterCall(action, extra = {}) { return await adminBusRequest("/functions/v1/cashfree-admin-settlement", { method:"POST", body:JSON.stringify({ action, ...extra }) }); }
+        function filteredMoneyPayments() {
+          const from = $a("moneyDateFrom")?.value || "", to = $a("moneyDateTo")?.value || "", term = ($a("moneySearch")?.value || "").trim().toLowerCase();
+          const paymentState = $a("moneyPaymentFilter")?.value || "all", splitState = $a("moneySettlementFilter")?.value || "all";
+          return (moneyCenterData?.payments || []).filter((row) => {
+            const date = String(row.created_at || "").slice(0,10), status = String(row.payment_status || "").toUpperCase();
+            if (from && date < from || to && date > to) return false;
+            if (paymentState !== "all" && status !== paymentState) return false;
+            if (splitState !== "all" && row.settlement_status !== splitState) return false;
+            if (term && ![row.order_id,row.pnr,row.operator_name].some((value) => String(value || "").toLowerCase().includes(term))) return false;
+            return true;
+          });
+        }
+        function renderMoneyRows(target, rows, limit = 500) {
+          if (!target) return;
+          target.replaceChildren();
+          const wrap = document.createElement("div"), table = document.createElement("table"), thead = document.createElement("thead"), head = document.createElement("tr"), body = document.createElement("tbody");
+          wrap.className = "money-center-table-wrap"; table.className = "money-center-table";
+          ["Date", "Order / PNR", "Operator", "Payment", "Fare", "Platform fee", "Operator share", "Settlement", "Settlement ref / UTR", "Actions"].forEach((label) => { const th=document.createElement("th"); th.textContent=label; head.appendChild(th); });
+          thead.appendChild(head); table.append(thead,body);
+          const actionsFor = (row) => {
+            const box=document.createElement("div"); box.className="money-row-actions";
+            if (row.settlement_status !== "not_linked" && String(row.payment_status).toUpperCase() === "SUCCESS") {
+              const reconcile=document.createElement("button"); reconcile.type="button"; reconcile.textContent="Reconcile"; reconcile.onclick=async()=>{reconcile.disabled=true;try{const result=await moneyCenterCall("reconcile_order",{order_id:row.order_id});moneyCenterMessage(`Cashfree status refreshed for ${row.order_id}: ${moneySettlementLabel(result.status)}.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Reconciliation failed: "+error.message,"error");reconcile.disabled=false;}}; box.appendChild(reconcile);
+              if (["failed","blocked"].includes(row.settlement_status)) { const retry=document.createElement("button"); retry.type="button"; retry.textContent="Retry split"; retry.onclick=async()=>{retry.disabled=true;try{const result=await moneyCenterCall("retry_split",{order_id:row.order_id});moneyCenterMessage(`Settlement retry queued for ${row.order_id}; Cashfree split is attempted after the required wait.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Retry failed: "+error.message,"error");retry.disabled=false;}}; box.appendChild(retry); }
+            }
+            return box;
+          };
+          rows.slice(0,limit).forEach((row)=>{
+            const tr=document.createElement("tr"), date=new Date(row.created_at).toLocaleString();
+            const settlementReference=[row.cashfree_settlement_id ? "ID "+row.cashfree_settlement_id : "",row.settlement_utr ? "UTR "+row.settlement_utr : ""].filter(Boolean).join(" · ") || "Pending reconciliation";
+            const values=[date,`${row.order_id || "—"}${row.pnr ? " · PNR "+row.pnr : ""}`,row.operator_name || "Not linked",String(row.payment_status || "—").toUpperCase(),moneyCurrency(row.amount),moneyCurrency(row.platform_commission_amount),moneyCurrency(row.operator_amount),moneySettlementLabel(row.settlement_status),settlementReference];
+            values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=String(value);if(index===7){const pill=document.createElement("span");pill.className="money-status-pill "+moneyStatusClass(row.settlement_status);pill.textContent=String(value);td.replaceChildren(pill);if(row.settlement_error)td.title=String(row.settlement_error);}tr.appendChild(td);});
+            const actionCell=document.createElement("td"); actionCell.appendChild(actionsFor(row)); tr.appendChild(actionCell); body.appendChild(tr);
+          });
+          if (!rows.length) { const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="No payment rows match these filters.";tr.appendChild(td);body.appendChild(tr); }
+          wrap.appendChild(table); target.appendChild(wrap);
+        }
+        function renderMoneyVendors() {
+          const target=$a("moneyVendorsTable"); if(!target)return; target.replaceChildren();
+          const wrap=document.createElement("div"),table=document.createElement("table"),head=document.createElement("thead"),header=document.createElement("tr"),body=document.createElement("tbody");wrap.className="money-center-table-wrap";table.className="money-center-table";
+          ["Operator","Onboarding","Cashfree vendor","Cashfree status","Settlement frequency","Actions"].forEach(label=>{const th=document.createElement("th");th.textContent=label;header.appendChild(th);});head.appendChild(header);table.append(head,body);
+          (moneyCenterData?.vendors||[]).forEach((vendor)=>{
+            const tr=document.createElement("tr");
+            [vendor.operator_name,vendor.onboarding_status,vendor.cashfree_vendor_id||"Not registered",vendor.cashfree_vendor_status||"Not registered"].forEach((value,index)=>{const td=document.createElement("td");td.textContent=String(value||"—");if(index===3){const pill=document.createElement("span");pill.className="money-status-pill "+moneyStatusClass(value||"");pill.textContent=String(value||"Not registered");td.replaceChildren(pill);}tr.appendChild(td);});
+            const scheduleCell=document.createElement("td"),select=document.createElement("select");select.className="money-vendor-schedule";select.setAttribute("aria-label","Settlement schedule for "+vendor.operator_name);
+            [[1,"Cashfree default schedule"],[8,"Instant option 8"],[9,"Instant option 9"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=String(value);option.textContent=label;select.appendChild(option);});select.value=String([1,8,9].includes(Number(vendor.cashfree_schedule_option))?vendor.cashfree_schedule_option:1);scheduleCell.appendChild(select);tr.appendChild(scheduleCell);
+            const actionsCell=document.createElement("td"),actions=document.createElement("div");actions.className="money-vendor-actions";
+            const register=document.createElement("button");register.type="button";register.textContent=vendor.cashfree_vendor_id?"Refresh vendor":"Register vendor";register.disabled=vendor.onboarding_status!=="verified";register.onclick=async()=>{register.disabled=true;try{const result=await adminBusRequest("/functions/v1/cashfree-register-operator",{method:"POST",body:JSON.stringify({operator_id:vendor.operator_id})});moneyCenterMessage(`Cashfree vendor ${result.status||"refreshed"} for ${vendor.operator_name}.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Vendor action failed: "+error.message,"error");register.disabled=false;}};
+            const save=document.createElement("button");save.type="button";save.textContent="Save schedule";save.disabled=!vendor.cashfree_vendor_id||String(vendor.cashfree_vendor_status).toUpperCase()!=="ACTIVE";save.onclick=async()=>{save.disabled=true;try{await moneyCenterCall("set_schedule",{operator_id:vendor.operator_id,schedule_option:Number(select.value)});moneyCenterMessage("Cashfree settlement frequency updated for "+vendor.operator_name+".","success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Schedule update failed: "+error.message,"error");save.disabled=false;}};
+            actions.append(register,save);actionsCell.appendChild(actions);tr.appendChild(actionsCell);body.appendChild(tr);
+          });
+          if(!(moneyCenterData?.vendors||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No operator onboarding profiles found.";tr.appendChild(td);body.appendChild(tr);}
+          wrap.appendChild(table);target.appendChild(wrap);
+        }
+        function renderMoneyCenter() {
+          if(!moneyCenterData)return;const rows=filteredMoneyPayments(),paid=rows.filter(row=>String(row.payment_status).toUpperCase()==="SUCCESS"),sum=(list,key)=>list.reduce((total,row)=>total+Number(row[key]||0),0);
+          const byStatus=(status)=>paid.filter(row=>row.settlement_status===status);
+          const pending=["awaiting_payment","waiting_window","ready","processing","blocked"].flatMap(status=>byStatus(status));
+          const submitted=byStatus("submitted"),settled=byStatus("settled"),attention=[...byStatus("failed"),...byStatus("blocked"),...rows.filter(row=>row.settlement_status==="not_linked")];
+          $a("moneyCommissionSummary").textContent=`Platform fee ${Number(moneyCenterData.platform_commission_percent).toFixed(0)}% · Operator share ${(100-Number(moneyCenterData.platform_commission_percent)).toFixed(0)}%`;
+          $a("moneyTotalCollected").textContent=moneyCurrency(sum(paid,"amount"));$a("moneyPaidCount").textContent=`${paid.length} paid orders`;
+          $a("moneyPlatformTotal").textContent=moneyCurrency(sum(paid,"platform_commission_amount"));$a("moneyOperatorTotal").textContent=moneyCurrency(sum(paid,"operator_amount"));
+          $a("moneyPendingCount").textContent=String(pending.length);$a("moneyPendingAmount").textContent=moneyCurrency(sum(pending,"operator_amount"))+" operator share";
+          $a("moneySubmittedCount").textContent=String(submitted.length);$a("moneySubmittedAmount").textContent=moneyCurrency(sum(submitted,"operator_amount"))+" operator share";
+          $a("moneySettledCount").textContent=`${settled.length} / ${attention.length}`;$a("moneySettledAmount").textContent=moneyCurrency(sum(settled,"operator_amount"))+" settled";
+          renderMoneyRows($a("moneyOverviewTable"),rows.slice(0,8),8);renderMoneyRows($a("moneyPaymentsTable"),rows);renderMoneyRows($a("moneyReportsTable"),rows);renderMoneyVendors();
+          $a("moneyReportsSummary").replaceChildren(...[
+            `${rows.length} orders`,`${paid.length} paid`,`${moneyCurrency(sum(paid,"amount"))} collected`,`${moneyCurrency(sum(paid,"platform_commission_amount"))} platform commission`,`${moneyCurrency(sum(paid,"operator_amount"))} operator share`,`${settled.length} settled`,`${attention.length} need attention`
+          ].map(value=>{const item=document.createElement("span");item.textContent=value;return item;}));
+          moneyCenterMessage(`Loaded ${rows.length} payment orders and ${(moneyCenterData.vendors||[]).length} operator vendor profiles.`,"");
+        }
+        async function loadMoneyCenter(showLoading = true) {
+          if(showLoading)moneyCenterMessage("Loading Cashfree payment and settlement reports…");
+          try { moneyCenterData=await moneyCenterCall("dashboard");renderMoneyCenter(); }
+          catch(error){moneyCenterMessage("Could not load payments and settlements: "+error.message,"error");}
+        }
+        document.querySelectorAll("[data-money-tab]").forEach((button)=>button.addEventListener("click",()=>{
+          document.querySelectorAll("[data-money-tab]").forEach((tab)=>{const active=tab===button;tab.classList.toggle("is-active",active);tab.setAttribute("aria-selected",String(active));});
+          document.querySelectorAll("[data-money-panel]").forEach((panel)=>{const active=panel.dataset.moneyPanel===button.dataset.moneyTab;panel.classList.toggle("is-active",active);panel.hidden=!active;});
+        }));
+        ["moneyDateFrom","moneyDateTo","moneySearch","moneyPaymentFilter","moneySettlementFilter"].forEach((id)=>$a(id)?.addEventListener("input",renderMoneyCenter));
+        $a("refreshMoneyCenter")?.addEventListener("click",()=>loadMoneyCenter());
+        $a("processDueMoneySettlements")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;try{const result=await moneyCenterCall("process_due");moneyCenterMessage(`Processed ${result.processed||0} due settlement item(s).`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Queue action failed: "+error.message,"error");}finally{button.disabled=false;}});
+        $a("exportMoneyReport")?.addEventListener("click",()=>{
+          const rows=filteredMoneyPayments(),columns=["created_at","order_id","pnr","operator_name","payment_status","amount","platform_commission_percent","platform_commission_amount","operator_amount","settlement_status","cashfree_settlement_id","settlement_utr","settlement_time"];
+          const csv=[columns.join(","),...rows.map(row=>columns.map(key=>`"${String(row[key]??"").replaceAll('"','""')}"`).join(","))].join("\r\n");
+          const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="bustrip-payment-settlement-report.csv";link.click();URL.revokeObjectURL(url);
+        });
+
         /* ADMIN SIDEBAR NAVIGATION */
         const adminNavButtons = document.querySelectorAll(".admin-nav-btn");
         const adminNavGroups = [...document.querySelectorAll(".admin-nav-group")];
@@ -12033,6 +12226,7 @@ if (recentContainer) {
               refreshReportsButton.click();
             if (target === "home-promo") loadAdminHomePromo();
             if (target === "operator-requests") loadOperatorRouteChangeRequests();
+            if (target === "payments-settlements") loadMoneyCenter();
 
             if (window.matchMedia("(max-width: 760px)").matches) {
               const sidebar = button.closest(".admin-sidebar");

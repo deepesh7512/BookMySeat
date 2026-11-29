@@ -20,20 +20,7 @@ async function setSettlement(orderId: string, query: string, patch: SettlementRo
   return body ? JSON.parse(body) as SettlementRow[] : [];
 }
 
-async function runSettlement(orderId: string): Promise<void> {
-  const path = `/app_operator_settlements?select=*&order_id=eq.${encodeURIComponent(orderId)}&limit=1`;
-  const rows = await getRows(path);
-  const settlement = rows[0];
-  if (!settlement || settlement.status !== "awaiting_payment") return;
-  const dueAt = new Date(Date.now() + 120_000).toISOString();
-  const marked = await setSettlement(orderId, `order_id=eq.${encodeURIComponent(orderId)}&status=eq.awaiting_payment`, {
-    status: "waiting_window",
-    settlement_due_at: dueAt,
-  });
-  if (!marked.length) return;
-
-  // Cashfree requires a two-minute wait after successful capture before splitting.
-  await new Promise((resolve) => setTimeout(resolve, 120_000));
+async function completeDueSettlement(orderId: string, settlement: SettlementRow): Promise<void> {
   const claim = await setSettlement(orderId, `order_id=eq.${encodeURIComponent(orderId)}&status=eq.waiting_window&settlement_due_at=lte.${encodeURIComponent(new Date().toISOString())}`, {
     status: "processing",
     attempt_count: Number(settlement.attempt_count ?? 0) + 1,
@@ -81,6 +68,31 @@ async function runSettlement(orderId: string): Promise<void> {
     console.error("Cashfree Easy Split failed", orderId, message);
     await setSettlement(orderId, `order_id=eq.${encodeURIComponent(orderId)}&status=eq.processing`, { status: "failed", last_error: message.slice(0, 500) });
   }
+}
+
+async function runSettlement(orderId: string): Promise<void> {
+  const path = `/app_operator_settlements?select=*&order_id=eq.${encodeURIComponent(orderId)}&limit=1`;
+  const rows = await getRows(path);
+  const settlement = rows[0];
+  if (!settlement || settlement.status !== "awaiting_payment") return;
+  const dueAt = new Date(Date.now() + 120_000).toISOString();
+  const marked = await setSettlement(orderId, `order_id=eq.${encodeURIComponent(orderId)}&status=eq.awaiting_payment`, {
+    status: "waiting_window",
+    settlement_due_at: dueAt,
+  });
+  if (!marked.length) return;
+
+  // Cashfree requires a two-minute wait after successful capture before splitting.
+  await new Promise((resolve) => setTimeout(resolve, 120_000));
+  await processDueCashfreeSettlement(orderId);
+}
+
+export async function processDueCashfreeSettlement(orderId: string): Promise<void> {
+  const path = `/app_operator_settlements?select=*&order_id=eq.${encodeURIComponent(orderId)}&status=eq.waiting_window&limit=1`;
+  const rows = await getRows(path);
+  const settlement = rows[0];
+  if (!settlement || !settlement.settlement_due_at || new Date(String(settlement.settlement_due_at)).getTime() > Date.now()) return;
+  await completeDueSettlement(orderId, settlement);
 }
 
 export function scheduleCashfreeSettlement(orderId: string): void {

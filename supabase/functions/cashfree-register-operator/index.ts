@@ -77,12 +77,16 @@ Deno.serve(async (request) => {
     }
 
     const vendorStatus = String(vendor.status ?? "UNKNOWN").toUpperCase();
+    const scheduleOption = typeof vendor.schedule_option === "object" && vendor.schedule_option !== null
+      ? Number((vendor.schedule_option as Record<string, unknown>).schedule_id ?? 1)
+      : Number(vendor.schedule_option ?? 1);
     const update = await adminRest(`/app_operator_onboarding?operator_id=eq.${encodeURIComponent(operatorId)}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({
         cashfree_vendor_id: vendorId,
         cashfree_vendor_status: vendorStatus,
+        cashfree_schedule_option: Number.isFinite(scheduleOption) ? scheduleOption : 1,
         cashfree_vendor_synced_at: new Date().toISOString(),
         cashfree_vendor_error: null,
       }),
