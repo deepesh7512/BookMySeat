@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Book My Seat</title>
-    <link rel="icon" type="image/svg+xml" href="./assets/book-my-seat-mark.svg" />
+    <title>BusTrip</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/bustrip-mark.svg" />
     <link rel="preconnect" href="https://yqqkikkeimqykxkkssov.supabase.co" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <style>
@@ -898,7 +898,7 @@
         }
       }
 
-      /* Book My Seat — premium visual refresh (layout and behaviour preserved) */
+      /* BusTrip — premium visual refresh (layout and behaviour preserved) */
       :root {
         --brand: #c62828;
         --brand2: #ef4444;
@@ -1609,7 +1609,7 @@
       }
 
       /* =====================================
-   BOOK MY SEAT - ADMIN SIDEBAR
+   BUSTRIP - ADMIN SIDEBAR
 ===================================== */
 
       #adminPanel {
@@ -1691,6 +1691,44 @@
         display: block;
       }
       .admin-section-view[hidden] { display: none !important; }
+      .operator-onboarding-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin:0 0 18px; }
+      .operator-onboarding-heading h3 { margin:0 0 6px !important; padding:0 !important; border:0 !important; color:#152543 !important; font-size:24px; }
+      .operator-onboarding-heading p { max-width:760px; margin:0; color:#64748b; line-height:1.55; }
+      .operator-onboarding-tag { padding:7px 11px; border:1px solid #d7e3f5; border-radius:999px; background:#f1f6ff; color:#29446f; font-size:11px; font-weight:800; letter-spacing:.08em; white-space:nowrap; }
+      .operator-onboarding-card { max-width:900px; margin:0 0 24px; padding:clamp(18px,3vw,28px); border:1px solid #dce5f0; border-radius:18px; background:linear-gradient(145deg,#fff,#f8fbff); box-shadow:0 12px 32px rgba(21,37,67,.07); }
+      .operator-onboarding-card h4 { margin:0 0 7px; color:#152543; font-size:19px; }
+      .operator-onboarding-intro { margin:0 0 18px; color:#64748b; font-size:13px; line-height:1.55; }
+      .operator-onboarding-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0 0 24px; padding:0; list-style:none; }
+      .operator-onboarding-steps li { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 11px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; color:#64748b; font-size:12px; font-weight:700; }
+      .operator-onboarding-steps li span { display:grid; place-items:center; width:25px; height:25px; flex:0 0 25px; border-radius:50%; background:#edf2f8; color:#475569; }
+      .operator-onboarding-steps li[aria-current="step"] { border-color:#9bb4d8; background:#f1f6ff; color:#152543; }
+      .operator-onboarding-steps li[aria-current="step"] span { background:#23446f; color:#fff; }
+      .operator-onboarding-form [data-onboarding-step] { min-height:190px; }
+      .admin-content .operator-onboarding-form { max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
+      .operator-onboarding-form label { display:block; margin:14px 0 6px; color:#344054; font-size:13px; font-weight:700; }
+      .operator-onboarding-form input:not([type="checkbox"]) { width:100%; max-width:620px; min-height:46px; margin:0; padding:11px 13px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#1e293b; font:inherit; }
+      .operator-onboarding-help { max-width:620px; margin:8px 0 0; color:#718096; font-size:12px; line-height:1.55; }
+      .operator-onboarding-review { display:grid; gap:9px; max-width:620px; margin:14px 0; }
+      .operator-onboarding-review div { display:grid; grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr); gap:12px; padding:11px 13px; border:1px solid #e5eaf1; border-radius:10px; background:#fff; }
+      .operator-onboarding-review dt { color:#718096; font-size:12px; font-weight:700; }
+      .operator-onboarding-review dd { margin:0; color:#1e2a3d; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+      .operator-onboarding-notice { max-width:720px; margin:15px 0 0; padding:13px 15px; border:1px solid #d7e3f5; border-radius:12px; background:#f1f6ff; color:#344b6b; font-size:13px; line-height:1.55; }
+      .operator-onboarding-confirm { display:flex !important; align-items:flex-start; gap:9px; max-width:720px; margin-top:13px !important; font-weight:600 !important; line-height:1.45; }
+      .operator-onboarding-confirm input { flex:0 0 auto; width:17px; height:17px; margin:2px 0 0; accent-color:#23446f; }
+      .operator-onboarding-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin-top:18px; padding-top:16px; border-top:1px solid #e5eaf1; }
+      .operator-onboarding-actions button { min-height:42px; padding:10px 16px; border:1px solid #d3dce8; border-radius:10px; background:#fff; color:#29446f; font:inherit; font-size:13px; font-weight:750; cursor:pointer; }
+      .operator-onboarding-actions button[type="submit"] { border-color:#23446f; background:#23446f; color:#fff; }
+      .operator-onboarding-actions button:disabled { opacity:.6; cursor:wait; }
+      .operator-onboarding-actions .operator-onboarding-spacer { flex:1; }
+      @media(max-width:640px) {
+        .operator-onboarding-heading { flex-direction:column; }
+        .operator-onboarding-steps { grid-template-columns:1fr; }
+        .operator-onboarding-form [data-onboarding-step] { min-height:0; }
+        .operator-onboarding-review div { grid-template-columns:1fr; gap:4px; }
+        .operator-onboarding-actions { flex-wrap:wrap; }
+        .operator-onboarding-actions button { flex:1 1 auto; }
+        .operator-onboarding-actions .operator-onboarding-spacer { display:none; }
+      }
       .shared-route-row {
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
         padding: 14px; margin: 10px 0; border: 1px solid #e5eaf1; border-radius: 14px;
@@ -2390,7 +2428,7 @@
       }
 
       /* =====================================
-        BOOK MY SEAT - COMPACT PRINT TICKET
+        BUSTRIP - COMPACT PRINT TICKET
       ===================================== */
       @media print {
         @page {
@@ -2870,7 +2908,8 @@
       #results,
       #seatPanel,
       #passengerPanel,
-      #reviewPanel {
+      #reviewPanel,
+      #paymentPanel {
         width: 100%;
         max-width: 1220px;
         margin: 22px auto 36px;
@@ -2884,7 +2923,8 @@
       #results > h2,
       #seatPanel > h2,
       #passengerPanel > h2,
-      #reviewPanel > h2 {
+      #reviewPanel > h2,
+      #paymentPanel > h2 {
         margin: 0 0 20px;
         color: #182234;
         font-size: clamp(23px, 3vw, 30px);
@@ -3289,18 +3329,25 @@
       }
       #searchForm button[type="submit"], #results button, #seatPanel > button,
       #passengerPanel > button, #passengerForm > button[type="submit"], #reviewPanel > button,
-      #reviewForm button, #ticketPanel button {
+      #reviewForm button, #paymentPanel > button:not(.booking-step-back), #ticketPanel button {
         background: linear-gradient(135deg, #b91c1c, #e34242) !important;
         border-color: #b91c1c !important;
         color: #fff !important;
       }
       #searchForm button[type="submit"]:hover, #results button:hover, #seatPanel > button:hover,
       #passengerPanel > button:hover, #passengerForm > button[type="submit"]:hover,
-      #reviewPanel > button:hover, #reviewForm button:hover, #ticketPanel button:hover {
+      #reviewPanel > button:hover, #reviewForm button:hover, #paymentPanel > button:not(.booking-step-back):hover, #ticketPanel button:hover {
         filter: brightness(1.05);
       }
+      #paymentPanel > button:not(.booking-step-back) { min-height: 50px; width: min(100%, 520px); border-radius: 14px !important; }
+      #paymentSummaryDetails { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
+      #paymentSummaryDetails .review-detail { min-width:0; }
+      #paymentStatus { padding:13px 15px; margin:12px 0; border:1px solid #dce3eb; border-radius:12px; background:#f8fafc; }
+      #paymentStatus[data-state="success"] { color:#166534; border-color:#bbf7d0; background:#f0fdf4; }
+      #paymentStatus[data-state="failed"], #paymentStatus[data-state="cancelled"], #paymentStatus[data-state="error"] { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
       @media (max-width: 720px) {
         #reviewDetails { grid-template-columns: minmax(0, 1fr); }
+        #paymentSummaryDetails { grid-template-columns:minmax(0,1fr); }
         #passengers { grid-template-columns: minmax(0, 1fr); }
       }
       @media (max-width: 440px) {
@@ -4978,9 +5025,9 @@
     <header class="site-header">
       <div class="site-header-inner">
         <div class="site-brand">
-          <img class="site-brand-mark" src="./assets/book-my-seat-mark.svg" alt="" aria-hidden="true" />
+          <img class="site-brand-mark" src="./assets/bustrip-mark.svg" alt="" aria-hidden="true" />
           <div class="site-brand-copy">
-            <h1>Book My Seat</h1>
+            <h1>BusTrip</h1>
             <p>Book your journey easily</p>
           </div>
         </div>
@@ -4995,7 +5042,7 @@
     <main>
       <section id="searchPanel">
         <div class="booking-hero-copy">
-          <span class="booking-hero-eyebrow">BOOK MY SEAT</span>
+          <span class="booking-hero-eyebrow">BUSTRIP</span>
           <h2>Every journey starts with a plan.</h2>
           <p>Find the right bus, pick your seats, and get ready to go.</p>
           <div class="booking-route-illustration" aria-hidden="true">
@@ -5094,7 +5141,7 @@
       <!-- Step 10A: Customer Login and Registration -->
       <section id="authPanel" hidden>
         <div class="auth-visual auth-visual-customer" aria-hidden="true">
-          <div class="auth-visual-brand">BOOK MY SEAT <span>BOOKING</span></div>
+          <div class="auth-visual-brand">BUSTRIP <span>BOOKING</span></div>
           <div class="auth-visual-copy">
             <span class="auth-visual-eyebrow">YOUR JOURNEY STARTS HERE</span>
             <div class="auth-visual-title">Travel with ease.</div>
@@ -5233,14 +5280,16 @@
         <div id="reviewRouteSummary"></div>
         <div id="reviewDetails"></div>
         <form id="reviewForm">
-          <label for="paymentMethod">Select Payment Method</label>
-          <select id="paymentMethod" required>
-            <option value="cash" selected>Cash (Pay to Bus Operator)</option>
-            <option value="upi">UPI · Cashfree</option>
-          </select>
-          <p class="review-payment-note">Cash booking remains Unpaid until the bus operator collects cash. UPI checkout is secured by Cashfree; the ticket is confirmed only after server-side payment verification.</p>
-          <button id="confirmBookingBtn" type="submit">Book Ticket</button>
+          <p class="review-payment-note"><strong>Payment method: UPI · Cashfree</strong><br>Secure checkout ke baad payment verify hote hi ticket confirm hogi.</p>
+          <button id="confirmBookingBtn" type="submit">Continue to payment details</button>
         </form>
+      </section>
+      <section id="paymentPanel" hidden>
+        <button id="paymentHomeBtn" class="booking-step-back" type="button" aria-label="Return to home" title="Return to home">←</button>
+        <h2>Payment Summary &amp; Details</h2>
+        <div id="paymentSummaryDetails"></div>
+        <p id="paymentStatus" class="review-payment-note" role="status" aria-live="polite">Payment is ready. Continue to secure UPI checkout.</p>
+        <button id="paymentCheckoutBtn" type="button">Pay with UPI</button>
       </section>
       <div id="ticketBackdrop"></div>
       <section id="ticketPanel" hidden>
@@ -5271,7 +5320,7 @@
       <!-- Admin Login Panel -->
       <section id="adminLoginPanel" hidden>
         <div class="auth-visual auth-visual-admin" aria-hidden="true">
-          <div class="auth-visual-brand">BOOK MY SEAT <span>BOOKING</span></div>
+          <div class="auth-visual-brand">BUSTRIP <span>BOOKING</span></div>
           <div class="auth-visual-copy">
             <span class="auth-visual-eyebrow">OPERATIONS DASHBOARD</span>
             <div class="auth-visual-title">Everything in motion.</div>
@@ -5317,7 +5366,7 @@
         <div class="admin-panel-header-card">
           <div class="admin-header-actions"></div>
           <div class="admin-panel-heading-content">
-            <span class="admin-overview-eyebrow">BOOK MY SEAT</span>
+            <span class="admin-overview-eyebrow">BUSTRIP</span>
             <h2>Admin Panel &amp; Dashboard</h2>
             <p>Operators, Buses, Routes, Stoppages, Trips &amp; Fares Management.</p>
             <div id="currentAdminMessage" role="status" aria-live="polite"></div>
@@ -5326,7 +5375,7 @@
         <div class="admin-layout">
           <aside class="admin-sidebar">
             <div class="admin-sidebar-title">
-              BOOK MY SEAT
+              BUSTRIP
               <small style="display:block;font-size:11px;font-weight:400;margin-top:5px;">ADMIN PANEL</small>
             </div>
 
@@ -5334,7 +5383,7 @@
               <summary>Dashboard</summary>
               <div class="admin-nav-group-items">
                 <button type="button" class="admin-nav-btn active" data-admin-target="overview">🏠 Overview</button>
-                <button type="button" class="admin-nav-btn" data-admin-target="operator-requests">📝 Operator Requests</button>
+                <button type="button" class="admin-nav-btn" data-admin-target="operator-requests">📝 Route &amp; fare requests</button>
               </div>
             </details>
 
@@ -5350,7 +5399,7 @@
             <details class="admin-nav-group">
               <summary>Fleet management</summary>
               <div class="admin-nav-group-items">
-                <button type="button" class="admin-nav-btn" data-admin-target="operators">👥 Operators</button>
+                <button type="button" class="admin-nav-btn" data-admin-target="operators">👥 Operator onboarding</button>
                 <button type="button" class="admin-nav-btn" data-admin-target="buses">🚌 Buses</button>
               </div>
             </details>
@@ -5578,15 +5627,56 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="operators">
-              <h3>1. Operators</h3>
-              <form id="currentOperatorForm">
-                <label>Operator Name</label
-                ><input id="currentOperatorName" required /> <label>Phone</label
-                ><input id="currentOperatorPhone" inputmode="tel" />
-                <label>Email</label
-                ><input id="currentOperatorEmail" type="email" />
-                <button type="submit">Add Operator</button>
-              </form>
+              <div class="operator-onboarding-heading">
+                <div>
+                  <h3>Operator onboarding</h3>
+                  <p>Create an operator profile in three steps. New profiles stay inactive until the business details are checked and the matching Supabase sign-in account is ready.</p>
+                </div>
+                <span class="operator-onboarding-tag">ADMIN WORKFLOW</span>
+              </div>
+              <section class="operator-onboarding-card" aria-labelledby="operatorOnboardingTitle">
+                <h4 id="operatorOnboardingTitle">Start an operator profile</h4>
+                <p class="operator-onboarding-intro">Use the operator or company name, then add the primary contact details used for operator access.</p>
+                <form id="currentOperatorForm" class="operator-onboarding-form" novalidate>
+                  <ol class="operator-onboarding-steps" aria-label="Operator onboarding steps">
+                    <li data-onboarding-indicator="1" aria-current="step"><span>1</span> Business</li>
+                    <li data-onboarding-indicator="2"><span>2</span> Contact</li>
+                    <li data-onboarding-indicator="3"><span>3</span> Review</li>
+                  </ol>
+                  <div data-onboarding-step="1">
+                    <h4>Business details</h4>
+                    <label for="currentOperatorName">Operator or company name</label>
+                    <input id="currentOperatorName" name="operator_name" type="text" autocomplete="organization" maxlength="120" required />
+                    <p class="operator-onboarding-help">Enter the name that should appear in BusTrip operator records and fleet management.</p>
+                  </div>
+                  <div data-onboarding-step="2" hidden>
+                    <h4>Primary contact</h4>
+                    <label for="currentOperatorPhone">Contact phone</label>
+                    <input id="currentOperatorPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required />
+                    <label for="currentOperatorEmail">Operator sign-in email</label>
+                    <input id="currentOperatorEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
+                    <p class="operator-onboarding-help">The email must match the Supabase Auth user that will sign in to BusTrip Operator.</p>
+                  </div>
+                  <div data-onboarding-step="3" hidden>
+                    <h4>Review and save</h4>
+                    <dl class="operator-onboarding-review">
+                      <div><dt>Operator</dt><dd id="operatorOnboardingReviewName">—</dd></div>
+                      <div><dt>Phone</dt><dd id="operatorOnboardingReviewPhone">—</dd></div>
+                      <div><dt>Sign-in email</dt><dd id="operatorOnboardingReviewEmail">—</dd></div>
+                    </dl>
+                    <div class="operator-onboarding-notice"><strong>Before activation:</strong> verify the operator details and create the matching Supabase Auth user. This form saves the profile as inactive; it does not create or email login credentials.</div>
+                    <label class="operator-onboarding-confirm"><input id="operatorOnboardingConfirm" type="checkbox" required /> I understand this new profile remains inactive until access is set up and verified.</label>
+                  </div>
+                  <div class="operator-onboarding-actions">
+                    <button id="operatorOnboardingBack" type="button" hidden>Back</button>
+                    <span class="operator-onboarding-spacer"></span>
+                    <button id="operatorOnboardingNext" type="button">Continue to contact</button>
+                    <button id="operatorOnboardingSubmit" type="submit" hidden>Save pending operator</button>
+                  </div>
+                </form>
+              </section>
+              <h4>Operator records</h4>
+              <p class="operator-onboarding-intro">Approve an inactive profile only after its contact details and sign-in account are ready.</p>
               <div id="currentOperators"></div>
             </div>
 
@@ -5693,7 +5783,7 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="operator-requests">
-              <h3>Operator Stop & Fare Requests</h3>
+              <h3>Route &amp; fare change requests</h3>
               <p>Review changes submitted by operators. Approved requests are applied to the shared route catalog.</p>
               <button id="refreshOperatorRouteRequests" type="button">↻ Refresh requests</button>
               <div id="operatorRouteRequestsList" aria-live="polite"></div>
@@ -5832,7 +5922,7 @@
               <div class="promo-admin-heading">
                 <span class="promo-admin-kicker">CUSTOMER APP</span>
                 <h3>Home promo card</h3>
-                <p>Update the banner customers see in the Book My Seat app. Changes publish to all customers after saving.</p>
+                <p>Update the banner customers see in the BusTrip app. Changes publish to all customers after saving.</p>
               </div>
               <div class="promo-admin-grid">
                 <form id="adminHomePromoForm" class="promo-admin-form">
@@ -5871,10 +5961,10 @@
         </div>
       </section>
     </main>
-    <footer class="site-footer" aria-label="Book My Seat footer">
+    <footer class="site-footer" aria-label="BusTrip footer">
       <div class="site-footer__grid">
         <div class="site-footer__brand-block">
-          <div class="site-footer__brand"><img class="site-footer__mark" src="./assets/book-my-seat-mark.svg" alt="" aria-hidden="true" /><div><strong>Book My Seat</strong><span>Bus booking made simpler</span></div></div>
+          <div class="site-footer__brand"><img class="site-footer__mark" src="./assets/bustrip-mark.svg" alt="" aria-hidden="true" /><div><strong>BusTrip</strong><span>Bus booking made simpler</span></div></div>
           <p class="site-footer__intro">A booking and trip-management platform by DeepTech, helping passengers and bus teams stay connected throughout the journey.</p>
         </div>
         <div>
@@ -6034,6 +6124,7 @@
           "seatPanel",
           "passengerPanel",
           "reviewPanel",
+          "paymentPanel",
           "ticketPanel",
           "pnrPanel",
           "dashboardPanel",
@@ -6952,14 +7043,14 @@
       function recordAppNavigation(panel, tab) {
         if (restoringAppNavigation) return;
         const current = history.state;
-        if (current?.bookMySeatNavigation && current.panel === panel) return;
-        try { history.pushState({ bookMySeatNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
+        if (current?.busTripNavigation && current.panel === panel) return;
+        try { history.pushState({ busTripNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
       }
       function replaceAppNavigation(panel, tab) {
-        try { history.replaceState({ bookMySeatNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
+        try { history.replaceState({ busTripNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
       }
       function restoreAppNavigation(state) {
-        if (!state?.bookMySeatNavigation || !state.panel) return;
+        if (!state?.busTripNavigation || !state.panel) return;
         restoringAppNavigation = true;
         try {
           const tab = state.tab || (state.panel === "dashboardPanel" ? "customerTab" : state.panel.startsWith("admin") ? "adminTab" : "bookTab");
@@ -6967,18 +7058,22 @@
           if (state.panel === "searchPanel") { showCustomer(); return; }
           if (state.panel === "dashboardPanel") { showDashboard(); return; }
           if (state.panel === "adminPanel" || state.panel === "adminLoginPanel") { showAdmin(); return; }
-          ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "ticketPanel", "dashboardPanel", "adminPanel", "adminLoginPanel", "authPanel", "pnrPanel"].forEach((id) => { const element = $(id); if (element) element.hidden = true; });
+          ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "ticketPanel", "dashboardPanel", "adminPanel", "adminLoginPanel", "authPanel", "pnrPanel"].forEach((id) => { const element = $(id); if (element) element.hidden = true; });
           const target = $(state.panel);
           if (target) target.hidden = false;
-          if (["results", "seatPanel", "passengerPanel", "reviewPanel", "ticketPanel"].includes(state.panel)) $("searchPanel").hidden = true;
+          if (["results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "ticketPanel"].includes(state.panel)) $("searchPanel").hidden = true;
           window.scrollTo({ top: 0, behavior: "instant" });
         } finally { restoringAppNavigation = false; }
       }
       function navigateAppBack(fallback) {
-        if (history.state?.bookMySeatNavigation) { history.back(); return; }
+        if (visible("paymentPanel")) { window.leavePaymentToHome?.(); return; }
+        if (history.state?.busTripNavigation) { history.back(); return; }
         fallback();
       }
-      window.addEventListener("popstate", (event) => restoreAppNavigation(event.state));
+      window.addEventListener("popstate", (event) => {
+        if (visible("paymentPanel")) { window.leavePaymentToHome?.(); return; }
+        restoreAppNavigation(event.state);
+      });
       function saveActiveTab(tabName) {
         // Keep one canonical value in storage while accepting older saved values.
         const canonicalTab =
@@ -7007,6 +7102,7 @@
           "seatPanel",
           "passengerPanel",
           "reviewPanel",
+          "paymentPanel",
           "ticketPanel",
           "dashboardPanel",
           "adminPanel",
@@ -7232,88 +7328,7 @@
           " | Total: " +
           money(seats.length * (bus ? bus.fare : 0));
       }
-      $("passengerForm").onsubmit = async function (e) {
-        e.preventDefault();
-        if (!bus || !seats.length) return;
-        const people = [...$("passengers").children].map((box) => ({
-          name: box.querySelector('[name="name"]').value.trim(),
-          age: Number(box.querySelector('[name="age"]').value),
-          gender: box.querySelector('[name="gender"]')?.value || "",
-        }));
-        if (
-          people.some(
-            (p) =>
-              !p.name ||
-              !Number.isInteger(p.age) ||
-              p.age < 1 ||
-              p.age > 120 ||
-              !["male", "female", "other"].includes(p.gender),
-          )
-        ) {
-          alert("Check the passenger details.");
-          return;
-        }
-        const submitButton = $("passengerForm").querySelector(
-          'button[type="submit"]',
-        );
-        submitButton.disabled = true;
-        submitButton.textContent = "Booking in progress…";
-        try {
-          const result = await supabaseRpc("reserve_bus_seats", {
-            p_bus_id: Number(bus.id),
-            p_journey_date: journeyDate,
-            p_seats: [...seats].sort((a, b) => a - b),
-            p_customer_name: people[0].name,
-            p_customer_phone: readDemoAuthSession()?.user?.user_metadata?.mobile || readDemoAuthSession()?.user?.user_metadata?.phone || "",
-            p_customer_email: readDemoAuthSession()?.email || null,
-            p_passenger_details: people,
-          });
-          if (!result || !result.pnr)
-            throw new Error("The booking response did not include a PNR.");
-          const selectedPaymentMethod = $("paymentMethod").value || "cash";
-          await supabaseRpc("save_booking_payment_method", {
-            p_pnr: result.pnr,
-            p_payment_method: selectedPaymentMethod,
-          });
-          const booking = {
-            customerEmail: readDemoAuthSession()?.email || null,
-            id: result.pnr,
-            busId: bus.id,
-            bus: bus.name,
-            from: from,
-            to: to,
-            date: journeyDate,
-            seats: [...seats].sort((a, b) => a - b),
-            people: people,
-            total: Number(result.total_fare ?? seats.length * bus.fare),
-            paymentMethod: selectedPaymentMethod,
-            paymentStatus: "pending",
-            status: selectedPaymentMethod === "cash" ? "pending" : "confirmed",
-            createdAt: new Date().toISOString(),
-          };
-          // Remote bookings are the source of truth; do not save them as local bookings.
-          renderTicket(booking);
-          $("seatPanel").hidden = true;
-          $("passengerPanel").hidden = true;
-          $("ticketPanel").hidden = false;
-          $("ticketPanel").scrollIntoView({ behavior: "smooth" });
-          alert("Booking successful! Aapka PNR: " + booking.id);
-          seats = [];
-        } catch (error) {
-          console.error(error);
-          alert(
-            "Booking failed: " +
-              error.message +
-              "\nIf someone else has already booked a seat, refresh seat availability and try again.",
-          );
-          try {
-            await openSeats(bus);
-          } catch {}
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Book Ticket";
-        }
-      };
+      $("passengerForm").onsubmit = function (e) { e.preventDefault(); showBookingPopup("Continue from passenger details to trip review and UPI payment.", true); };
       $("newSearch").onclick = function () {
         delete $("ticketPanel").dataset.newBookingConfirmation;
         showCustomer();
@@ -7325,7 +7340,7 @@
           .filter(Boolean)
           .join(", ");
         return [
-          "BOOK MY SEAT – TICKET DETAILS",
+          "BUSTRIP – TICKET DETAILS",
           "Booking Status: " + statusOf(b).toUpperCase(),
           statusOf(b) === "cancelled"
             ? "Cancelled On: " + cancellationDateTimeLabel(b.cancelledAt)
@@ -7415,8 +7430,8 @@
         addText(
           "h3",
           cancelled
-            ? "Book My Seat — Cancellation Receipt"
-            : "Book My Seat — Booking Confirmation",
+            ? "BusTrip — Cancellation Receipt"
+            : "BusTrip — Booking Confirmation",
           ticket,
         );
         const status = addText(
@@ -7533,7 +7548,7 @@
         // Header
         const header = document.createElement("div");
         header.className = "cpt-header";
-        add("strong", "BOOK MY SEAT", header);
+        add("strong", "BUSTRIP", header);
         add("span", statusOf(booking).toUpperCase(), header, "cpt-status");
         ticket.appendChild(header);
 
@@ -7700,7 +7715,7 @@
 
       $("ticketBackBtn").onclick = function () {
         if ($("ticketPanel").dataset.newBookingConfirmation === "true") {
-          if (history.state?.bookMySeatNavigation) { history.back(); return; }
+          if (history.state?.busTripNavigation) { history.back(); return; }
           delete $("ticketPanel").dataset.newBookingConfirmation;
           $("ticketPanel").hidden = true;
           showCustomer();
@@ -9096,7 +9111,7 @@
               .join("\r\n");
 
           downloadFile(
-            "book-my-seat-bookings-" + today() + ".csv",
+            "bustrip-bookings-" + today() + ".csv",
             csv,
             "text/csv;charset=utf-8;",
           );
@@ -9200,7 +9215,7 @@
           }
 
           const backup = {
-            app: "Book My Seat",
+            app: "BusTrip",
             exportedAt: new Date().toISOString(),
             tables: tables,
             rowCounts: rowCounts,
@@ -9209,7 +9224,7 @@
           const json = JSON.stringify(backup, null, 2);
 
           downloadFile(
-            "book-my-seat-backup-" + today() + ".json",
+            "bustrip-backup-" + today() + ".json",
             json,
             "application/json;charset=utf-8;",
           );
@@ -9247,7 +9262,7 @@
       function validatecurrentBackup(data) {
         if (
           !data ||
-          (data.app !== "Book My Seat" && data.app !== "Apni Bus Booking") ||
+          (data.app !== "BusTrip" && data.app !== "Book My Seat" && data.app !== "Apni Bus Booking") ||
           !data.tables ||
           typeof data.tables !== "object"
         ) {
@@ -10027,7 +10042,7 @@
     </script>
 
     <script>
-      /* BOOK MY SEAT current ADMIN MANAGEMENT */
+      /* BUSTRIP current ADMIN MANAGEMENT */
       (() => {
         const $a = (id) => document.getElementById(id);
         let adminPopupTimer = 0;
@@ -10584,12 +10599,10 @@
             edit.onclick = () => {
               if (id === "currentOperators") {
                 editingOperatorId = x.id;
-                $a("currentOperatorForm").querySelector(
-                  "button[type=submit]",
-                ).textContent = "Update Operator";
                 $a("currentOperatorName").value = x.operator_name || "";
                 $a("currentOperatorPhone").value = x.phone || "";
                 $a("currentOperatorEmail").value = x.email || "";
+                setOperatorOnboardingStep(1);
                 $a("currentOperatorForm").scrollIntoView({
                   behavior: "smooth",
                 });
@@ -10664,6 +10677,29 @@
               }
             };
             td.appendChild(edit);
+            if (id === "currentOperators" && !x.active) {
+              const approve = document.createElement("button");
+              approve.type = "button";
+              approve.className = "row-action";
+              approve.textContent = "Approve & activate";
+              approve.onclick = async () => {
+                if (!confirm("Activate this operator? Verify the contact details and create the matching Supabase Auth account first.")) return;
+                approve.disabled = true;
+                try {
+                  await req("app_operators?id=eq." + enc(x.id), {
+                    method: "PATCH",
+                    headers: { Prefer: "return=minimal" },
+                    body: JSON.stringify({ active: true }),
+                  });
+                  msg("Operator activated. They can now sign in to BusTrip Operator.");
+                  await loadAll();
+                } catch (error) {
+                  msg("Could not activate operator: " + error.message, true);
+                  approve.disabled = false;
+                }
+              };
+              td.appendChild(approve);
+            }
             const tableName = {
               currentOperators: "app_operators",
               currentBuses: "app_buses",
@@ -10781,7 +10817,7 @@
               }
               setRows(rows);
               if (id === "currentOperators") {
-                fill("currentBusOperator", operators, "id", (item) => item.operator_name);
+                fill("currentBusOperator", operators.filter((item) => item.active), "id", (item) => item.operator_name);
               } else if (id === "currentBuses") {
                 fill("currentRouteBus", buses, "id", (item) => item.bus_name + " (" + (item.bus_number || "No number") + ")");
               } else if (id === "currentRoutes") {
@@ -11179,7 +11215,7 @@ if (recentContainer) {
 
 
 
-            fill("currentBusOperator", operators, "id", (x) => x.operator_name);
+            fill("currentBusOperator", operators.filter((x) => x.active), "id", (x) => x.operator_name);
             fill(
               "currentRouteBus",
               buses,
@@ -11353,26 +11389,89 @@ if (recentContainer) {
               }
             });
         };
-        bind("currentOperatorForm", async () => {
+        let operatorOnboardingStep = 1;
+        function setOperatorOnboardingStep(step) {
+          const form = $a("currentOperatorForm");
+          if (!form) return;
+          operatorOnboardingStep = Math.max(1, Math.min(3, step));
+          form.querySelectorAll("[data-onboarding-step]").forEach((panel) => {
+            panel.hidden = Number(panel.dataset.onboardingStep) !== operatorOnboardingStep;
+          });
+          form.querySelectorAll("[data-onboarding-indicator]").forEach((item) => {
+            if (Number(item.dataset.onboardingIndicator) === operatorOnboardingStep) item.setAttribute("aria-current", "step");
+            else item.removeAttribute("aria-current");
+          });
+          const next = $a("operatorOnboardingNext");
+          const back = $a("operatorOnboardingBack");
+          const submit = $a("operatorOnboardingSubmit");
+          if (next) {
+            next.hidden = operatorOnboardingStep === 3;
+            next.textContent = operatorOnboardingStep === 1 ? "Continue to contact" : "Review details";
+          }
+          if (back) back.hidden = operatorOnboardingStep === 1;
+          if (submit) {
+            submit.hidden = operatorOnboardingStep !== 3;
+            submit.textContent = editingOperatorId ? "Update operator details" : "Save pending operator";
+          }
+          if (operatorOnboardingStep === 3) {
+            $a("operatorOnboardingReviewName").textContent = $a("currentOperatorName").value.trim() || "—";
+            $a("operatorOnboardingReviewPhone").textContent = $a("currentOperatorPhone").value.trim() || "—";
+            $a("operatorOnboardingReviewEmail").textContent = $a("currentOperatorEmail").value.trim() || "—";
+          }
+        }
+        function advanceOperatorOnboarding() {
+          const form = $a("currentOperatorForm");
+          const panel = form?.querySelector(`[data-onboarding-step="${operatorOnboardingStep}"]`);
+          if (!panel) return;
+          for (const input of panel.querySelectorAll("input[required]")) {
+            if (!input.reportValidity()) return;
+          }
+          setOperatorOnboardingStep(operatorOnboardingStep + 1);
+        }
+        $a("operatorOnboardingNext")?.addEventListener("click", advanceOperatorOnboarding);
+        $a("operatorOnboardingBack")?.addEventListener("click", () => setOperatorOnboardingStep(operatorOnboardingStep - 1));
+        setOperatorOnboardingStep(1);
+        $a("currentOperatorForm")?.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (operatorOnboardingStep < 3) {
+            advanceOperatorOnboarding();
+            return;
+          }
+          const form = $a("currentOperatorForm");
+          const reviewPanel = form.querySelector('[data-onboarding-step="' + operatorOnboardingStep + '"]');
+          for (const input of reviewPanel.querySelectorAll("input[required]")) {
+            if (!input.reportValidity()) return;
+          }
+          const submit = $a("operatorOnboardingSubmit");
+          if (submit.disabled) return;
+          submit.disabled = true;
+          const isNewOperator = !editingOperatorId;
           const payload = {
             operator_name: $a("currentOperatorName").value.trim(),
-            phone: $a("currentOperatorPhone").value.trim() || null,
-            email: $a("currentOperatorEmail").value.trim() || null,
+            phone: $a("currentOperatorPhone").value.trim(),
+            email: $a("currentOperatorEmail").value.trim(),
           };
-          await req(
-            editingOperatorId
-              ? "app_operators?id=eq." + enc(editingOperatorId)
-              : "app_operators",
-            {
-              method: editingOperatorId ? "PATCH" : "POST",
-              body: JSON.stringify(payload),
-            },
-          );
-          editingOperatorId = null;
-          $a("currentOperatorForm").querySelector(
-            "button[type=submit]",
-          ).textContent = "Add Operator";
-          msg("Operator saved.");
+          if (isNewOperator) payload.active = false;
+          try {
+            await req(
+              editingOperatorId ? "app_operators?id=eq." + enc(editingOperatorId) : "app_operators",
+              {
+                method: editingOperatorId ? "PATCH" : "POST",
+                body: JSON.stringify(payload),
+              },
+            );
+            editingOperatorId = null;
+            form.reset();
+            setOperatorOnboardingStep(1);
+            msg(isNewOperator
+              ? "Operator profile saved as inactive. Verify details and set up sign-in before activating."
+              : "Operator details updated.");
+            await loadAll();
+          } catch (error) {
+            msg("Could not save operator profile: " + error.message, true);
+          } finally {
+            submit.disabled = false;
+          }
         });
         function updateAdminBusLayouts(){
           const combo=$a("currentBusType").value.includes("Sleeper"), select=$a("currentBusLayout");
@@ -11678,7 +11777,7 @@ if (recentContainer) {
     </script>
 
     <script>
-      /* BOOK MY SEAT CUSTOMER ENGINE */
+      /* BUSTRIP CUSTOMER ENGINE */
       (() => {
         const API = SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
         const headers = {
@@ -11695,6 +11794,7 @@ if (recentContainer) {
           reviewPeople = [],
           passengerSeatKey = "";
         let bookingPopupTimer = null;
+        let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false;
         let currentBoarding = null,
           currentDropping = null,
           currentFare = 0;
@@ -12400,7 +12500,7 @@ if (recentContainer) {
           submit.textContent = "Booking in progress…";
           try {
             const sortedSeats = [...seats].sort((a, b) => a - b);
-            const selectedPaymentMethod = q("paymentMethod").value || "cash";
+            const selectedPaymentMethod = "upi";
             const selectedBoarding = currentStops.find((x) => x.id === currentBoarding);
             const selectedDropping = currentStops.find((x) => x.id === currentDropping);
             let confirmedFare = totalFareForSeats(sortedSeats);
@@ -12437,8 +12537,8 @@ if (recentContainer) {
               })),
               total: confirmedFare,
               paymentMethod: selectedPaymentMethod,
-              paymentStatus: selectedPaymentMethod === "cash" ? "unpaid" : "pending",
-              status: selectedPaymentMethod === "cash" ? "confirmed" : "pending",
+              paymentStatus: "pending",
+              status: "pending",
               createdAt: new Date().toISOString(),
               departureTime: selectedBoarding.departure_time || "—",
               boardingTime: selectedBoarding.departure_time || "—",
@@ -12462,55 +12562,16 @@ if (recentContainer) {
               p_payment_method: selectedPaymentMethod,
               p_customer_email: readDemoAuthSession()?.email || null,
             };
-            if (selectedPaymentMethod === "upi") {
-              await ensureCashfreeSdk();
-              const pending = { booking, orderId: "" };
-              sessionStorage.setItem("bookmyseat_cashfree_pending", JSON.stringify(pending));
-              bookingPayload.client_platform = "web";
-              bookingPayload.expected_total_fare = booking.total;
-              bookingPayload.total_fare = booking.total;
-              const order = await cashfreeFunction("cashfree-create-order", bookingPayload);
-              if (!order.order_id || !order.payment_session_id) throw new Error("Cashfree did not return a payment session.");
-              const cashfreeOrderAmount = Number(order.order_amount ?? order.amount);
-              if (!Number.isFinite(cashfreeOrderAmount) || Math.abs(cashfreeOrderAmount - confirmedFare) > 0.01) {
-                throw new Error("Cashfree order amount does not match the seat-based fare. Update cashfree-create-order to calculate the order using app_trip_calculate_booking_fare before enabling online payment.");
-              }
-              if (!["sandbox","production"].includes(String(order.mode||"").toLowerCase())) throw new Error("Cashfree environment is not configured on the server.");
-              pending.orderId = order.order_id;
-              sessionStorage.setItem("bookmyseat_cashfree_pending", JSON.stringify(pending));
-              const cashfree = window.Cashfree({ mode: String(order.mode).toLowerCase() });
-              const checkoutResult = await cashfree.checkout({ paymentSessionId: order.payment_session_id, redirectTarget: "_modal" });
-              if (checkoutResult?.redirect) return;
-              if (checkoutResult?.paymentDetails || checkoutResult?.error) {
-                await verifyAndDisplayCashfreeBooking(order.order_id, booking);
-                if (checkoutResult?.error && booking.status !== "confirmed") {
-                  showBookingPopup(checkoutResult.error.message || "Checkout closed or reported an error. No ticket is confirmed until payment is verified.", true);
-                }
-                return;
-              }
-              await verifyAndDisplayCashfreeBooking(order.order_id, booking);
-              return;
-            }
-            const data = await rpc("app_create_booking", { ...bookingPayload, p_payment_method: "cash" });
-            const row = Array.isArray(data) ? data[0] : data;
-            if (!row?.booking_pnr) throw new Error("The booking response did not include a PNR.");
-            booking.id = row.booking_pnr;
-            booking.total = confirmedFare;
-            renderTicket(booking);
-            q("ticketPanel").dataset.newBookingConfirmation = "true";
-            q("results").hidden = true;
-            q("seatPanel").hidden = true;
-            q("passengerPanel").hidden = true;
+            activePaymentBooking = booking;
+            activePaymentPayload = bookingPayload;
+            activePaymentOrder = null;
+            renderPaymentSummary(booking);
             q("reviewPanel").hidden = true;
-            q("ticketPanel").hidden = false;
-            replaceAppNavigation("searchPanel", "bookTab");
-            recordAppNavigation("ticketPanel", "bookTab");
-            q("ticketPanel").scrollIntoView({ behavior: "smooth" });
-            showBookingPopup("Booking successful. PNR: " + booking.id);
-            seats = [];
-            reviewPeople = [];
+            q("paymentPanel").hidden = false;
+            replaceAppNavigation("paymentPanel", "bookTab");
+            q("paymentPanel").scrollIntoView({ behavior: "smooth" });
           } catch (err) {
-            sessionStorage.removeItem("bookmyseat_cashfree_pending");
+            sessionStorage.removeItem("bustrip_cashfree_pending"); sessionStorage.removeItem("bookmyseat_cashfree_pending");
             showBookingPopup("Booking failed: " + err.message + ". Please review the trip and try again.", true);
           } finally {
             submit.disabled = false;
@@ -12616,44 +12677,146 @@ if (recentContainer) {
             submit.textContent = originalText;
           }
         };
-        async function verifyAndDisplayCashfreeBooking(orderId, booking) {
-          for (let attempt = 0; attempt < 5; attempt++) {
-            const result = await cashfreeFunction("cashfree-verify-payment", { order_id: orderId });
-            const state = String(result.status || "").toUpperCase();
-            if (state === "SUCCESS" && result.booking_pnr) {
-              booking.id = result.booking_pnr;
-              booking.total = Number(result.total_fare ?? booking.total);
-              booking.status = "confirmed";
-              booking.paymentMethod = "upi";
-              booking.paymentStatus = "paid";
-              sessionStorage.removeItem("bookmyseat_cashfree_pending");
-              renderTicket(booking);
-              q("ticketPanel").dataset.newBookingConfirmation = "true";
-              ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
-              q("ticketPanel").hidden = false;
-              replaceAppNavigation("searchPanel", "bookTab");
-              recordAppNavigation("ticketPanel", "bookTab");
-              q("ticketPanel").scrollIntoView({ behavior: "smooth" });
-              seats = [];
-              reviewPeople = [];
-              showBookingPopup("Cashfree payment verified. Ticket confirmed. PNR: " + booking.id);
-              return true;
+        function setPaymentStatus(state, message) {
+          const status = q("paymentStatus");
+          status.dataset.state = state;
+          status.textContent = message;
+        }
+        function renderPaymentSummary(booking) {
+          if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
+          const details = q("paymentSummaryDetails");
+          details.replaceChildren();
+          const addDetail = (label, value) => {
+            const card = document.createElement("div");
+            card.className = "review-detail";
+            const title = document.createElement("span");
+            title.className = "review-detail-label";
+            title.textContent = label;
+            const content = document.createElement("span");
+            content.className = "review-detail-value";
+            content.textContent = value || "—";
+            card.append(title, content);
+            details.appendChild(card);
+          };
+          addDetail("Bus Operator", booking.operatorName);
+          addDetail("Bus", booking.bus + " · " + booking.busNumber);
+          addDetail("Journey", booking.from + " → " + booking.to);
+          addDetail("Journey Date", booking.date);
+          addDetail("Seats", (booking.seatLabels || booking.seats || []).join(", "));
+          addDetail("Passengers", (booking.people || []).map((person) => person.name + " · " + person.age + " · " + person.gender).join("; "));
+          addDetail("Total Fare", money(booking.total));
+          addDetail("Payment Method", "UPI · Cashfree");
+          if (activePaymentOrder?.orderId) addDetail("Transaction / Order ID", activePaymentOrder.orderId);
+          q("paymentCheckoutBtn").disabled = false;
+          q("paymentCheckoutBtn").textContent = "Pay with UPI";
+          setPaymentStatus("ready", "Payment is ready. Continue to secure UPI checkout.");
+        }
+        function leavePaymentToHome() {
+          if (history.state?.busTripNavigation && history.state.panel === "paymentPanel") { history.back(); return; }
+          if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
+          sessionStorage.removeItem("bustrip_cashfree_pending");
+          sessionStorage.removeItem("bookmyseat_cashfree_pending");
+          showCustomer();
+          replaceAppNavigation("searchPanel", "bookTab");
+        }
+        window.leavePaymentToHome = leavePaymentToHome;
+        async function startWebCashfreeCheckout() {
+          const button = q("paymentCheckoutBtn");
+          if (!activePaymentBooking || !activePaymentPayload || paymentVerificationInProgress) return;
+          button.disabled = true;
+          button.textContent = activePaymentOrder ? "Opening UPI checkout…" : "Preparing checkout…";
+          setPaymentStatus("pending", "Connecting to Cashfree secure checkout…");
+          try {
+            await ensureCashfreeSdk();
+            if (!activePaymentOrder) {
+              const payload = { ...activePaymentPayload, client_platform: "web" };
+              const order = await cashfreeFunction("cashfree-create-order", payload);
+              if (!order.order_id || !order.payment_session_id) throw new Error("Cashfree did not return a payment session.");
+              const amount = Number(order.amount ?? order.order_amount);
+              if (!Number.isFinite(amount) || Math.abs(amount - Number(activePaymentBooking.total)) > 0.01) throw new Error("Cashfree order amount does not match the seat-based fare.");
+              if (!["sandbox", "production"].includes(String(order.mode || "").toLowerCase())) throw new Error("Cashfree environment is not configured on the server.");
+              activePaymentOrder = { orderId: order.order_id, paymentSessionId: order.payment_session_id, mode: String(order.mode).toLowerCase(), amount };
+              renderPaymentSummary(activePaymentBooking);
+              setPaymentStatus("pending", "Opening Cashfree secure checkout…");
+              q("paymentCheckoutBtn").disabled = true;
+              q("paymentCheckoutBtn").textContent = "Opening UPI checkout…";
             }
-            if (["FAILED", "CANCELLED"].includes(state)) {
-              sessionStorage.removeItem("bookmyseat_cashfree_pending");
-              showBookingPopup(state === "CANCELLED" ? "Payment cancelled. No ticket was booked." : "Payment failed. No ticket was booked; you can retry.", true);
-              return false;
+            const pending = { booking: activePaymentBooking, bookingPayload: activePaymentPayload, ...activePaymentOrder };
+            pending.orderId = activePaymentOrder.orderId;
+            sessionStorage.setItem("bustrip_cashfree_pending", JSON.stringify(pending));
+            const cashfree = window.Cashfree({ mode: activePaymentOrder.mode });
+            const result = await cashfree.checkout({ paymentSessionId: activePaymentOrder.paymentSessionId, redirectTarget: "_modal" });
+            if (result?.redirect) return;
+            await verifyAndDisplayCashfreeBooking(activePaymentOrder.orderId, activePaymentBooking);
+          } catch (error) {
+            setPaymentStatus("error", "Checkout could not be completed: " + error.message + ". You can retry payment.");
+          } finally {
+            if (q("paymentPanel") && !q("paymentPanel").hidden && q("paymentStatus").dataset.state !== "success") {
+              button.disabled = false;
+              button.textContent = activePaymentOrder ? "Retry UPI payment" : "Pay with UPI";
             }
-            if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 1500));
           }
-          showBookingPopup("Payment is still processing. No ticket is confirmed yet; check My Trips shortly.", true);
-          return false;
+        }
+        q("paymentCheckoutBtn").onclick = startWebCashfreeCheckout;
+        q("paymentHomeBtn").onclick = leavePaymentToHome;
+        async function verifyAndDisplayCashfreeBooking(orderId, booking) {
+          if (paymentVerificationInProgress) return false;
+          paymentVerificationInProgress = true;
+          setPaymentStatus("pending", "Verifying payment securely with Cashfree…");
+          q("paymentCheckoutBtn").disabled = true;
+          q("paymentCheckoutBtn").textContent = "Verifying payment…";
+          try {
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const result = await cashfreeFunction("cashfree-verify-payment", { order_id: orderId });
+              const state = String(result.status || "").toUpperCase();
+              if (state === "SUCCESS" && result.booking_pnr) {
+                booking.id = result.booking_pnr;
+                booking.total = Number(result.total_fare ?? booking.total);
+                booking.status = "confirmed";
+                booking.paymentMethod = "upi";
+                booking.paymentStatus = "paid";
+                setPaymentStatus("success", "Payment successful. Ticket confirmed · PNR " + booking.id + ". Opening your ticket in 3 seconds…");
+                q("paymentCheckoutBtn").disabled = true;
+                q("paymentCheckoutBtn").textContent = "Payment successful";
+                if (paymentSuccessTimer) clearTimeout(paymentSuccessTimer);
+                paymentSuccessTimer = setTimeout(() => {
+                  paymentSuccessTimer = null;
+                  if (q("paymentPanel").hidden || q("paymentStatus").dataset.state !== "success") return;
+                  sessionStorage.removeItem("bustrip_cashfree_pending");
+                  sessionStorage.removeItem("bookmyseat_cashfree_pending");
+                  renderTicket(booking);
+                  q("ticketPanel").dataset.newBookingConfirmation = "true";
+                  ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
+                  q("ticketPanel").hidden = false;
+                  replaceAppNavigation("searchPanel", "bookTab");
+                  recordAppNavigation("ticketPanel", "bookTab");
+                  q("ticketPanel").scrollIntoView({ behavior: "smooth" });
+                  seats = [];
+                  reviewPeople = [];
+                }, 3000);
+                return true;
+              }
+              if (["FAILED", "CANCELLED"].includes(state)) {
+                setPaymentStatus(state.toLowerCase(), state === "CANCELLED" ? "Payment cancelled. No ticket was booked. Retry UPI payment to complete this booking." : "Payment failed. No ticket was booked. Retry UPI payment to complete this booking.");
+                q("paymentCheckoutBtn").disabled = false;
+                q("paymentCheckoutBtn").textContent = "Retry UPI payment";
+                return false;
+              }
+              if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 1500));
+            }
+            setPaymentStatus("pending", "Payment is still processing or not confirmed yet. Check again or retry UPI payment; no ticket is confirmed until verification succeeds.");
+            q("paymentCheckoutBtn").disabled = false;
+            q("paymentCheckoutBtn").textContent = "Retry UPI payment";
+            return false;
+          } finally {
+            paymentVerificationInProgress = false;
+          }
         }
         async function restoreCashfreeCheckoutReturn() {
           const url = new URL(window.location.href);
           const orderId = url.searchParams.get("cashfree_order_id") || url.searchParams.get("order_id");
           let pending = null;
-          try { pending = JSON.parse(sessionStorage.getItem("bookmyseat_cashfree_pending") || "null"); } catch (_) {}
+          try { pending = JSON.parse(sessionStorage.getItem("bustrip_cashfree_pending") || sessionStorage.getItem("bookmyseat_cashfree_pending") || "null"); } catch (_) {}
           const selectedOrderId = orderId || pending?.orderId;
           if (!selectedOrderId) return;
           if (orderId) {
@@ -12665,10 +12828,19 @@ if (recentContainer) {
             showBookingPopup("Sign in to view your Cashfree booking status.", true);
             return;
           }
+          activePaymentBooking = pending.booking;
+          activePaymentPayload = pending.bookingPayload || null;
+          activePaymentOrder = pending.paymentSessionId ? pending : null;
+          renderPaymentSummary(activePaymentBooking);
+          q("paymentPanel").hidden = false;
+          q("reviewPanel").hidden = true;
+          replaceAppNavigation("paymentPanel", "bookTab");
           try {
             await verifyAndDisplayCashfreeBooking(selectedOrderId, pending.booking);
           } catch (error) {
-            showBookingPopup("Could not verify Cashfree payment: " + error.message + ". Check My Trips before retrying.", true);
+            setPaymentStatus("error", "Could not verify payment: " + error.message + ". You can retry or return home.");
+            q("paymentCheckoutBtn").disabled = false;
+            q("paymentCheckoutBtn").textContent = "Retry UPI payment";
           }
         }
         restoreCashfreeCheckoutReturn();
@@ -12801,3 +12973,6 @@ if (recentContainer) {
     </script>
   </body>
 </html>
+
+
+

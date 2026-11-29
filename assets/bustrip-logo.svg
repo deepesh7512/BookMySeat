@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 260" role="img" aria-labelledby="title desc">
-  <title id="title">Book My Seat</title>
-  <desc id="desc">Book My Seat bus logo with the tagline Your journey, your seat.</desc>
+  <title id="title">BusTrip</title>
+  <desc id="desc">BusTrip bus logo with the tagline Your journey, your seat.</desc>
   <g transform="translate(6 4) scale(.49)">
     <rect x="12" y="12" width="488" height="488" rx="124" fill="#14243D"/>
     <path d="M136 30h240c58 0 106 48 106 106v7C438 93 388 62 331 62H181C125 62 76 93 32 143v-7C32 78 78 30 136 30Z" fill="#243A59"/>
@@ -13,7 +13,7 @@
     <path d="M390 390c-22 0-40 18-40 40c0 28 40 64 40 64s40-36 40-64c0-22-18-40-40-40z" fill="#D8B15F"/>
     <circle cx="390" cy="430" r="16" fill="#14243D"/>
   </g>
-  <text x="285" y="112" fill="#14243D" font-family="Inter, Montserrat, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.3">BOOK MY SEAT</text>
+  <text x="285" y="112" fill="#14243D" font-family="Inter, Montserrat, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.3">BUSTRIP</text>
   <text x="289" y="160" fill="#66758A" font-family="Inter, Montserrat, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="4.3">YOUR JOURNEY, YOUR SEAT</text>
   <path d="M289 184h186" stroke="#D8B15F" stroke-width="5" stroke-linecap="round"/>
 </svg>

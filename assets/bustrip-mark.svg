@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">Book My Seat</title>
+  <title id="title">BusTrip</title>
   <desc id="desc">A navy bus with a golden route leading to a destination pin.</desc>
   <rect x="12" y="12" width="488" height="488" rx="124" fill="#14243D"/>
   <path d="M136 30h240c58 0 106 48 106 106v7C438 93 388 62 331 62H181C125 62 76 93 32 143v-7C32 78 78 30 136 30Z" fill="#243A59"/>
