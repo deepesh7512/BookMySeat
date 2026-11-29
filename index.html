@@ -5227,6 +5227,24 @@
         .money-center-tabs button { flex: 0 0 auto; }
       }
 
+      /* Desktop canvas: use the screen width and give each active screen one clear outline. */
+      .site-header-inner { width: 100%; max-width: none; }
+      .site-footer { padding-right: 24px; padding-left: 24px; }
+      .admin-section-view.active { padding: 14px; border: 1px solid #dce4ee; border-radius: 12px; background: #fff; }
+      .admin-content form:not(.operator-onboarding-form):not(.promo-admin-form) { margin: 10px 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+      #dashboardPanel { border: 1px solid #dce4ee; border-top: 3px solid #a5262d; }
+      #authPanel,#adminLoginPanel { border: 1px solid #dce4ee; border-radius: 14px; box-shadow: 0 5px 18px rgba(15,23,42,.05); }
+      #ticketPanel:not([hidden]) { border: 1px solid #dce4ee; }
+      @media (min-width: 901px) {
+        main { width: calc(100% - 32px); max-width: none; }
+        #searchPanel,#results,#seatPanel,#passengerPanel,#reviewPanel,#pnrPanel,#dashboardPanel,#adminPanel { width: 100%; max-width: none; }
+        #searchPanel { border: 1px solid rgba(255,255,255,.32); }
+        #adminPanel { padding: 0; }
+        .admin-layout { grid-template-columns: 208px minmax(0,1fr); }
+        .admin-content { min-width: 0; }
+        .site-footer__grid,.site-footer__bottom { width: 100%; max-width: none; }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
