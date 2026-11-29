@@ -11797,7 +11797,8 @@ if (recentContainer) {
         let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false;
         let currentBoarding = null,
           currentDropping = null,
-          currentFare = 0;
+          currentFare = 0,
+          reviewFare = 0;
         const q = $;
         function restrictMobile(input) {
           input.addEventListener("input", function () {
@@ -12447,6 +12448,26 @@ if (recentContainer) {
             showBookingPopup("Check the passenger details.", true);
             return;
           }
+          const continueButton = q("passengerForm").querySelector('button[type="submit"]');
+          const continueLabel = continueButton.textContent;
+          continueButton.disabled = true;
+          continueButton.textContent = "Checking final fare…";
+          try {
+            const fareResult = await rpc("app_trip_calculate_booking_fare", {
+              p_trip_id: currentTrip.trip.id,
+              p_boarding_stop_id: currentBoarding,
+              p_dropping_stop_id: currentDropping,
+              p_seats: [...seats].sort((a, b) => a - b),
+            });
+            reviewFare = Number(Array.isArray(fareResult) ? fareResult[0] : fareResult);
+            if (!Number.isFinite(reviewFare) || reviewFare < 10) throw new Error("The server returned an invalid fare.");
+          } catch (error) {
+            showBookingPopup("Could not confirm the seat fare: " + error.message, true);
+            return;
+          } finally {
+            continueButton.disabled = false;
+            continueButton.textContent = continueLabel;
+          }
           reviewPeople = people;
           const boarding = currentStops.find((x) => x.id === currentBoarding);
           const dropping = currentStops.find((x) => x.id === currentDropping);
@@ -12480,7 +12501,7 @@ if (recentContainer) {
           addReviewDetail("Bus Type", currentTrip.bus.bus_type || "Bus");
           addReviewDetail("Seat No.", [...seats].sort((a, b) => a - b).map((seat) => displaySeatLabel(seat)).join(", "));
           addReviewDetail("Passengers", people.map((person, i) => `${i + 1}. ${person.name} · Age ${person.age} · ${person.gender[0].toUpperCase() + person.gender.slice(1)}`).join("; "));
-          addReviewDetail("Total Fare", money(totalFareForSeats(seats)));
+          addReviewDetail("Total Fare", money(reviewFare));
           q("passengerPanel").hidden = true;
           q("reviewPanel").hidden = false;
           recordAppNavigation("reviewPanel", "bookTab");
@@ -12515,6 +12536,15 @@ if (recentContainer) {
               if (!Number.isFinite(confirmedFare) || confirmedFare < 10) throw new Error("The server returned an invalid fare.");
             } catch (fareError) {
               throw new Error("Seat-based fares need the latest Supabase fare migration. Apply 202611220007_auto_category_fares.sql, then try again.");
+            }
+            if (Math.abs(confirmedFare - reviewFare) > 0.01) {
+              reviewFare = confirmedFare;
+              const fareValue = [...q("reviewDetails").querySelectorAll(".review-detail")]
+                .find((card) => card.querySelector(".review-detail-label")?.textContent === "Total Fare")
+                ?.querySelector(".review-detail-value");
+              if (fareValue) fareValue.textContent = money(reviewFare);
+              showBookingPopup("The fare changed to " + money(reviewFare) + ". Review the updated amount and continue again.", true);
+              return;
             }
             const booking = {
               id: "",
