@@ -1730,12 +1730,14 @@
       .operator-onboarding-review dt { color:#718096; font-size:12px; font-weight:700; }
       .operator-onboarding-review dd { margin:0; color:#1e2a3d; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
       .operator-onboarding-notice { max-width:none; margin:8px 0; padding:9px 12px; border:1px solid #d7e3f5; border-radius:8px; background:#f1f6ff; color:#344b6b; font-size:12px; line-height:1.45; }
-      .operator-onboarding-review-status { display:flex; align-items:flex-start; flex-wrap:wrap; gap:7px 12px; margin:0 0 10px; padding:8px 0; border-bottom:1px solid #e5eaf1; color:#344b6b; font-size:12px; line-height:1.45; }
+      .operator-onboarding-review-status { display:grid; gap:7px; margin:0 0 12px; padding:10px 12px; border-left:3px solid #d89a26; border-radius:7px; background:#f8fafc; color:#344b6b; font-size:12px; line-height:1.45; }
+      .operator-onboarding-review-status__top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; }
       .operator-onboarding-review-status strong { padding:3px 8px; border-radius:999px; background:#fff4d6; color:#865b05; font-size:11px; white-space:nowrap; }
       .operator-onboarding-review-status strong.is-verified { background:#e8f7ed; color:#23643a; }
       .operator-onboarding-review-status strong.is-pending { background:#edf3ff; color:#34547f; }
-      .operator-onboarding-review-status .operator-review-remark { flex:1 1 340px; color:#1e2a3d; overflow-wrap:anywhere; }
-      .operator-onboarding-review-status time { margin-left:auto; color:#718096; font-size:11px; }
+      .operator-onboarding-review-status time { color:#718096; font-size:11px; }
+      .operator-onboarding-review-status .operator-review-remark { display:grid; grid-template-columns:120px minmax(0,1fr); gap:8px; padding-top:7px; border-top:1px solid #e5eaf1; color:#1e2a3d; overflow-wrap:anywhere; }
+      .operator-onboarding-review-status .operator-review-remark strong { padding:0; border-radius:0; background:transparent; color:#718096; font-size:11px; }
       .operator-onboarding-confirm { display:flex !important; align-items:flex-start; gap:9px; max-width:720px; margin-top:13px !important; font-weight:600 !important; line-height:1.45; }
       .operator-onboarding-confirm input { flex:0 0 auto; width:17px; height:17px; margin:2px 0 0; accent-color:#23446f; }
       .operator-onboarding-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #e5eaf1; }
@@ -1749,8 +1751,8 @@
         .operator-onboarding-form [data-onboarding-step] { min-height:0; }
         .operator-onboarding-review div { grid-template-columns:1fr; gap:4px; }
         .operator-onboarding-grid,.operator-onboarding-detail-grid { grid-template-columns:1fr; }
-        .operator-onboarding-review-status { flex-direction:column; gap:5px; }
-        .operator-onboarding-review-status time { margin-left:0; }
+        .operator-onboarding-review-status__top { align-items:flex-start; flex-direction:column; }
+        .operator-onboarding-review-status .operator-review-remark { grid-template-columns:1fr; gap:2px; }
         .operator-onboarding-field--wide { grid-column:auto; }
         .operator-onboarding-actions { flex-wrap:wrap; }
         .operator-onboarding-actions button { flex:1 1 auto; }
@@ -10699,13 +10701,15 @@
                   $a("operatorDetailsScreenTitle").textContent = (x.operator_name || "Operator") + " · Onboarding details";
                   content.replaceChildren();
                   const reviewStatus = document.createElement("div"); reviewStatus.className = "operator-onboarding-review-status";
+                  const statusTop = document.createElement("div"); statusTop.className = "operator-onboarding-review-status__top";
                   const status = document.createElement("strong");
                   const rawStatus = record.status || "pending_review";
-                  status.textContent = rawStatus === "needs_changes" ? "Needs changes" : rawStatus === "verified" ? "Verified" : "In review";
+                  status.textContent = rawStatus === "needs_changes" ? "Changes requested" : rawStatus === "verified" ? "KYC verified" : "In review";
                   status.className = rawStatus === "verified" ? "is-verified" : rawStatus === "pending_review" ? "is-pending" : "";
-                  reviewStatus.appendChild(status);
-                  if (record.review_note) { const remark = document.createElement("span"); remark.className = "operator-review-remark"; remark.textContent = "Remark: " + record.review_note; reviewStatus.appendChild(remark); }
-                  const updated = document.createElement("time"); updated.textContent = record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleString() : ""; reviewStatus.appendChild(updated);
+                  statusTop.appendChild(status);
+                  const updated = document.createElement("time"); updated.textContent = record.updated_at ? "Last updated " + new Date(record.updated_at).toLocaleString() : ""; statusTop.appendChild(updated);
+                  reviewStatus.appendChild(statusTop);
+                  if (record.review_note) { const remark = document.createElement("div"), label = document.createElement("strong"), note = document.createElement("span"); remark.className = "operator-review-remark"; label.textContent = "Admin remark"; note.textContent = record.review_note; remark.append(label, note); reviewStatus.appendChild(remark); }
                   content.appendChild(reviewStatus);
                   const detailGroups = [
                     ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["brand_name", "Brand name"], ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["established_year", "Year established"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["fleet_size", "Current bus fleet size"], ["website", "Website"], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating cities / states"], ["registered_address", "Registered office address"]]],
