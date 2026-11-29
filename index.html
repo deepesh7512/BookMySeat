@@ -11615,10 +11615,14 @@ if (recentContainer) {
               if (!operatorId) throw new Error("Operator record was saved but its ID was not returned. Reload the list before retrying.");
               editingOperatorId = operatorId;
             }
-            const newDocuments = [];
+            const newDocuments = [...operatorOnboardingExistingDocs];
             for (const input of operatorOnboardingDocumentInputs()) {
               const uploaded = await uploadOperatorOnboardingDocument(operatorId, input);
-              if (uploaded) newDocuments.push(uploaded);
+              if (uploaded) {
+                const existingIndex = newDocuments.findIndex((doc) => doc.type === uploaded.type);
+                if (existingIndex >= 0) newDocuments[existingIndex] = uploaded;
+                else newDocuments.push(uploaded);
+              }
               operatorOnboardingExistingDocs = [...newDocuments];
             }
             const profile = onboardingProfile();
