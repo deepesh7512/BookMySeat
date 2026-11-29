@@ -1695,46 +1695,45 @@
       .operator-onboarding-heading h3 { margin:0 0 6px !important; padding:0 !important; border:0 !important; color:#152543 !important; font-size:24px; }
       .operator-onboarding-heading p { max-width:760px; margin:0; color:#64748b; line-height:1.55; }
       .operator-onboarding-tag { padding:7px 11px; border:1px solid #d7e3f5; border-radius:999px; background:#f1f6ff; color:#29446f; font-size:11px; font-weight:800; letter-spacing:.08em; white-space:nowrap; }
-      .operator-onboarding-card { max-width:1100px; margin:0 0 24px; padding:clamp(18px,3vw,28px); border:1px solid #dce5f0; border-radius:18px; background:linear-gradient(145deg,#fff,#f8fbff); box-shadow:0 12px 32px rgba(21,37,67,.07); }
+      .operator-onboarding-card { max-width:1100px; margin:0 0 18px; padding:18px; border:1px solid #dce5f0; border-radius:14px; background:#fff; box-shadow:none; }
       .operator-onboarding-card h4 { margin:0 0 7px; color:#152543; font-size:19px; }
-      .operator-onboarding-intro { margin:0 0 18px; color:#64748b; font-size:13px; line-height:1.55; }
-      .operator-onboarding-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin:0 0 24px; padding:0; list-style:none; }
-      .operator-onboarding-steps li { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 11px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; color:#64748b; font-size:12px; font-weight:700; }
-      .operator-onboarding-steps li span { display:grid; place-items:center; width:25px; height:25px; flex:0 0 25px; border-radius:50%; background:#edf2f8; color:#475569; }
+      .operator-onboarding-intro { margin:0 0 10px; color:#64748b; font-size:13px; line-height:1.45; }
+      .operator-onboarding-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:0 0 16px; padding:0; list-style:none; }
+      .operator-onboarding-steps li { display:flex; align-items:center; gap:7px; min-width:0; padding:7px 9px; border:1px solid #e2e8f0; border-radius:9px; background:#fff; color:#64748b; font-size:11px; font-weight:700; }
+      .operator-onboarding-steps li span { display:grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; background:#edf2f8; color:#475569; }
       .operator-onboarding-steps li[aria-current="step"] { border-color:#9bb4d8; background:#f1f6ff; color:#152543; }
       .operator-onboarding-steps li[aria-current="step"] span { background:#23446f; color:#fff; }
-      .operator-onboarding-form [data-onboarding-step] { min-height:190px; }
+      .operator-onboarding-form [data-onboarding-step] { min-height:0; }
+      .operator-onboarding-form [data-onboarding-step] > h4 { margin:0 0 5px; font-size:16px; }
       .admin-content .operator-onboarding-form { max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
-      .operator-onboarding-form label { display:block; margin:14px 0 6px; color:#344054; font-size:13px; font-weight:700; }
-      .operator-onboarding-form input:not([type="checkbox"]), .operator-onboarding-form select, .operator-onboarding-form textarea { width:100%; min-height:46px; margin:0; padding:11px 13px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#1e293b; font:inherit; }
-      .operator-onboarding-form textarea { min-height:88px; resize:vertical; }
-      .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+      .operator-onboarding-form label { display:block; margin:9px 0 4px; color:#344054; font-size:12px; font-weight:700; }
+      .operator-onboarding-form input:not([type="checkbox"]), .operator-onboarding-form select, .operator-onboarding-form textarea { width:100%; min-height:38px; margin:0 0 5px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; font:inherit; font-size:13px; }
+      .operator-onboarding-form textarea { min-height:66px; resize:vertical; }
+      .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
       .operator-onboarding-field--wide { grid-column:1/-1; }
-      .operator-onboarding-section-title { margin:18px 0 0; padding-top:14px; border-top:1px solid #e5eaf1; color:#23446f; font-size:14px; }
-      .operator-onboarding-file { margin:0 0 14px; padding:14px; border:1px dashed #bdcde0; border-radius:12px; background:#fff; }
+      .operator-onboarding-section-title { margin:12px 0 0; padding-top:10px; border-top:1px solid #e5eaf1; color:#23446f; font-size:13px; }
+      .operator-onboarding-file { margin:0 0 8px; padding:8px 0; border:0; border-bottom:1px solid #e5eaf1; border-radius:0; background:transparent; }
       .operator-onboarding-file input { display:block; width:100%; margin-top:8px; }
       .operator-onboarding-file small { display:block; margin-top:5px; color:#718096; line-height:1.45; }
       .operator-onboarding-confirm input { width:17px; min-height:17px; }
-      .operator-onboarding-modal { position:fixed; inset:0; z-index:10020; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.58); }
-      .operator-onboarding-modal[hidden] { display:none; }
-      .operator-onboarding-details-card { width:100%; max-width:none; max-height:none; overflow:visible; }
-      .operator-onboarding-detail-group { margin:20px 0 0; padding-top:16px; border-top:1px solid #e5eaf1; }
-      .operator-onboarding-detail-group h4 { margin:0 0 12px; color:#23446f; font-size:16px; }
-      .operator-onboarding-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-      .operator-onboarding-detail-item,.operator-onboarding-modal-doc { min-width:0; padding:13px 15px; border:1px solid #e5eaf1; border-radius:11px; background:#fff; overflow-wrap:anywhere; }
-      .operator-onboarding-detail-item dt { color:#718096; font-size:12px; font-weight:700; }
-      .operator-onboarding-detail-item dd { margin:5px 0 0; color:#1e2a3d; font-size:14px; font-weight:700; overflow-wrap:anywhere; white-space:pre-wrap; }
+      .operator-onboarding-detail-group { margin:15px 0 0; padding-top:10px; border-top:1px solid #e5eaf1; }
+      .operator-onboarding-detail-group h4 { margin:0 0 6px; color:#23446f; font-size:15px; }
+      .operator-onboarding-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:26px; }
+      .operator-onboarding-detail-item { display:grid; grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr); align-items:start; gap:10px; min-width:0; padding:8px 0; border:0; border-bottom:1px solid #edf0f5; border-radius:0; background:transparent; overflow-wrap:anywhere; }
+      .operator-onboarding-modal-doc { min-width:0; padding:9px 0; border:0; border-bottom:1px solid #edf0f5; border-radius:0; background:transparent; overflow-wrap:anywhere; }
+      .operator-onboarding-detail-item dt { color:#718096; font-size:11px; font-weight:700; }
+      .operator-onboarding-detail-item dd { margin:0; color:#1e2a3d; font-size:12px; font-weight:700; overflow-wrap:anywhere; white-space:pre-wrap; }
       .operator-onboarding-detail-item dd.is-missing { color:#94a3b8; font-weight:500; font-style:italic; }
       .operator-onboarding-help { max-width:620px; margin:8px 0 0; color:#718096; font-size:12px; line-height:1.55; }
       .operator-onboarding-review { display:grid; gap:9px; max-width:620px; margin:14px 0; }
       .operator-onboarding-review div { display:grid; grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr); gap:12px; padding:11px 13px; border:1px solid #e5eaf1; border-radius:10px; background:#fff; }
       .operator-onboarding-review dt { color:#718096; font-size:12px; font-weight:700; }
       .operator-onboarding-review dd { margin:0; color:#1e2a3d; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
-      .operator-onboarding-notice { max-width:720px; margin:15px 0 0; padding:13px 15px; border:1px solid #d7e3f5; border-radius:12px; background:#f1f6ff; color:#344b6b; font-size:13px; line-height:1.55; }
+      .operator-onboarding-notice { max-width:none; margin:8px 0; padding:9px 12px; border:1px solid #d7e3f5; border-radius:8px; background:#f1f6ff; color:#344b6b; font-size:12px; line-height:1.45; }
       .operator-onboarding-confirm { display:flex !important; align-items:flex-start; gap:9px; max-width:720px; margin-top:13px !important; font-weight:600 !important; line-height:1.45; }
       .operator-onboarding-confirm input { flex:0 0 auto; width:17px; height:17px; margin:2px 0 0; accent-color:#23446f; }
-      .operator-onboarding-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin-top:18px; padding-top:16px; border-top:1px solid #e5eaf1; }
-      .operator-onboarding-actions button { min-height:42px; padding:10px 16px; border:1px solid #d3dce8; border-radius:10px; background:#fff; color:#29446f; font:inherit; font-size:13px; font-weight:750; cursor:pointer; }
+      .operator-onboarding-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #e5eaf1; }
+      .operator-onboarding-actions button { min-height:36px; padding:7px 12px; border:1px solid #d3dce8; border-radius:8px; background:#fff; color:#29446f; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
       .operator-onboarding-actions button[type="submit"] { border-color:#23446f; background:#23446f; color:#fff; }
       .operator-onboarding-actions button:disabled { opacity:.6; cursor:wait; }
       .operator-onboarding-actions .operator-onboarding-spacer { flex:1; }
@@ -5657,7 +5656,7 @@
               <p class="operator-onboarding-intro">Review the saved documents and mark KYC verified before activation. Sign-in credentials must be provisioned separately.</p>
               <div id="currentOperators"></div>
               </section>
-              <section id="operatorOnboardingFormScreen" hidden>
+              <div id="operatorOnboardingFormScreen" hidden>
                 <button type="button" id="operatorOnboardingFormBack" class="row-action" style="margin:0 0 16px">← Back to operators</button>
                 <div class="operator-onboarding-heading"><div><h3>Register Operator</h3><p>Complete each step, then review before saving the operator as inactive.</p></div><span class="operator-onboarding-tag">5-STEP FORM</span></div>
               <section class="operator-onboarding-card" aria-labelledby="operatorOnboardingTitle">
@@ -5749,12 +5748,12 @@
                   </div>
                 </form>
               </section>
-              </section>
-              <section id="operatorOnboardingDetailsScreen" hidden>
+              </div>
+              <div id="operatorOnboardingDetailsScreen" hidden>
                 <button type="button" id="operatorOnboardingDetailsBack" class="row-action" style="margin:0 0 16px">← Back to operators</button>
                 <div class="operator-onboarding-heading"><div><h3 id="operatorDetailsScreenTitle">Operator onboarding details</h3><p>Review business, owner, bank and KYC documents. Changes here return you to the operator records.</p></div><span class="operator-onboarding-tag">PRIVATE DETAILS</span></div>
-                <section class="operator-onboarding-card operator-onboarding-details-card"><div id="operatorOnboardingDetailsContent"></div></section>
-              </section>
+                <div id="operatorOnboardingDetailsContent"></div>
+              </div>
             </div>
 
             <div class="admin-section-view" data-admin-view="buses">
@@ -10699,7 +10698,7 @@
                     ["KYC & settlement bank", [["business_pan", "Business PAN"], ["owner_pan", "Owner / authorised person PAN"], ["gstin", "GSTIN"], ["bank_name", "Bank name"], ["account_holder", "Bank account holder"], ["account_type", "Account type"], ["account_number", "Bank account number"], ["ifsc", "IFSC"], ["bank_branch", "Bank branch"]]],
                   ];
                   detailGroups.forEach(([title, fields]) => {
-                    const group = document.createElement("section"); group.className = "operator-onboarding-detail-group";
+                    const group = document.createElement("div"); group.className = "operator-onboarding-detail-group";
                     const heading = document.createElement("h4"); heading.textContent = title; group.appendChild(heading);
                     const grid = document.createElement("dl"); grid.className = "operator-onboarding-detail-grid";
                     fields.forEach(([key, label, fallback]) => {
