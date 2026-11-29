@@ -5641,6 +5641,7 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="operators">
+              <section id="operatorOnboardingLanding">
               <div class="operator-onboarding-heading">
                 <div>
                   <h3>Operator onboarding</h3>
@@ -5648,6 +5649,14 @@
                 </div>
                 <span class="operator-onboarding-tag">ADMIN WORKFLOW</span>
               </div>
+              <div class="operator-onboarding-actions" style="justify-content:flex-start;margin:0 0 18px;padding:0;border:0"><button id="operatorOnboardingRegister" type="button">＋ Register Operator</button></div>
+              <h4>Operator records</h4>
+              <p class="operator-onboarding-intro">Review the saved documents and mark KYC verified before activation. Sign-in credentials must be provisioned separately.</p>
+              <div id="currentOperators"></div>
+              </section>
+              <section id="operatorOnboardingFormScreen" hidden>
+                <button type="button" id="operatorOnboardingFormBack" class="row-action" style="margin:0 0 16px">← Back to operators</button>
+                <div class="operator-onboarding-heading"><div><h3>Register Operator</h3><p>Complete each step, then review before saving the operator as inactive.</p></div><span class="operator-onboarding-tag">5-STEP FORM</span></div>
               <section class="operator-onboarding-card" aria-labelledby="operatorOnboardingTitle">
                 <h4 id="operatorOnboardingTitle">Start operator onboarding</h4>
                 <p class="operator-onboarding-intro">Keep the company, owner, service and settlement details handy. You can review everything before saving the inactive profile.</p>
@@ -5716,9 +5725,9 @@
                   <div data-onboarding-step="4" hidden>
                     <h4>Upload verification documents</h4>
                     <p class="operator-onboarding-intro">Documents are stored in a private bucket. PDF, JPG, PNG or WEBP, up to 8 MB per file. PAN and bank proof are required before review.</p>
-                    <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" required /><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN *</label><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" required /><small>Used to verify the authorised person listed above.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" required /><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" /><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN *</label><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" /><small>Used to verify the authorised person listed above.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" /><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
                     <div class="operator-onboarding-file"><label for="operatorDocRegistration">Business registration certificate</label><input id="operatorDocRegistration" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="registration" /><small>Required for registered entities when applicable.</small></div>
                     <div class="operator-onboarding-file"><label for="operatorDocGst">GST registration certificate</label><input id="operatorDocGst" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="gst_certificate" /><small>Upload if the operator is GST registered.</small></div>
                   </div>
@@ -5737,10 +5746,12 @@
                   </div>
                 </form>
               </section>
-              <div id="operatorOnboardingDetailsModal" class="operator-onboarding-modal" hidden role="dialog" aria-modal="true" aria-labelledby="operatorDetailsModalTitle"><section class="operator-onboarding-modal-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 id="operatorDetailsModalTitle">Operator onboarding details</h3><button type="button" id="operatorOnboardingDetailsClose" class="row-action">Close</button></div><div id="operatorOnboardingDetailsContent"></div></section></div>
-              <h4>Operator records</h4>
-              <p class="operator-onboarding-intro">Review the saved documents and mark KYC verified before activation. Sign-in credentials must be provisioned separately.</p>
-              <div id="currentOperators"></div>
+              </section>
+              <section id="operatorOnboardingDetailsScreen" hidden>
+                <button type="button" id="operatorOnboardingDetailsBack" class="row-action" style="margin:0 0 16px">← Back to operators</button>
+                <div class="operator-onboarding-heading"><div><h3 id="operatorDetailsScreenTitle">Operator onboarding details</h3><p>Review business, owner, bank and KYC documents. Changes here return you to the operator records.</p></div><span class="operator-onboarding-tag">PRIVATE DETAILS</span></div>
+                <section class="operator-onboarding-card operator-onboarding-modal-card"><div id="operatorOnboardingDetailsContent"></div></section>
+              </section>
             </div>
 
             <div class="admin-section-view" data-admin-view="buses">
@@ -10566,7 +10577,7 @@
           const isFare = id === "currentTripFares";
           const labels =
             id === "currentOperators"
-              ? ["Operator", "Phone", "Email", "Status", "Onboarding", "Action"]
+              ? ["Operator", "Phone", "Email", "Status", "Review Status", "Action"]
               : id === "currentBuses"
                 ? [
                     "Bus Name",
@@ -10603,6 +10614,7 @@
           const tbody = document.createElement("tbody");
           rows.forEach((x) => {
             const tr = document.createElement("tr");
+            const operatorOnboarding = Array.isArray(x.app_operator_onboarding) ? x.app_operator_onboarding[0] : x.app_operator_onboarding;
             let cells = [];
             if (id === "currentOperators")
               cells = [
@@ -10610,7 +10622,7 @@
                 x.phone || "—",
                 x.email || "—",
                 x.active ? "Active" : "Inactive",
-                x.app_operator_onboarding?.[0]?.status?.replaceAll("_", " ") || "Not started",
+                operatorOnboarding ? [operatorOnboarding.status?.replaceAll("_", " ") || "Pending review", operatorOnboarding.review_note].filter(Boolean).join(" · Note: ") : "Not started",
               ];
             else if (id === "currentBuses")
               cells = [
@@ -10673,7 +10685,8 @@
                   const saved = await req("app_operator_onboarding?select=details,documents,status,updated_at&operator_id=eq." + enc(x.id));
                   const record = Array.isArray(saved) ? saved[0] : null;
                   if (!record) { msg("No onboarding details have been saved for this operator yet.", true); return; }
-                  const modal = $a("operatorOnboardingDetailsModal"), content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
+                  const detailsScreen = $a("operatorOnboardingDetailsScreen"), content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
+                  $a("operatorDetailsScreenTitle").textContent = (x.operator_name || "Operator") + " · Onboarding details";
                   content.replaceChildren();
                   const status = document.createElement("p"); status.className = "operator-onboarding-notice"; status.textContent = "Review status: " + (record.status || "pending_review").replaceAll("_", " ") + " · Updated " + new Date(record.updated_at).toLocaleString(); content.appendChild(status);
                   if (record.review_note) { const note = document.createElement("p"); note.textContent = "Review note: " + record.review_note; content.appendChild(note); }
@@ -10694,12 +10707,12 @@
                     const requiredFields = ["legal_name", "business_type", "owner_name", "business_pan", "owner_pan", "bank_name", "account_holder", "account_number", "ifsc", "operating_regions", "registered_address", "service_model", "bus_service_types"];
                     const requiredDocs = ["business_pan", "owner_pan", "bank_proof"];
                     if (requiredFields.some((key) => !details[key]) || requiredDocs.some((key) => !(record.documents || []).some((doc) => doc.type === key))) { msg("Complete all required profile, bank and KYC document fields before marking verified.", true); return; }
-                    try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); modal.hidden = true; } catch (error) { msg("Could not update KYC status: " + error.message, true); }
+                    try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not update KYC status: " + error.message, true); }
                   };
                   const requestChanges = document.createElement("button"); requestChanges.type = "button"; requestChanges.className = "danger"; requestChanges.textContent = "Request changes";
-                  requestChanges.onclick = async () => { const note = prompt("Tell the operator what needs correction:"); if (!note?.trim()) return; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: note.trim(), updated_at: new Date().toISOString() }) }); msg("Changes requested and recorded."); await loadAll(); modal.hidden = true; } catch (error) { msg("Could not record the review note: " + error.message, true); } };
+                  requestChanges.onclick = async () => { const note = prompt("Tell the operator what needs correction:"); if (!note?.trim()) return; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: note.trim(), updated_at: new Date().toISOString() }) }); msg("Changes requested and recorded."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not record the review note: " + error.message, true); } };
                   reviewActions.append(verifyProfile, requestChanges); content.appendChild(reviewActions);
-                  modal.hidden = false;
+                  setOperatorOnboardingView("details");
                 } catch (error) { msg("Could not load onboarding details: " + error.message, true); }
               };
               td.appendChild(view);
@@ -10724,6 +10737,7 @@
                 $a("operatorAccountNumberConfirm").value = profile.account_number || "";
                 operatorOnboardingExistingDocs = onboarding?.documents || [];
                 setOperatorOnboardingStep(1);
+                setOperatorOnboardingView("form");
                 $a("currentOperatorForm").scrollIntoView({
                   behavior: "smooth",
                 });
@@ -10896,7 +10910,7 @@
           el.appendChild(wrap);
           const queryFor = () => {
             const queries = {
-              currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status)&order=operator_name",
+              currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name",
               currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,active&order=bus_name",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
@@ -11516,6 +11530,21 @@ if (recentContainer) {
         };
         let operatorOnboardingStep = 1;
         let operatorOnboardingExistingDocs = [];
+        function setOperatorOnboardingView(view) {
+          const screens = { landing: "operatorOnboardingLanding", form: "operatorOnboardingFormScreen", details: "operatorOnboardingDetailsScreen" };
+          Object.entries(screens).forEach(([name, id]) => { const panel = $a(id); if (panel) panel.hidden = name !== view; });
+        }
+        $a("operatorOnboardingRegister")?.addEventListener("click", () => {
+          editingOperatorId = null;
+          operatorOnboardingExistingDocs = [];
+          $a("currentOperatorForm")?.reset();
+          setOperatorOnboardingStep(1);
+          setOperatorOnboardingView("form");
+          $a("operatorOnboardingFormBack")?.focus();
+        });
+        $a("operatorOnboardingFormBack")?.addEventListener("click", () => setOperatorOnboardingView("landing"));
+        $a("operatorOnboardingDetailsBack")?.addEventListener("click", () => setOperatorOnboardingView("landing"));
+        setOperatorOnboardingView("landing");
         const onboardingDocumentLabels = { business_pan: "Business PAN", owner_pan: "Owner PAN", bank_proof: "Bank proof", registration: "Registration certificate", gst_certificate: "GST certificate" };
         function onboardingProfile() {
           const profile = {};
@@ -11593,8 +11622,6 @@ if (recentContainer) {
         $a("operatorOnboardingNext")?.addEventListener("click", advanceOperatorOnboarding);
         $a("operatorOnboardingBack")?.addEventListener("click", () => setOperatorOnboardingStep(operatorOnboardingStep - 1));
         operatorOnboardingDocumentInputs().forEach((input) => { input.dataset.required = ["business_pan", "owner_pan", "bank_proof"].includes(input.dataset.operatorDocument) ? "true" : "false"; input.addEventListener("change", renderOperatorOnboardingReview); });
-        $a("operatorOnboardingDetailsClose")?.addEventListener("click", () => { $a("operatorOnboardingDetailsModal").hidden = true; });
-        $a("operatorOnboardingDetailsModal")?.addEventListener("click", (event) => { if (event.target === $a("operatorOnboardingDetailsModal")) $a("operatorOnboardingDetailsModal").hidden = true; });
         setOperatorOnboardingStep(1);
         $a("currentOperatorForm")?.addEventListener("submit", async (event) => {
           event.preventDefault();
@@ -11635,6 +11662,7 @@ if (recentContainer) {
             operatorOnboardingExistingDocs = [];
             $a("currentOperatorForm").reset();
             setOperatorOnboardingStep(1);
+            setOperatorOnboardingView("landing");
             msg(wasNewOperator ? "Complete operator onboarding saved as inactive. Verify KYC and bank details before activation." : "Operator onboarding details updated.");
             await loadAll();
           } catch (error) {
