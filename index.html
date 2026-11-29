@@ -6539,7 +6539,8 @@
         }
         if (!response.ok)
           throw new Error(
-            data?.message ||
+            data?.error ||
+              data?.message ||
               data?.details ||
               data?.hint ||
               (typeof data === "string"

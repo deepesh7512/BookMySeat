@@ -59,7 +59,9 @@ Deno.serve(async (request) => {
         return json({ error: "Verified onboarding must include owner name, email, mobile, bank account, IFSC and business PAN" }, 409);
       }
       const cleanName = ownerName.replace(/[^A-Za-z0-9 .\-/&]/g, " ").replace(/\s+/g, " ").trim();
-      const kyc: Record<string, unknown> = { account_type: "BUSINESS", pan: businessPan };
+      const businessType = String(details.business_type ?? "").trim();
+      if (!businessType) return json({ error: "Verified onboarding must include the business constitution before Cashfree registration" }, 409);
+      const kyc: Record<string, unknown> = { account_type: "BUSINESS", business_type: businessType, pan: businessPan };
       if (details.gstin) kyc.gst = String(details.gstin).trim().toUpperCase();
       if (details.registration_id) kyc.cin = String(details.registration_id).trim().toUpperCase();
       const response = await fetch(`${cashfreeBase()}/easy-split/vendors`, {
