@@ -5609,6 +5609,7 @@
         letter-spacing:.04em;
       }
       #adminPanel .admin-sidebar-title small { color:#a9c2cc; font-size:10px !important; letter-spacing:.12em; }
+      #adminPanel .admin-menu-toggle { display:none; }
       #adminPanel .admin-nav-btn {
         display:flex;
         align-items:center;
@@ -5714,7 +5715,21 @@
           overflow:visible; border:1px solid #173d51; border-radius:14px;
           background:linear-gradient(145deg,#163649,#123043); box-shadow:0 7px 18px rgba(18,48,67,.12);
         }
-        #adminPanel .admin-sidebar-title { display:block !important; grid-column:auto; padding:7px 9px 12px; }
+        #adminPanel .admin-sidebar-title {
+          display:flex !important; align-items:center; justify-content:space-between; gap:12px;
+          grid-column:auto; padding:7px 9px 12px;
+        }
+        #adminPanel .admin-menu-toggle {
+          display:inline-flex; flex:0 0 40px; flex-direction:column; align-items:center; justify-content:center;
+          gap:5px; width:40px; height:40px; padding:7px; border:0 !important; border-radius:0 !important;
+          background:transparent !important; color:#d7edf1; box-shadow:none !important; cursor:pointer;
+          -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+        }
+        #adminPanel .admin-menu-toggle:hover,
+        #adminPanel .admin-menu-toggle:active { background:transparent !important; color:#fff; transform:none; box-shadow:none !important; }
+        #adminPanel .admin-menu-toggle span { display:block; width:24px; height:2px; border-radius:2px; background:currentColor; }
+        #adminPanel .admin-menu-toggle:focus-visible { outline:3px solid #47b5c0; outline-offset:1px; }
+        #adminPanel .admin-nav-menu[hidden] { display:none !important; }
         #adminPanel .admin-nav-group { margin-top:7px; padding-top:5px; }
         #adminPanel .admin-nav-group > summary { min-height:40px; padding-inline:10px; font-size:11px; }
         #adminPanel .admin-nav-group-items { grid-template-columns:minmax(0,1fr); gap:3px; padding:4px 0 2px; }
@@ -6556,10 +6571,15 @@
         <div class="admin-layout">
           <aside class="admin-sidebar">
             <div class="admin-sidebar-title">
-              BUSTRIP
-              <small style="display:block;font-size:11px;font-weight:400;margin-top:5px;">ADMIN PANEL</small>
+              <div>BUSTRIP
+                <small style="display:block;font-size:11px;font-weight:400;margin-top:5px;">ADMIN PANEL</small>
+              </div>
+              <button class="admin-menu-toggle" type="button" aria-label="Hide navigation menu" aria-expanded="true" aria-controls="adminNavMenu">
+                <span></span><span></span><span></span>
+              </button>
             </div>
 
+            <div class="admin-nav-menu" id="adminNavMenu">
             <details class="admin-nav-group" open>
               <summary>Dashboard</summary>
               <div class="admin-nav-group-items">
@@ -6610,6 +6630,7 @@
                 <button type="button" class="admin-nav-btn" data-admin-target="backup">💾 Backup</button>
               </div>
             </details>
+            </div>
           </aside>
           
           <div class="admin-content">
@@ -13835,13 +13856,28 @@ if (recentContainer) {
         const adminNavButtons = document.querySelectorAll(".admin-nav-btn");
         const adminNavGroups = [...document.querySelectorAll(".admin-nav-group")];
         const adminNavMobileQuery = window.matchMedia("(max-width: 760px)");
+        const adminNavMenu = $a("adminNavMenu");
+        const adminMenuToggle = document.querySelector(".admin-menu-toggle");
+        const setAdminMenuExpanded = (expanded) => {
+          if (!adminNavMenu || !adminMenuToggle) return;
+          adminNavMenu.hidden = adminNavMobileQuery.matches && !expanded;
+          adminMenuToggle.setAttribute("aria-expanded", String(expanded));
+          adminMenuToggle.setAttribute(
+            "aria-label",
+            expanded ? "Hide navigation menu" : "Show navigation menu",
+          );
+        };
         const syncAdminNavGroups = () => {
           adminNavGroups.forEach((group, index) => {
             group.open = !adminNavMobileQuery.matches || index === 0;
           });
+          setAdminMenuExpanded(true);
         };
         syncAdminNavGroups();
         adminNavMobileQuery.addEventListener("change", syncAdminNavGroups);
+        adminMenuToggle?.addEventListener("click", () => {
+          setAdminMenuExpanded(adminNavMenu?.hidden ?? false);
+        });
         const adminViews = document.querySelectorAll(".admin-section-view");
         $a("refreshOperatorRouteRequests")?.addEventListener("click", loadOperatorRouteChangeRequests);
 
