@@ -6114,6 +6114,47 @@
         #adminPanel .admin-overview-recent,
         #adminPanel .admin-overview-actions { padding:12px; }
       }
+      #adminPanel .admin-route-requests { color:#30485a; }
+      #adminPanel .admin-route-requests-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 15px; padding:0 0 13px; border-bottom:1px solid #e5ebef; }
+      #adminPanel .admin-route-requests-kicker { color:#0b7f88; font-size:9px; font-weight:850; letter-spacing:.13em; }
+      #adminPanel .admin-route-requests-heading h3 { margin:3px 0 4px; color:#203d50; font-size:22px; }
+      #adminPanel .admin-route-requests-heading p { margin:0; color:#718393; font-size:12px; }
+      #adminPanel .admin-route-requests-tools { display:flex; align-items:center; gap:8px; }
+      #adminPanel .admin-route-requests-count { padding:6px 10px; border:1px solid #dfe8ed; border-radius:999px; background:#f7fafb; color:#607687; font-size:11px; font-weight:750; white-space:nowrap; }
+      #adminPanel #refreshOperatorRouteRequests { min-height:32px; padding:6px 12px; border-radius:999px; font-size:11px; }
+      #adminPanel .admin-route-request-list { display:grid; gap:9px; }
+      #adminPanel .admin-route-request-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; min-width:0; padding:12px 14px; border:1px solid #e0e8ed; border-radius:11px; background:#fff; }
+      #adminPanel .admin-route-request-card.is-processing { border-color:#eddfbd; background:#fffdf7; }
+      #adminPanel .admin-route-request-copy { display:grid; gap:8px; min-width:0; }
+      #adminPanel .admin-route-request-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      #adminPanel .admin-route-request-title-wrap { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; }
+      #adminPanel .admin-route-request-title-wrap > strong { color:#274357; font-size:14px; }
+      #adminPanel .admin-route-request-kind,
+      #adminPanel .admin-route-request-status { display:inline-flex; align-items:center; padding:3px 8px; border:1px solid #dce7eb; border-radius:999px; background:#f5f8fa; color:#536e7f; font-size:9px; font-weight:800; white-space:nowrap; }
+      #adminPanel .admin-route-request-kind.is-stop { border-color:#d8e7f3; background:#f1f7fc; color:#35658a; }
+      #adminPanel .admin-route-request-kind.is-fare { border-color:#d8e9df; background:#f1f8f3; color:#34734c; }
+      #adminPanel .admin-route-request-status { border-color:#f0dfb7; background:#fff8e7; color:#946811; }
+      #adminPanel .admin-route-request-status.is-processing { border-color:#e9d7a7; background:#fff3cf; color:#825d0c; }
+      #adminPanel .admin-route-request-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; color:#82909b; font-size:10px; }
+      #adminPanel .admin-route-request-meta strong { color:#4b6374; font-size:11px; }
+      #adminPanel .admin-route-request-meta time { margin-left:auto; color:#8795a0; font-size:10px; }
+      #adminPanel .admin-route-request-details { display:flex; flex-wrap:wrap; gap:5px; }
+      #adminPanel .admin-route-request-details span { padding:5px 8px; border-radius:6px; background:#f5f8fa; color:#4f6677; font-size:11px; }
+      #adminPanel .admin-route-request-note,
+      #adminPanel .admin-route-request-busy { padding:7px 9px; border-left:2px solid #d7a83c; border-radius:5px; background:#fff9ea; color:#755a20; font-size:10px; line-height:1.4; }
+      #adminPanel .admin-route-request-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px; }
+      #adminPanel .admin-route-request-actions .row-action { min-height:30px !important; margin:0; padding:6px 10px !important; border-radius:999px !important; font-size:10px !important; }
+      #adminPanel .admin-route-request-actions button:disabled { opacity:.5; cursor:not-allowed; }
+      #adminPanel .admin-route-requests-empty { display:grid; justify-items:center; gap:4px; padding:35px 16px; border:1px dashed #d6e1e7; border-radius:11px; background:#f9fbfc; text-align:center; }
+      #adminPanel .admin-route-requests-empty strong { color:#385466; font-size:14px; }
+      #adminPanel .admin-route-requests-empty span { color:#81909b; font-size:11px; }
+      @media(max-width:760px) {
+        #adminPanel .admin-route-requests-heading { align-items:flex-start; flex-direction:column; }
+        #adminPanel .admin-route-requests-tools { justify-content:space-between; width:100%; }
+        #adminPanel .admin-route-request-card { grid-template-columns:minmax(0,1fr); }
+        #adminPanel .admin-route-request-actions { justify-content:flex-start; padding-top:8px; border-top:1px solid #edf1f3; }
+        #adminPanel .admin-route-request-meta time { margin-left:0; }
+      }
 
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -6987,11 +7028,19 @@
               </div>
             </div>
 
-            <div class="admin-section-view" data-admin-view="operator-requests">
-              <h3>Route &amp; fare change requests</h3>
-              <p>Review changes submitted by operators. Approved requests are applied to the shared route catalog.</p>
-              <button id="refreshOperatorRouteRequests" type="button">↻ Refresh requests</button>
-              <div id="operatorRouteRequestsList" aria-live="polite"></div>
+            <div class="admin-section-view admin-route-requests" data-admin-view="operator-requests">
+              <div class="admin-route-requests-heading">
+                <div>
+                  <span class="admin-route-requests-kicker">OPERATOR REVIEW QUEUE</span>
+                  <h3>Route &amp; fare requests</h3>
+                  <p>Review operator changes before applying them to the shared route catalog.</p>
+                </div>
+                <div class="admin-route-requests-tools">
+                  <span id="operatorRouteRequestsCount" class="admin-route-requests-count">Loading</span>
+                  <button id="refreshOperatorRouteRequests" type="button" class="row-action is-view">↻ Refresh</button>
+                </div>
+              </div>
+              <div id="operatorRouteRequestsList" class="admin-route-request-list" aria-live="polite"></div>
             </div>
 
             <div class="admin-section-view" data-admin-view="trips">
@@ -11562,30 +11611,53 @@
         const loadOperatorRouteChangeRequests = async () => {
           const out = $a("operatorRouteRequestsList");
           if (!out) return;
+          const count = $a("operatorRouteRequestsCount");
+          if (count) count.textContent = "Loading…";
           out.textContent = "Loading operator requests…";
           try {
             const rows = await req("rpc/app_admin_list_operator_route_change_requests", {method:"POST",body:"{}"});
             out.replaceChildren();
-            if (!Array.isArray(rows) || !rows.length) { out.textContent = "No pending operator requests."; return; }
-            rows.forEach((item) => {
-              const card = document.createElement("div"); card.className = "shared-route-row";
-              const copy = document.createElement("div"); copy.className = "shared-route-request-copy";
+            const requests = Array.isArray(rows) ? rows : [];
+            if (count) count.textContent = requests.length === 1 ? "1 request" : `${requests.length} requests`;
+            if (!requests.length) {
+              const empty = document.createElement("div"); empty.className = "admin-route-requests-empty";
+              const title = document.createElement("strong"); title.textContent = "You're all caught up";
+              const detail = document.createElement("span"); detail.textContent = "New route and fare changes from operators will appear here.";
+              empty.append(title, detail); out.appendChild(empty); return;
+            }
+            requests.forEach((item) => {
+              const isProcessing = item.status === "processing";
+              const card = document.createElement("article"); card.className = "admin-route-request-card" + (isProcessing ? " is-processing" : "");
+              const copy = document.createElement("div"); copy.className = "admin-route-request-copy";
+              const head = document.createElement("div"); head.className = "admin-route-request-card-head";
+              const titleWrap = document.createElement("div"); titleWrap.className = "admin-route-request-title-wrap";
               const title = document.createElement("strong");
-              title.textContent = (item.request_type === "stop" ? "📍 Stop · " : "💰 Fare · ") + (item.route_name || "Route");
-              const operator = document.createElement("span"); operator.textContent = (item.operator_name || "Operator") + " · " + (item.operator_email || "") + " · " + (item.action || "request") + " · " + new Date(item.created_at).toLocaleString();
-              copy.append(title, operator);
-              operatorRouteRequestDescription(item).forEach((line) => { const detail = document.createElement("span"); detail.textContent = line; copy.appendChild(detail); });
-              if (item.review_note) { const note = document.createElement("span"); note.textContent = "Previous review note: " + item.review_note; copy.appendChild(note); }
-              if (item.status === "processing") { const busy = document.createElement("span"); busy.textContent = "A review is in progress. If it was interrupted, retry after the review lock expires."; copy.appendChild(busy); }
+              title.textContent = item.route_name || "Route change request";
+              const kind = document.createElement("span"); kind.className = "admin-route-request-kind" + (item.request_type === "stop" ? " is-stop" : " is-fare"); kind.textContent = item.request_type === "stop" ? "Stop change" : "Fare change";
+              titleWrap.append(title, kind);
+              const status = document.createElement("span"); status.className = "admin-route-request-status" + (isProcessing ? " is-processing" : ""); status.textContent = isProcessing ? "In review" : "Pending review";
+              head.append(titleWrap, status);
+              const operator = document.createElement("div"); operator.className = "admin-route-request-meta";
+              const operatorName = document.createElement("strong"); operatorName.textContent = item.operator_name || "Operator";
+              const operatorEmail = document.createElement("span"); operatorEmail.textContent = item.operator_email || "Email unavailable";
+              const requestedAt = document.createElement("time");
+              if (item.created_at) { requestedAt.dateTime = item.created_at; requestedAt.textContent = new Date(item.created_at).toLocaleString(); }
+              else requestedAt.textContent = "Time unavailable";
+              operator.append(operatorName, operatorEmail, requestedAt);
+              const details = document.createElement("div"); details.className = "admin-route-request-details";
+              operatorRouteRequestDescription(item).forEach((line) => { const detail = document.createElement("span"); detail.textContent = line; details.appendChild(detail); });
+              copy.append(head, operator, details);
+              if (item.review_note) { const note = document.createElement("div"); note.className = "admin-route-request-note"; note.textContent = "Previous review note: " + item.review_note; copy.appendChild(note); }
+              if (isProcessing) { const busy = document.createElement("div"); busy.className = "admin-route-request-busy"; busy.textContent = "A review is already in progress. Refresh after the review lock expires to retry."; copy.appendChild(busy); }
               card.appendChild(copy);
-              const actions = document.createElement("div"); actions.className = "shared-route-actions";
-              const approve = document.createElement("button"); approve.type="button"; approve.className="row-action is-positive"; approve.textContent="Approve & apply";
+              const actions = document.createElement("div"); actions.className = "admin-route-request-actions";
+              const approve = document.createElement("button"); approve.type="button"; approve.className="row-action is-positive"; approve.textContent="Approve & apply"; approve.disabled=isProcessing;
               approve.onclick=()=>reviewOperatorRouteChange(item,"approved");
-              const reject = document.createElement("button"); reject.type="button"; reject.className="row-action danger is-danger"; reject.textContent="Reject";
+              const reject = document.createElement("button"); reject.type="button"; reject.className="row-action danger is-danger"; reject.textContent="Reject"; reject.disabled=isProcessing;
               reject.onclick=()=>reviewOperatorRouteChange(item,"rejected");
               actions.append(approve,reject); card.appendChild(actions); out.appendChild(card);
             });
-          } catch (error) { out.textContent = "Could not load operator requests: " + error.message; }
+          } catch (error) { if (count) count.textContent = "Unavailable"; out.textContent = "Could not load operator requests: " + error.message; }
         };
         const applyOperatorRouteChange = async (item) => {
           const p = item.payload || {};
