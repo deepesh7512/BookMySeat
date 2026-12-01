@@ -1707,6 +1707,7 @@
       .operator-onboarding-form [data-onboarding-step] > h4 { margin:0 0 5px; font-size:16px; }
       .admin-content .operator-onboarding-form { max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
       .operator-onboarding-form label { display:block; margin:9px 0 4px; color:#344054; font-size:12px; font-weight:700; }
+      .operator-field-optional { display:inline-block; margin-left:4px; padding:2px 5px; border-radius:999px; background:#edf2f7; color:#64748b; font-size:9px; font-weight:700; text-transform:uppercase; vertical-align:1px; }
       .operator-onboarding-form input:not([type="checkbox"]), .operator-onboarding-form select, .operator-onboarding-form textarea { width:100%; min-height:38px; margin:0 0 5px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; font:inherit; font-size:13px; }
       .operator-onboarding-form textarea { min-height:66px; resize:vertical; }
       .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
@@ -5903,7 +5904,7 @@
                     <li data-onboarding-indicator="1" aria-current="step"><span>1</span> Business &amp; service</li>
                     <li data-onboarding-indicator="2"><span>2</span> Owner &amp; contacts</li>
                     <li data-onboarding-indicator="3"><span>3</span> KYC &amp; bank</li>
-                    <li data-onboarding-indicator="4"><span>4</span> Documents</li>
+                    <li data-onboarding-indicator="4"><span>4</span> KYC &amp; documents</li>
                     <li data-onboarding-indicator="5"><span>5</span> Review</li>
                   </ol>
                   <div data-onboarding-step="1">
@@ -5925,11 +5926,14 @@
                     <p class="operator-onboarding-help">The sign-in email must match the Supabase Auth account that will access BusTrip Operator.</p>
                   </div>
                   <div data-onboarding-step="2" hidden>
-                    <h4>Owner &amp; authorised person</h4>
+                    <h4>Owner &amp; operating contact</h4>
                     <div class="operator-onboarding-grid">
                       <div><label for="operatorOwnerName">Owner / authorised person full name *</label><input id="operatorOwnerName" data-onboarding-field name="owner_name" autocomplete="name" maxlength="120" required /></div>
                       <div><label for="operatorOwnerPhone">Owner mobile *</label><input id="operatorOwnerPhone" data-onboarding-field name="owner_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /></div>
                       <div><label for="operatorOwnerEmail">Owner email *</label><input id="operatorOwnerEmail" data-onboarding-field name="owner_email" type="email" autocomplete="email" maxlength="254" required /></div>
+                      <div><label for="operatorOpsContactName">Day-to-day operating contact <span class="operator-field-optional">Optional</span></label><input id="operatorOpsContactName" data-onboarding-field name="operations_contact_name" maxlength="120" /></div>
+                      <div><label for="operatorOpsContactPhone">Operations contact phone <span class="operator-field-optional">Optional</span></label><input id="operatorOpsContactPhone" data-onboarding-field name="operations_contact_phone" type="tel" inputmode="tel" maxlength="30" /></div>
+                      <div><label for="operatorOpsContactEmail">Operations contact email <span class="operator-field-optional">Optional</span></label><input id="operatorOpsContactEmail" data-onboarding-field name="operations_contact_email" type="email" maxlength="254" /></div>
                     </div>
                   </div>
                   <div data-onboarding-step="3" hidden>
@@ -5945,10 +5949,22 @@
                     <p class="operator-onboarding-help">Collect only the bank details needed for settlements. Never request card PIN, CVV, OTP, UPI PIN or net-banking password.</p>
                   </div>
                   <div data-onboarding-step="4" hidden>
-                    <h4>Upload verification documents</h4>
-                    <p class="operator-onboarding-intro">Documents are stored in a private bucket. PDF, JPG, PNG or WEBP, up to 8 MB per file. PAN and bank proof are required before review.</p>
+                    <h4>Additional KYC details &amp; documents</h4>
+                    <p class="operator-onboarding-intro">Add applicable business identity details. Registration, GST and authorised-person evidence are optional unless the detail applies to this operator. Documents are stored privately; PDF, JPG, PNG or WEBP up to 8 MB each.</p>
+                    <div class="operator-onboarding-grid">
+                      <div><label for="operatorBusinessType">Business constitution *</label><select id="operatorBusinessType" data-onboarding-field name="business_type" required><option value="">Select constitution</option><option>Proprietorship</option><option>Partnership</option><option>Limited Liability Partnership</option><option>Private Limited Company</option><option>Public Limited Company</option><option>Other</option></select></div>
+                      <div><label for="operatorRegistrationId">CIN / LLPIN / registration number <span class="operator-field-optional">Optional</span></label><input id="operatorRegistrationId" data-onboarding-field name="registration_id" maxlength="40" /></div>
+                      <div><label for="operatorGstin">GSTIN <span class="operator-field-optional">Optional</span></label><input id="operatorGstin" data-onboarding-field name="gstin" maxlength="15" placeholder="15-character GSTIN" /></div>
+                      <div><label for="operatorOwnerPan">Owner / authorised person PAN <span class="operator-field-optional">Optional</span></label><input id="operatorOwnerPan" data-onboarding-field name="owner_pan" maxlength="10" placeholder="ABCDE1234F" /></div>
+                      <div><label for="operatorFleetSize">Bus fleet size <span class="operator-field-optional">Optional</span></label><input id="operatorFleetSize" data-onboarding-field name="fleet_size" type="number" min="1" max="10000" inputmode="numeric" /></div>
+                      <div class="operator-onboarding-field--wide"><label for="operatorBusinessAddress">Registered business address <span class="operator-field-optional">Optional</span></label><textarea id="operatorBusinessAddress" data-onboarding-field name="registered_address" autocomplete="street-address" maxlength="500"></textarea></div>
+                    </div>
+                    <h5 class="operator-onboarding-section-title">Supporting documents (upload when applicable)</h5>
                     <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" /><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
                     <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" /><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN <span class="operator-field-optional">Optional</span></label><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" /><small>Upload when an authorised-person PAN is supplied or required for the business constitution.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocRegistration">Business registration certificate <span class="operator-field-optional">Optional</span></label><input id="operatorDocRegistration" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="registration" /><small>Upload if a registration number is provided.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocGst">GST registration certificate <span class="operator-field-optional">Optional</span></label><input id="operatorDocGst" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="gst_certificate" /><small>Upload if a GSTIN is provided.</small></div>
                   </div>
                   <div data-onboarding-step="5" hidden>
                     <h4>Review &amp; save pending operator</h4>
@@ -10973,8 +10989,8 @@
                   if (record.cashfree_vendor_error) { const vendorError = document.createElement("small"); vendorError.style.display = "block"; vendorError.style.marginTop = "4px"; vendorError.textContent = record.cashfree_vendor_error; settlementCard.appendChild(vendorError); }
                   content.appendChild(settlementCard);
                   const detailGroups = [
-                    ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating states & UTs"]]],
-                    ["Owner & settlement", [["owner_name", "Owner / authorised person"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"], ["business_pan", "Business PAN"], ["account_holder", "Bank account holder"], ["account_number", "Bank account number"], ["ifsc", "IFSC"]]],
+                    ["Company & bus service", [["operator_name", "Operator / display name", x.operator_name], ["legal_name", "Registered legal name"], ["business_phone", "Business contact phone", x.phone], ["operator_email", "Operator sign-in email", x.email], ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["registered_address", "Registered business address"], ["fleet_size", "Bus fleet size"], ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating states & UTs"]]],
+                    ["Owner, contacts, KYC & settlement", [["owner_name", "Owner / authorised person"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"], ["operations_contact_name", "Day-to-day operating contact"], ["operations_contact_phone", "Operations contact phone"], ["operations_contact_email", "Operations contact email"], ["business_pan", "Business PAN"], ["owner_pan", "Owner / authorised person PAN"], ["gstin", "GSTIN"], ["account_holder", "Bank account holder"], ["account_number", "Bank account number"], ["ifsc", "IFSC"]]],
                   ];
                   detailGroups.forEach(([title, fields]) => {
                     const group = document.createElement("div"); group.className = "operator-onboarding-detail-group";
@@ -11016,11 +11032,15 @@
                   }
                   const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.textContent = "Mark KYC verified";
                   verifyProfile.onclick = async () => {
-                    const requiredFields = ["legal_name", "owner_name", "owner_phone", "owner_email", "business_pan", "account_holder", "account_number", "ifsc", "operating_regions", "service_model", "bus_service_types"];
+                    const requiredFields = ["legal_name", "business_type", "owner_name", "owner_phone", "owner_email", "business_pan", "account_holder", "account_number", "ifsc", "operating_regions", "service_model", "bus_service_types"];
                     const requiredDocs = ["business_pan", "bank_proof"];
                     const ownerMobile = String(details.owner_phone || "").replace(/\D/g, "").slice(-10);
                     if (requiredFields.some((key) => !details[key]) || requiredDocs.some((key) => !(record.documents || []).some((doc) => doc.type === key))) { msg("Complete all required profile, bank and KYC document fields before marking verified.", true); return; }
                     if (!/^[6-9]\d{9}$/.test(ownerMobile) || !/^[A-Z]{5}\d{4}[A-Z]$/.test(String(details.business_pan).toUpperCase()) || !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(String(details.ifsc).toUpperCase()) || !/^\d{6,34}$/.test(String(details.account_number).replace(/\s/g, ""))) { msg("Verify the owner mobile, business PAN, account number and IFSC formats before approval.", true); return; }
+                    if (details.owner_pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(String(details.owner_pan).toUpperCase())) { msg("Verify the authorised-person PAN format before approval.", true); return; }
+                    if (details.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(String(details.gstin).toUpperCase())) { msg("Verify the GSTIN format before approval.", true); return; }
+                    const conditionalDocs = [[details.owner_pan, "owner_pan"], [details.registration_id, "registration"], [details.gstin, "gst_certificate"]];
+                    if (conditionalDocs.some(([value, type]) => value && !(record.documents || []).some((doc) => doc.type === type))) { msg("Upload the supporting document for each optional KYC identifier that was provided.", true); return; }
                     try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not update KYC status: " + error.message, true); }
                   };
                   const requestPanel = document.createElement("section"); requestPanel.className = "operator-onboarding-detail-group";
@@ -11890,13 +11910,14 @@ if (recentContainer) {
         $a("operatorOnboardingFormBack")?.addEventListener("click", () => setOperatorOnboardingView("landing"));
         $a("operatorOnboardingDetailsBack")?.addEventListener("click", () => setOperatorOnboardingView("landing"));
         setOperatorOnboardingView("landing");
-        const onboardingDocumentLabels = { business_pan: "Business PAN", bank_proof: "Bank proof" };
+        const onboardingDocumentLabels = { business_pan: "Business PAN", bank_proof: "Bank proof", owner_pan: "Owner PAN", registration: "Registration certificate", gst_certificate: "GST certificate" };
         const operatorReviewFields = [
           ["operator_name", "Operator / display name"], ["legal_name", "Registered legal name"], ["business_phone", "Business contact phone"], ["operator_email", "Operator sign-in email"],
+          ["business_type", "Business constitution"], ["registration_id", "CIN / LLPIN / registration number"], ["registered_address", "Registered business address"], ["fleet_size", "Bus fleet size"],
           ["service_model", "Service model"], ["bus_service_types", "Bus types and services"], ["operating_regions", "Operating states & UTs"],
-          ["owner_name", "Owner / authorised person name"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"],
-          ["business_pan", "Business PAN"], ["account_holder", "Bank account holder"], ["account_number", "Bank account number"], ["ifsc", "IFSC"],
-          ["document:business_pan", "Business PAN document"], ["document:bank_proof", "Bank proof document"],
+          ["owner_name", "Owner / authorised person name"], ["owner_phone", "Owner mobile"], ["owner_email", "Owner email"], ["operations_contact_name", "Day-to-day operating contact"], ["operations_contact_phone", "Operations contact phone"], ["operations_contact_email", "Operations contact email"],
+          ["business_pan", "Business PAN"], ["owner_pan", "Owner / authorised person PAN"], ["gstin", "GSTIN"], ["account_holder", "Bank account holder"], ["account_number", "Bank account number"], ["ifsc", "IFSC"],
+          ["document:business_pan", "Business PAN document"], ["document:bank_proof", "Bank proof document"], ["document:owner_pan", "Owner PAN document"], ["document:registration", "Registration certificate"], ["document:gst_certificate", "GST certificate"],
         ];
         function parseOperatorReviewNote(value) {
           const raw = String(value || "");
@@ -11953,8 +11974,8 @@ if (recentContainer) {
           const profile = onboardingProfile();
           const account = profile.account_number || "";
           const rows = [
-            ["Operator", profile.operator_name], ["Legal business", profile.legal_name], ["Business phone", profile.business_phone], ["Sign-in email", profile.operator_email], ["Service", [profile.service_model, profile.bus_service_types].filter(Boolean).join(" · ")], ["Operating states & UTs", profile.operating_regions],
-            ["Owner / authorised person", profile.owner_name], ["Owner phone and email", [profile.owner_phone, profile.owner_email].filter(Boolean).join(" · ")],
+            ["Operator", profile.operator_name], ["Legal business", profile.legal_name], ["Business phone", profile.business_phone], ["Sign-in email", profile.operator_email], ["Business constitution", profile.business_type], ["Registration number", profile.registration_id], ["GSTIN", profile.gstin], ["Registered address", profile.registered_address], ["Fleet size", profile.fleet_size], ["Service", [profile.service_model, profile.bus_service_types].filter(Boolean).join(" · ")], ["Operating states & UTs", profile.operating_regions],
+            ["Owner / authorised person", profile.owner_name], ["Owner phone and email", [profile.owner_phone, profile.owner_email].filter(Boolean).join(" · ")], ["Operating contact", [profile.operations_contact_name, profile.operations_contact_phone, profile.operations_contact_email].filter(Boolean).join(" · ")], ["Owner PAN", profile.owner_pan],
             ["Business PAN", profile.business_pan], ["Account holder", profile.account_holder], ["Account number", account ? "••••" + account.slice(-4) : "—"], ["IFSC", profile.ifsc],
             ["Documents", operatorOnboardingDocumentInputs().map((input) => input.files?.[0]?.name || operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument)?.file_name || "").filter(Boolean).join(", ") || "No documents selected"],
           ];
@@ -11968,7 +11989,7 @@ if (recentContainer) {
           form.querySelectorAll("[data-onboarding-step]").forEach((panel) => { panel.hidden = Number(panel.dataset.onboardingStep) !== operatorOnboardingStep; });
           form.querySelectorAll("[data-onboarding-indicator]").forEach((item) => { if (Number(item.dataset.onboardingIndicator) === operatorOnboardingStep) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current"); });
           const next = $a("operatorOnboardingNext"), back = $a("operatorOnboardingBack"), submit = $a("operatorOnboardingSubmit");
-          if (next) { next.hidden = operatorOnboardingStep === 5; next.textContent = ["", "Continue to owner", "Continue to KYC & bank", "Continue to documents", "Review details"][operatorOnboardingStep] || "Continue"; }
+          if (next) { next.hidden = operatorOnboardingStep === 5; next.textContent = ["", "Continue to owner", "Continue to KYC & bank", "Continue to KYC & documents", "Review details"][operatorOnboardingStep] || "Continue"; }
           if (back) back.hidden = operatorOnboardingStep === 1;
           if (submit) { submit.hidden = operatorOnboardingStep !== 5; submit.textContent = editingOperatorId ? "Save operator details" : "Save pending operator"; }
           syncOperatorCorrectionAccess();
@@ -11986,6 +12007,18 @@ if (recentContainer) {
             if (!$a("operatorBusinessPan").disabled && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test($a("operatorBusinessPan").value.trim().toUpperCase())) { msg("Enter a valid 10-character business PAN.", true); return false; }
             const ifsc = $a("operatorIfsc").value.trim().toUpperCase();
             if (!$a("operatorIfsc").disabled && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) { $a("operatorIfsc").setCustomValidity("Enter a valid 11-character IFSC."); $a("operatorIfsc").reportValidity(); $a("operatorIfsc").setCustomValidity(""); return false; }
+          }
+          if (operatorOnboardingStep === 4) {
+            const ownerPan = $a("operatorOwnerPan").value.trim().toUpperCase();
+            if (!$a("operatorOwnerPan").disabled && ownerPan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(ownerPan)) { msg("Enter a valid 10-character authorised-person PAN.", true); return false; }
+            const gstin = $a("operatorGstin").value.trim().toUpperCase();
+            if (!$a("operatorGstin").disabled && gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) { msg("Enter a valid 15-character GSTIN.", true); return false; }
+            const fleet = $a("operatorFleetSize").value.trim();
+            if (!$a("operatorFleetSize").disabled && fleet && (!Number.isInteger(Number(fleet)) || Number(fleet) < 1 || Number(fleet) > 10000)) { msg("Enter a valid fleet size between 1 and 10,000.", true); return false; }
+            const conditionalDocuments = [[$a("operatorOwnerPan").value.trim(), "owner_pan", "Owner PAN"], [$a("operatorRegistrationId").value.trim(), "registration", "Business registration"], [$a("operatorGstin").value.trim(), "gst_certificate", "GST registration"]];
+            if (operatorCorrectionFields === null && conditionalDocuments.some(([value, type]) => value && !operatorOnboardingExistingDocs.some((doc) => doc.type === type) && !operatorOnboardingDocumentInputs().find((input) => input.dataset.operatorDocument === type)?.files?.[0])) { const missing = conditionalDocuments.find(([value, type]) => value && !operatorOnboardingExistingDocs.some((doc) => doc.type === type) && !operatorOnboardingDocumentInputs().find((input) => input.dataset.operatorDocument === type)?.files?.[0]); msg((missing?.[2] || "KYC") + " details need the matching supporting document.", true); return false; }
+            const opsEmail = $a("operatorOpsContactEmail"); if (!opsEmail.disabled && opsEmail.value.trim() && !opsEmail.checkValidity()) { opsEmail.reportValidity(); return false; }
+            const opsPhone = $a("operatorOpsContactPhone"); if (!opsPhone.disabled && opsPhone.value.trim() && !/^[6-9]\d{9}$/.test(opsPhone.value.replace(/\D/g, "").slice(-10))) { opsPhone.setCustomValidity("Enter a valid Indian mobile number."); opsPhone.reportValidity(); opsPhone.setCustomValidity(""); return false; }
           }
           if (operatorOnboardingStep === 2 && !$a("operatorOwnerPhone").disabled && !/^[6-9]\d{9}$/.test($a("operatorOwnerPhone").value.replace(/\D/g, "").slice(-10))) { $a("operatorOwnerPhone").setCustomValidity("Enter a valid Indian mobile number."); $a("operatorOwnerPhone").reportValidity(); $a("operatorOwnerPhone").setCustomValidity(""); return false; }
           if (operatorOnboardingStep === 4) {
