@@ -5763,6 +5763,46 @@
       #adminPanel .shared-route-actions button:hover,
       #adminPanel .money-row-actions button:hover,
       #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
+      #adminPanel form button,
+      #adminPanel .operator-onboarding-actions button,
+      #adminPanel .promo-admin-actions button {
+        border-radius:999px !important;
+        transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+        transform:translateY(0) scale(1);
+      }
+      #adminPanel form button:hover,
+      #adminPanel .operator-onboarding-actions button:hover,
+      #adminPanel .promo-admin-actions button:hover {
+        transform:translateY(-2px) scale(1.015);
+        box-shadow:0 6px 14px rgba(19,45,63,.14) !important;
+        filter:brightness(1.04);
+      }
+      #adminPanel form button:active,
+      #adminPanel .operator-onboarding-actions button:active,
+      #adminPanel .promo-admin-actions button:active {
+        transform:translateY(1px) scale(.97);
+        box-shadow:0 2px 5px rgba(19,45,63,.12) !important;
+      }
+      #adminPanel form button:focus-visible,
+      #adminPanel .operator-onboarding-actions button:focus-visible,
+      #adminPanel .promo-admin-actions button:focus-visible {
+        outline:3px solid rgba(21,150,166,.3);
+        outline-offset:2px;
+      }
+      #adminPanel form button[id^="cancel"],
+      #adminPanel form #sharedRouteCancelEdit,
+      #adminPanel form #sharedStopCancelEdit,
+      #adminPanel .operator-onboarding-actions #operatorOnboardingBack {
+        border-color:#d7e0e8 !important;
+        background:#f2f5f8 !important;
+        color:#475569 !important;
+        box-shadow:none !important;
+      }
+      @media(prefers-reduced-motion:reduce) {
+        #adminPanel form button,
+        #adminPanel .operator-onboarding-actions button,
+        #adminPanel .promo-admin-actions button { transition:none; }
+      }
 
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
