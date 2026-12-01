@@ -5792,6 +5792,53 @@
         background:transparent !important;
         box-shadow:none !important;
       }
+      #adminPanel [data-admin-view="notifications"] .notification-heading-row { margin:0 0 4px; }
+      #adminPanel [data-admin-view="notifications"] > p { margin:0 0 18px; color:#64748b; }
+      #adminPanel [data-admin-view="notifications"] .notification-icon-button {
+        width:38px; height:38px; border:1px solid #d7e2e9; border-radius:10px; background:#fff; color:#33536a; box-shadow:none;
+      }
+      #adminPanel [data-admin-view="notifications"] .notification-toolbar {
+        min-height:60px; margin:0 0 14px; padding:9px 12px; border:1px solid #e4ebf0; border-radius:11px; background:#f7fafb; box-shadow:none;
+      }
+      #adminPanel .notification-unread-summary { display:flex; align-items:center; gap:10px; }
+      #adminPanel .notification-unread-dot { width:9px; height:9px; border-radius:50%; background:#0b8292; box-shadow:0 0 0 4px #dff3f4; }
+      #adminPanel .notification-unread-summary div { display:grid; gap:1px; }
+      #adminPanel .notification-unread-summary strong { color:#243b4f; font-size:13px; }
+      #adminPanel .notification-unread-summary strong span { color:#08788a; }
+      #adminPanel .notification-unread-summary small { color:#778696; font-size:11px; }
+      #adminPanel .notification-filter-control { display:flex; align-items:center; gap:8px; margin:0; color:#64748b; font-size:12px; font-weight:700; }
+      #adminPanel .notification-toolbar .notification-filter-select { min-width:180px; border-radius:8px; box-shadow:none; }
+      #adminNotifications { border-top:1px solid #e8edf1; }
+      #adminNotifications[data-state="loading"],#adminNotifications[data-state="error"] { padding:18px 4px; color:#64748b; }
+      #adminNotifications[data-state="error"] { color:#b42332; }
+      #adminNotifications .admin-notification-item {
+        display:grid; gap:8px; margin:0; padding:16px 6px; border:0; border-bottom:1px solid #e8edf1; border-radius:0; background:transparent; box-shadow:none;
+      }
+      #adminNotifications .admin-notification-item.is-unread { padding-left:14px; border-left:3px solid #1596a6; }
+      #adminNotifications .admin-notification-item__heading,
+      #adminNotifications .admin-notification-item__footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      #adminNotifications .admin-notification-kind { display:inline-flex; align-items:center; min-height:23px; padding:3px 9px; border:1px solid #cbe8eb; border-radius:999px; background:#eff9fa; color:#08788a; font-size:11px; font-weight:800; text-transform:capitalize; }
+      #adminNotifications .admin-notification-kind.kind-booking_cancelled { border-color:#f1d5b7; background:#fff7ed; color:#a65316; }
+      #adminNotifications .admin-notification-kind.kind-payment_status_changed { border-color:#cce8d7; background:#eef9f1; color:#267345; }
+      #adminNotifications .admin-notification-item time { color:#8491a0; font-size:11px; }
+      #adminNotifications .admin-notification-message { margin:0; color:#263b4c; font-size:14px; line-height:1.5; }
+      #adminNotifications .admin-notification-pnr { color:#65788a; font-size:11px; font-weight:700; letter-spacing:.025em; }
+      #adminNotifications .admin-notification-read-state { color:#718096; font-size:11px; font-weight:700; }
+      #adminNotifications .notification-read-button { display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:5px 10px; border:1px solid #bfe1cf; border-radius:999px; background:#eff9f2; color:#237447; font-size:11px; font-weight:750; }
+      #adminNotifications .notification-read-button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+      #adminNotifications .notification-read-button:hover { transform:translateY(-1px); background:#e3f5e9; }
+      #adminNotifications .notification-read-button:disabled { opacity:.6; cursor:wait; }
+      #adminNotifications .admin-notification-empty { display:grid; justify-items:center; gap:5px; padding:42px 18px; color:#718096; text-align:center; }
+      #adminNotifications .admin-notification-empty > span { display:grid; place-items:center; width:36px; height:36px; margin-bottom:4px; border-radius:50%; background:#eaf7ee; color:#27804c; font-size:18px; font-weight:800; }
+      #adminNotifications .admin-notification-empty strong { color:#344b5e; font-size:14px; }
+      #adminNotifications .admin-notification-empty p { margin:0; font-size:12px; }
+      @media(max-width:600px) {
+        #adminPanel [data-admin-view="notifications"] .notification-toolbar { align-items:stretch; flex-direction:column; }
+        #adminPanel .notification-filter-control { justify-content:space-between; }
+        #adminPanel .notification-toolbar .notification-filter-select { min-width:0; flex:1; }
+        #adminNotifications .admin-notification-item__heading,
+        #adminNotifications .admin-notification-item__footer { align-items:flex-start; }
+      }
       #adminPanel .admin-section-view.active.admin-editor-screen form.admin-focused-form {
         max-width:none;
         width:100%;
@@ -6717,7 +6764,6 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="notifications">
-              <hr />
               <div class="notification-heading-row">
                 <h3>Notifications</h3>
                 <div class="notification-actions">
@@ -6734,19 +6780,19 @@
               </p>
 
               <div class="notification-toolbar">
-                <strong>
-                  Unread: <span id="unreadNotificationCount">0</span>
-                </strong>
-
-                <select id="notificationFilter" class="notification-filter-select" aria-label="Filter notifications">
+                <div class="notification-unread-summary">
+                  <span class="notification-unread-dot" aria-hidden="true"></span>
+                  <div><strong><span id="unreadNotificationCount">0</span> unread</strong><small>Recent system activity</small></div>
+                </div>
+                <label class="notification-filter-control" for="notificationFilter"><span>Show</span><select id="notificationFilter" class="notification-filter-select" aria-label="Filter notifications">
                   <option value="all">All Notifications</option>
                   <option value="new_booking">New Bookings</option>
                   <option value="booking_cancelled">Cancellations</option>
                   <option value="payment_status_changed">Payment Updates</option>
-                </select>
+                </select></label>
               </div>
 
-              <div id="adminNotifications" aria-live="polite">
+              <div id="adminNotifications" class="admin-notification-list" aria-live="polite">
                 Loading notifications...
               </div>
             </div>
@@ -9369,6 +9415,7 @@
 
         if (!container) return;
 
+        container.dataset.state = "loading";
         container.textContent = "Loading notifications...";
 
         try {
@@ -9399,6 +9446,7 @@
 
           const renderNotifications = () => {
             container.replaceChildren();
+            container.dataset.state = "loaded";
 
             const selectedFilter = filter ? filter.value : "all";
 
@@ -9410,51 +9458,38 @@
             });
 
             if (!filteredRows.length) {
-              addText("p", "There are no notifications for this filter.", container);
+              const empty = document.createElement("div");
+              empty.className = "admin-notification-empty";
+              addText("span", "✓", empty);
+              addText("strong", "You’re all caught up", empty);
+              addText("p", "There are no notifications for this filter.", empty);
+              container.appendChild(empty);
               return;
             }
 
             filteredRows.forEach((row) => {
-              const item = document.createElement("div");
-              item.className = "booking";
-              item.style.marginBottom = "10px";
-
-              if (!row.is_read) {
-                item.style.borderLeft = "4px solid #2563eb";
-              }
-
-              addText(
-                "strong",
-                String(row.event_type || "UPDATE")
-                  .replace(/_/g, " ")
-                  .toUpperCase(),
-                item,
-              );
-
-              addText(
-                "p",
-                row.message || "PNR: " + (row.pnr || "—"),
-                item,
-              );
-
-              addText(
-                "small",
-                row.created_at
-                  ? new Date(row.created_at).toLocaleString()
-                  : "",
-                item,
-              );
-
+              const item = document.createElement("article");
+              item.className = "admin-notification-item " + (row.is_read ? "is-read" : "is-unread");
+              const heading = document.createElement("div"); heading.className = "admin-notification-item__heading";
+              const kind = addText("span", String(row.event_type || "update").replace(/_/g, " "), heading);
+              kind.className = "admin-notification-kind kind-" + String(row.event_type || "update").replace(/[^a-z0-9_-]/gi, "").toLowerCase();
+              const time = document.createElement("time");
+              if (row.created_at) { time.dateTime = row.created_at; time.textContent = new Date(row.created_at).toLocaleString("en-IN"); }
+              heading.appendChild(time);
+              item.appendChild(heading);
+              addText("p", row.message || (row.pnr ? "Booking PNR: " + row.pnr : "Booking activity updated."), item).className = "admin-notification-message";
+              const footer = document.createElement("div"); footer.className = "admin-notification-item__footer";
+              if (row.pnr) addText("span", "PNR " + row.pnr, footer).className = "admin-notification-pnr";
               if (row.is_read) {
-                addText("small", "✓ Read", item);
+                addText("span", "✓ Read", footer).className = "admin-notification-read-state";
               } else {
                 const readButton = document.createElement("button");
                 readButton.type = "button";
-                readButton.className = "notification-read-icon";
+                readButton.className = "notification-read-button";
                 readButton.setAttribute("aria-label", "Mark notification as read");
                 readButton.title = "Mark as read";
-                readButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>';
-                item.appendChild(readButton);
+                readButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg><span>Mark read</span>';
+                footer.appendChild(readButton);
 
                 readButton.onclick = async () => {
                   readButton.disabled = true;
@@ -9483,7 +9518,7 @@
                   }
                 };
               }
-
+              item.appendChild(footer);
               container.appendChild(item);
             });
           };
@@ -9494,6 +9529,7 @@
 
           renderNotifications();
         } catch (error) {
+          container.dataset.state = "error";
           container.textContent =
             "Could not load notifications: " +
             error.message +
