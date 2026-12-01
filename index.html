@@ -6456,7 +6456,8 @@
 
             <div class="admin-section-view" data-admin-view="buses">
               <h3>2. Buses</h3>
-              <form id="currentBusForm">
+              <button id="openCurrentBusForm" type="button">Add bus</button>
+              <form id="currentBusForm" hidden>
                 <label>Operator</label
                 ><select id="currentBusOperator" required></select>
                 <label>Bus Name</label><input id="currentBusName" required />
@@ -6483,6 +6484,7 @@
                   required
                 />
                 <button type="submit">Add Bus</button>
+                <button id="cancelCurrentBusForm" type="button">Cancel</button>
               </form>
               <div id="currentBuses"></div>
             </div>
@@ -6490,12 +6492,13 @@
             <div class="admin-section-view" data-admin-view="routes">
               <h3>Routes</h3>
               <p>Add and manage route directions. Stops and fares have their own tabs.</p>
-              <form id="sharedRouteForm">
+              <button id="openSharedRouteForm" type="button">Add route</button>
+              <form id="sharedRouteForm" hidden>
                 <label for="sharedRouteName">Route Name (for example, Shahdol to Rewa)</label>
                 <input id="sharedRouteName" list="sharedRouteSuggestions" placeholder="Search a route or add a new one" required />
                 <datalist id="sharedRouteSuggestions"></datalist>
                 <button type="submit">Add Route</button>
-                <button id="sharedRouteCancelEdit" type="button" hidden>Cancel Edit</button>
+                <button id="sharedRouteCancelEdit" type="button">Cancel</button>
               </form>
               <div id="sharedRoutesList"></div>
             </div>
@@ -6505,7 +6508,8 @@
               <p>Manage master stops, sequence, segment distance and travel time for each route.</p>
               <div class="admin-card" id="sharedRouteStopsCard">
                 <h4>Route Master Stops</h4>
-                <form id="sharedStopForm">
+                <button id="openSharedStopForm" type="button">Add stop</button>
+                <form id="sharedStopForm" hidden>
                   <label for="sharedStopRoute">Route</label><select id="sharedStopRoute" required></select>
                   <label for="sharedStopName">Stop Name</label><input id="sharedStopName" required />
                   <label for="sharedStopOrder">Stop Order</label><input id="sharedStopOrder" type="number" min="1" required />
@@ -6513,7 +6517,7 @@
                   <label for="sharedStopDuration" id="sharedStopDurationLabel">Travel time from previous stop (HH:mm)</label><input id="sharedStopDuration" type="text" inputmode="numeric" placeholder="01:30" pattern="[0-9]{1,3}:[0-5][0-9]" value="00:00" required />
                   <small id="sharedStopSplitHint" aria-live="polite">Choose a route order. In-between insertions split distance and travel time evenly.</small>
                   <button id="sharedStopSubmit" type="submit">Add Stop</button>
-                  <button id="sharedStopCancelEdit" type="button" hidden>Cancel Edit</button>
+                  <button id="sharedStopCancelEdit" type="button">Cancel</button>
                 </form>
                 <div id="sharedStopsList"></div>
               </div>
@@ -6524,7 +6528,8 @@
               <p>Manage boarding-to-destination fares for every bus category and review the seat fares produced by each sleeper layout.</p>
               <div class="admin-card" id="sharedRouteFaresCard">
                 <h4>Bus Fares</h4>
-                <form id="sharedFareForm">
+                <button id="openSharedFareForm" type="button">Add or update fare</button>
+                <form id="sharedFareForm" hidden>
                   <label for="sharedFareRoute">Route</label><select id="sharedFareRoute" required></select>
                   <label for="sharedFareType">Bus category</label>
                   <select id="sharedFareType" required>
@@ -6535,6 +6540,7 @@
                   <label for="sharedFareAmount">Fare (₹) for selected category</label><input id="sharedFareAmount" type="number" min="10" step="10" required />
                   <small class="muted">Suggested from distance using ₹2/km, minimum ₹10, category rates, and rounding up to ₹10. You can edit this fare.</small>
                   <button type="submit">Save selected fare</button>
+                  <button id="cancelSharedFareForm" type="button">Cancel</button>
                   <section class="shared-fare-matrix" aria-labelledby="sharedFareMatrixTitle">
                     <h5 id="sharedFareMatrixTitle">Update all bus categories</h5>
                     <p>Edit all four bus-category fares below. Single-deck and double-deck sleeper prices recalculate from these fares using the saved seat layout.</p>
@@ -6565,7 +6571,8 @@
 
             <div class="admin-section-view" data-admin-view="trips">
               <h3>Trips Schedule</h3>
-              <form id="currentTripForm">
+              <button id="openCurrentTripForm" type="button">Create trip</button>
+              <form id="currentTripForm" hidden>
                 <label>Route</label
                 ><select id="currentTripRoute" required></select>
                 <label>Journey Date</label
@@ -6573,6 +6580,7 @@
                 <label>Bus departure time</label><input id="currentTripDeparture" type="time" required />
                 <p id="currentTripArrivalPreview" class="muted" aria-live="polite">Destination arrival will be calculated from this route's saved travel times.</p>
                 <button type="submit">Create Trip & Copy Stoppages</button>
+                <button id="cancelCurrentTripForm" type="button">Cancel</button>
               </form>
               <div id="currentTripsAdmin"></div>
             </div>
@@ -6686,10 +6694,12 @@
               <hr />
               <h3>Delete Booking</h3>
               <p>Enter a booking PNR to permanently remove that booking and its linked seat records.</p>
-              <form id="adminDeleteBookingForm">
+              <button id="openAdminDeleteBookingForm" type="button" class="danger">Open delete form</button>
+              <form id="adminDeleteBookingForm" hidden>
                 <label for="adminDeleteBookingPnr">Booking PNR</label>
                 <input id="adminDeleteBookingPnr" type="text" required autocomplete="off" spellcheck="false" placeholder="Enter booking PNR" />
                 <button id="adminDeleteBookingBtn" type="submit" class="danger">Delete Booking</button>
+                <button id="cancelAdminDeleteBookingForm" type="button">Cancel</button>
                 <p id="adminDeleteBookingMessage" role="status" aria-live="polite"></p>
               </form>
             </div>
@@ -6744,7 +6754,8 @@
                 <p>Update the banner customers see in the BusTrip app. Changes publish to all customers after saving.</p>
               </div>
               <div class="promo-admin-grid">
-                <form id="adminHomePromoForm" class="promo-admin-form">
+                <button id="openAdminHomePromoForm" type="button">Edit home promo</button>
+                <form id="adminHomePromoForm" class="promo-admin-form" hidden>
                   <label class="promo-admin-toggle"><input id="adminPromoEnabled" type="checkbox" checked /> Show this promo in the customer app</label>
                   <label for="adminPromoEyebrow">Small label</label><input id="adminPromoEyebrow" maxlength="36" required />
                   <label for="adminPromoTitle">Headline</label><input id="adminPromoTitle" maxlength="72" required />
@@ -6752,7 +6763,7 @@
                   <label for="adminPromoCta">Action label</label><input id="adminPromoCta" maxlength="28" required />
                   <label for="adminPromoLink">Clickable destination (optional)</label><input id="adminPromoLink" type="url" placeholder="https://example.com/offer" />
                   <p class="promo-admin-hint">Leave the destination blank to send customers to bus search. Use a full http:// or https:// URL.</p>
-                  <div class="promo-admin-actions"><button id="adminPromoSave" type="submit">Save &amp; publish</button><span id="adminPromoStatus" role="status" aria-live="polite"></span></div>
+                  <div class="promo-admin-actions"><button id="adminPromoSave" type="submit">Save &amp; publish</button><button id="cancelAdminHomePromoForm" type="button">Cancel</button><span id="adminPromoStatus" role="status" aria-live="polite"></span></div>
                 </form>
                 <div class="promo-admin-preview-wrap"><span class="promo-admin-preview-label">LIVE PREVIEW</span><article class="promo-admin-preview" id="adminPromoPreview"><span id="adminPromoPreviewEyebrow"></span><strong id="adminPromoPreviewTitle"></strong><p id="adminPromoPreviewSubtitle"></p><span class="promo-admin-preview-cta" id="adminPromoPreviewCta"></span><span class="promo-admin-bus" aria-hidden="true">🚌</span></article></div>
               </div>
@@ -6762,7 +6773,8 @@
                 <p>Publish festival greetings, important updates, offers or promos to the customer app without releasing a new app version.</p>
               </div>
               <div class="promo-admin-grid">
-                <form id="adminCampaignForm" class="promo-admin-form">
+                <button id="openAdminCampaignForm" type="button">Edit campaign</button>
+                <form id="adminCampaignForm" class="promo-admin-form" hidden>
                   <label class="promo-admin-toggle"><input id="adminCampaignEnabled" type="checkbox" /> Show this campaign in the customer app</label>
                   <label for="adminCampaignType">Campaign type</label>
                   <select id="adminCampaignType"><option value="greeting">Greeting</option><option value="festival">Festival</option><option value="update">Service update</option><option value="offer">Offer</option><option value="promo">Promotion</option></select>
@@ -6772,7 +6784,7 @@
                   <label for="adminCampaignCta">Action label</label><input id="adminCampaignCta" maxlength="28" placeholder="Explore offers" />
                   <label for="adminCampaignLink">Clickable destination (optional)</label><input id="adminCampaignLink" type="url" placeholder="https://example.com/offer" />
                   <p class="promo-admin-hint">Enabled campaigns appear on Home. This option also presents the greeting after the native splash screen each time the app is opened. Leave the link blank to scroll to bus search.</p>
-                  <div class="promo-admin-actions"><button id="adminCampaignSave" type="submit">Publish campaign</button><span id="adminCampaignStatus" role="status" aria-live="polite"></span></div>
+                  <div class="promo-admin-actions"><button id="adminCampaignSave" type="submit">Publish campaign</button><button id="cancelAdminCampaignForm" type="button">Cancel</button><span id="adminCampaignStatus" role="status" aria-live="polite"></span></div>
                 </form>
                 <div class="promo-admin-preview-wrap"><span class="promo-admin-preview-label">CAMPAIGN PREVIEW</span><article class="promo-admin-preview" id="adminCampaignPreview"><span id="adminCampaignPreviewType">FESTIVAL GREETING</span><strong id="adminCampaignPreviewTitle">Happy Diwali!</strong><p id="adminCampaignPreviewMessage">Wishing you a bright and joyful journey this festive season.</p><span class="promo-admin-preview-cta" id="adminCampaignPreviewCta">Explore offers</span><span class="promo-admin-bus" aria-hidden="true">✦</span></article></div>
               </div>
@@ -7229,7 +7241,7 @@
         const payload = { promo_enabled: $("adminPromoEnabled").checked, promo_eyebrow: $("adminPromoEyebrow").value.trim(), promo_title: $("adminPromoTitle").value.trim(), promo_subtitle: $("adminPromoSubtitle").value.trim(), promo_cta: $("adminPromoCta").value.trim(), promo_link: link, updated_at: new Date().toISOString() };
         try {
           await adminBusRequest("/rest/v1/bt_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
-          status.textContent = "Promo published for customers";
+          status.textContent = "Promo published for customers"; closeAdminEditor("adminHomePromoForm", false);
         } catch (error) { status.textContent = "Could not publish: " + error.message; }
         finally { button.disabled = false; }
       });
@@ -7253,7 +7265,7 @@
         const payload = { campaign_enabled: enabled, campaign_type: $("adminCampaignType").value, campaign_title: title, campaign_message: message, campaign_cta: $("adminCampaignCta").value.trim() || "Explore now", campaign_link: link, campaign_show_on_launch: $("adminCampaignShowOnLaunch").checked, campaign_updated_at: new Date().toISOString(), updated_at: new Date().toISOString() };
         try {
           await adminBusRequest("/rest/v1/bt_app_settings?id=eq.home_promo", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
-          status.textContent = enabled ? "Campaign published to the customer app" : "Campaign turned off for customers";
+          status.textContent = enabled ? "Campaign published to the customer app" : "Campaign turned off for customers"; closeAdminEditor("adminCampaignForm", false);
         } catch (error) { status.textContent = "Could not publish: " + error.message; }
         finally { button.disabled = false; }
       });
@@ -11080,7 +11092,7 @@
             card.appendChild(copy);
             const actions = document.createElement("div"); actions.className = "shared-route-actions";
             const edit = document.createElement("button"); edit.type="button"; edit.textContent="Edit";
-            edit.onclick = () => { editingSharedStopId=stop.id; sharedStopDurationEdited=true; sharedStopDistanceEdited=true; $a("sharedStopName").value=stop.stop_name; $a("sharedStopOrder").value=stop.stop_order; $a("sharedStopDistance").value=stop.distance_km||0; $a("sharedStopDuration").value=duration; $a("sharedStopSubmit").textContent="Save Stop"; $a("sharedStopCancelEdit").hidden=false; updateSharedStopTimeHint(); };
+            edit.onclick = () => { editingSharedStopId=stop.id; sharedStopDurationEdited=true; sharedStopDistanceEdited=true; $a("sharedStopName").value=stop.stop_name; $a("sharedStopOrder").value=stop.stop_order; $a("sharedStopDistance").value=stop.distance_km||0; $a("sharedStopDuration").value=duration; $a("sharedStopSubmit").textContent="Save Stop"; openAdminEditor("sharedStopForm"); updateSharedStopTimeHint(); };
             const del = document.createElement("button"); del.type="button"; del.className="danger"; del.textContent="Delete";
             del.onclick = async () => { if(!confirm("Delete this route stop for every operator?")) return; try { await req("rpc/app_admin_shared_route_delete_stop",{method:"POST",body:JSON.stringify({p_stop_id:stop.id})}); await recalculateSharedRouteFares(route.route_id); await finishSharedMutation("Route stop deleted."); } catch(e){msg(e.message,true);} };
             actions.append(edit,del); card.appendChild(actions); listEl.appendChild(card);
@@ -11105,7 +11117,7 @@
               copy.querySelector("span").textContent=type+" · ₹"+Number(fare.fare).toFixed(2);
               line.appendChild(copy);
               const actions=document.createElement("div");actions.className="shared-route-actions";
-              const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.onclick=()=>{$a("sharedFareBoarding").value=fare.boarding_stop_id;$a("sharedFareDropping").value=fare.dropping_stop_id;$a("sharedFareAmount").value=fare.fare;$a("sharedFareForm").scrollIntoView({behavior:"smooth",block:"center"});};
+              const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.onclick=()=>{$a("sharedFareBoarding").value=fare.boarding_stop_id;$a("sharedFareDropping").value=fare.dropping_stop_id;$a("sharedFareAmount").value=fare.fare;openAdminEditor("sharedFareForm");};
               const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this route fare for all operators?"))return;try{await req("rpc/app_admin_shared_route_delete_fare",{method:"POST",body:JSON.stringify({p_fare_id:fare.id})});await finishSharedMutation("Route fare deleted.");}catch(e){msg(e.message,true);}};
               actions.append(edit,del);line.appendChild(actions);out.appendChild(line);
             });
@@ -11122,7 +11134,7 @@
           fill("sharedStopRoute",sharedRoutes,"route_id",(x)=>x.route_name,"Select route...");
           fill("sharedFareRoute",sharedRouteRoots(),"route_id",(x)=>x.route_name,"Select route...");
           const cards=$a("sharedRoutesList"); if(cards){cards.replaceChildren(); if(!sharedRoutes.length)cards.textContent="No routes yet. Add the first route above.";
-            sharedRouteRoots().forEach((route)=>{const card=document.createElement("div");card.className="shared-route-row";const copy=document.createElement("div");copy.innerHTML="<strong></strong><span></span>";copy.querySelector("strong").textContent=route.route_name+(route.return_route_name?"  ↔  "+route.return_route_name:"");copy.querySelector("span").textContent=(route.stop_count||0)+" stops · "+Number(route.distance_km||0).toFixed(1)+" km · "+Math.floor(Number(route.segment_minutes||0)/60)+" hr "+(Number(route.segment_minutes||0)%60)+" min";card.appendChild(copy);const actions=document.createElement("div");actions.className="shared-route-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Edit route";edit.onclick=()=>{editingSharedRouteId=route.route_id;$a("sharedRouteName").value=route.route_name;$a("sharedRouteForm").querySelector("button[type=submit]").textContent="Save Route";$a("sharedRouteCancelEdit").hidden=false;$a("sharedRouteForm").scrollIntoView({behavior:"smooth",block:"center"});};const manage=document.createElement("button");manage.type="button";manage.textContent="Manage stops";manage.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="stops"]')?.click();$a("sharedStopRoute").value=route.route_id;renderSharedStops();$a("sharedRouteStopsCard").scrollIntoView({behavior:"smooth",block:"start"});};const fares=document.createElement("button");fares.type="button";fares.textContent="Manage fares";fares.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="route-fares"]')?.click();$a("sharedFareRoute").value=route.route_id;loadSharedFares();$a("sharedRouteFaresCard").scrollIntoView({behavior:"smooth",block:"start"});};actions.append(edit,manage,fares);if(!route.return_route_id){const ret=document.createElement("button");ret.type="button";ret.textContent="Add return";ret.onclick=async()=>{try{await req("rpc/app_admin_shared_route_create_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await recalculateSharedRouteFares(route.route_id);await finishSharedMutation("Return route added and synced with reversed stops, fares, distance and travel time.");}catch(e){msg(e.message,true);}};actions.appendChild(ret);}else{const removeReturn=document.createElement("button");removeReturn.type="button";removeReturn.className="danger";removeReturn.textContent="Remove return";removeReturn.onclick=async()=>{if(!confirm("Remove this return direction? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await req("rpc/app_admin_shared_route_remove_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await finishSharedMutation("Return direction removed. Existing trips and tickets are preserved.");}catch(e){msg(e.message,true);}};actions.appendChild(removeReturn);}const archive=document.createElement("button");archive.type="button";archive.className="danger";archive.textContent=route.return_route_id?"Archive route pair":"Archive route";archive.onclick=async()=>{if(!confirm(route.return_route_id?"Archive this route and its return direction? They will be hidden from new route choices. Existing trips and tickets will be preserved.":"Archive this route? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await archiveSharedRouteAndReturn(route);}catch(e){msg(e.message,true);}};actions.appendChild(archive);const permanent=document.createElement("button");permanent.type="button";permanent.className="danger";permanent.textContent="Permanently delete";permanent.onclick=async()=>{if(!confirm("Permanently delete this route pair and all linked operator routes, trips, bookings and tickets? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this route and all linked records.')!=="DELETE")return;permanent.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:"app_shared_routes",p_row_id:route.route_id})});await finishSharedMutation("Route pair and its linked records were permanently deleted.");await loadAll();}catch(e){msg(e.message,true);permanent.disabled=false;}};actions.appendChild(permanent);card.appendChild(actions);cards.appendChild(card);});}
+            sharedRouteRoots().forEach((route)=>{const card=document.createElement("div");card.className="shared-route-row";const copy=document.createElement("div");copy.innerHTML="<strong></strong><span></span>";copy.querySelector("strong").textContent=route.route_name+(route.return_route_name?"  ↔  "+route.return_route_name:"");copy.querySelector("span").textContent=(route.stop_count||0)+" stops · "+Number(route.distance_km||0).toFixed(1)+" km · "+Math.floor(Number(route.segment_minutes||0)/60)+" hr "+(Number(route.segment_minutes||0)%60)+" min";card.appendChild(copy);const actions=document.createElement("div");actions.className="shared-route-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Edit route";edit.onclick=()=>{editingSharedRouteId=route.route_id;$a("sharedRouteName").value=route.route_name;$a("sharedRouteForm").querySelector("button[type=submit]").textContent="Save Route";openAdminEditor("sharedRouteForm");};const manage=document.createElement("button");manage.type="button";manage.textContent="Manage stops";manage.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="stops"]')?.click();$a("sharedStopRoute").value=route.route_id;renderSharedStops();$a("sharedRouteStopsCard").scrollIntoView({behavior:"smooth",block:"start"});};const fares=document.createElement("button");fares.type="button";fares.textContent="Manage fares";fares.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="route-fares"]')?.click();$a("sharedFareRoute").value=route.route_id;loadSharedFares();$a("sharedRouteFaresCard").scrollIntoView({behavior:"smooth",block:"start"});};actions.append(edit,manage,fares);if(!route.return_route_id){const ret=document.createElement("button");ret.type="button";ret.textContent="Add return";ret.onclick=async()=>{try{await req("rpc/app_admin_shared_route_create_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await recalculateSharedRouteFares(route.route_id);await finishSharedMutation("Return route added and synced with reversed stops, fares, distance and travel time.");}catch(e){msg(e.message,true);}};actions.appendChild(ret);}else{const removeReturn=document.createElement("button");removeReturn.type="button";removeReturn.className="danger";removeReturn.textContent="Remove return";removeReturn.onclick=async()=>{if(!confirm("Remove this return direction? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await req("rpc/app_admin_shared_route_remove_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await finishSharedMutation("Return direction removed. Existing trips and tickets are preserved.");}catch(e){msg(e.message,true);}};actions.appendChild(removeReturn);}const archive=document.createElement("button");archive.type="button";archive.className="danger";archive.textContent=route.return_route_id?"Archive route pair":"Archive route";archive.onclick=async()=>{if(!confirm(route.return_route_id?"Archive this route and its return direction? They will be hidden from new route choices. Existing trips and tickets will be preserved.":"Archive this route? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await archiveSharedRouteAndReturn(route);}catch(e){msg(e.message,true);}};actions.appendChild(archive);const permanent=document.createElement("button");permanent.type="button";permanent.className="danger";permanent.textContent="Permanently delete";permanent.onclick=async()=>{if(!confirm("Permanently delete this route pair and all linked operator routes, trips, bookings and tickets? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this route and all linked records.')!=="DELETE")return;permanent.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:"app_shared_routes",p_row_id:route.route_id})});await finishSharedMutation("Route pair and its linked records were permanently deleted.");await loadAll();}catch(e){msg(e.message,true);permanent.disabled=false;}};actions.appendChild(permanent);card.appendChild(actions);cards.appendChild(card);});}
           const stopSelect=$a("sharedStopRoute"),fareSelect=$a("sharedFareRoute");
           if(stopSelect&&!stopSelect.value&&sharedRoutes.length)stopSelect.value=sharedRoutes[0].route_id;
           if(fareSelect&&!fareSelect.value&&sharedRouteRoots().length)fareSelect.value=sharedRouteRoots()[0].route_id;
@@ -11233,6 +11245,7 @@
           try{
             await req("rpc/app_admin_shared_route_save",{method:"POST",body:JSON.stringify({p_route_id:editingSharedRouteId||null,p_route_name:$a("sharedRouteName").value.trim()})});
             $a("sharedRouteName").value="";editingSharedRouteId="";submit.textContent="Add Route";$a("sharedRouteCancelEdit").hidden=true;
+            closeAdminEditor("sharedRouteForm", false);
             await finishSharedMutation("Route saved.");
           }catch(err){msg("Could not save route: "+err.message,true);}
           finally{submit.disabled=false;}
@@ -11268,6 +11281,7 @@
             } else await req("rpc/app_admin_shared_route_save_stop",{method:"POST",body:JSON.stringify(payload)});
             await recalculateSharedRouteFares(route.route_id);
             editingSharedStopId="";clearSharedStopFields();submit.textContent="Add Stop";$a("sharedStopCancelEdit").hidden=true;
+            closeAdminEditor("sharedStopForm", false);
             await finishSharedMutation(followingStop?"Route stop saved. Distance and travel time split evenly across both segments.":"Route stop saved.");
           }catch(err){msg("Could not save route stop: "+err.message,true);}
           finally{submit.disabled=false;}
@@ -11282,6 +11296,7 @@
             if(!Number.isFinite(amount)||amount<10||amount%10!==0)throw new Error("Fare must be at least ₹10 and a multiple of ₹10.");
             await req("rpc/app_admin_shared_route_save_fare",{method:"POST",body:JSON.stringify({p_route_id:$a("sharedFareRoute").value,p_bus_type:$a("sharedFareType").value,p_boarding_stop_id:$a("sharedFareBoarding").value,p_dropping_stop_id:$a("sharedFareDropping").value,p_fare:amount})});
             $a("sharedFareAmount").value="";
+            closeAdminEditor("sharedFareForm", false);
             await finishSharedMutation("Route fare saved for every operator.");
           }catch(err){msg("Could not save fare: "+err.message,true);}
           finally{submit.disabled=false;}
@@ -11567,7 +11582,7 @@
                 else if(savedLayout.startsWith("double_deck:")){ const parts=savedLayout.split(":"); $a("currentBusLayout").value="Double Deck"; $a("currentBusLowerLayout").value=parts[1]||"2x2"; $a("currentBusUpperLayout").value=parts[2]||"2x2"; }
                 else $a("currentBusLayout").value=savedLayout;
                 $a("currentBusSeats").value = x.total_seats || 40;
-                $a("currentBusForm").scrollIntoView({ behavior: "smooth" });
+                openAdminEditor("currentBusForm");
               } else if (id === "currentRoutes") {
                 editingRouteId = x.id;
                 $a("currentRouteForm").querySelector(
@@ -12331,6 +12346,7 @@ if (recentContainer) {
               try {
                 await fn();
                 f.reset();
+                closeAdminEditor(id, false);
                 await loadAll();
               } catch (err) {
                 msg(err.message, true);
@@ -12339,6 +12355,40 @@ if (recentContainer) {
               }
             });
         };
+        const adminEditors = new Map();
+        const setupAdminEditor = (triggerId, formId, cancelId, onCancel) => {
+          const trigger = $a(triggerId), form = $a(formId), cancel = $a(cancelId);
+          if (!trigger || !form || !cancel) return;
+          const open = () => { form.hidden = false; trigger.hidden = true; form.scrollIntoView({ behavior: "smooth", block: "center" }); };
+          const close = (reset = true) => {
+            if (reset) form.reset();
+            form.hidden = true;
+            trigger.hidden = false;
+            if (onCancel) onCancel();
+          };
+          adminEditors.set(formId, { open, close });
+          trigger.addEventListener("click", open);
+          cancel.addEventListener("click", () => close(true));
+        };
+        const openAdminEditor = (formId) => adminEditors.get(formId)?.open();
+        const closeAdminEditor = (formId, reset = true) => adminEditors.get(formId)?.close(reset);
+        setupAdminEditor("openCurrentBusForm", "currentBusForm", "cancelCurrentBusForm", () => {
+          editingBusRecordId = null;
+          $a("currentBusForm").querySelector('button[type="submit"]').textContent = "Add Bus";
+        });
+        setupAdminEditor("openSharedRouteForm", "sharedRouteForm", "sharedRouteCancelEdit", () => {
+          editingSharedRouteId = "";
+          $a("sharedRouteForm").querySelector('button[type="submit"]').textContent = "Add Route";
+        });
+        setupAdminEditor("openSharedStopForm", "sharedStopForm", "sharedStopCancelEdit", () => {
+          editingSharedStopId = ""; clearSharedStopFields();
+          $a("sharedStopSubmit").textContent = "Add Stop";
+        });
+        setupAdminEditor("openSharedFareForm", "sharedFareForm", "cancelSharedFareForm");
+        setupAdminEditor("openCurrentTripForm", "currentTripForm", "cancelCurrentTripForm");
+        setupAdminEditor("openAdminDeleteBookingForm", "adminDeleteBookingForm", "cancelAdminDeleteBookingForm");
+        setupAdminEditor("openAdminHomePromoForm", "adminHomePromoForm", "cancelAdminHomePromoForm");
+        setupAdminEditor("openAdminCampaignForm", "adminCampaignForm", "cancelAdminCampaignForm");
         let operatorOnboardingStep = 1;
         let operatorOnboardingExistingDocs = [];
         let operatorCorrectionFields = null;
