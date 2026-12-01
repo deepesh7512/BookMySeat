@@ -8775,6 +8775,7 @@
         });
       }
       function renderTicket(b) {
+        delete $("ticketPanel").dataset.newBookingConfirmation;
         window.currentApniBusTicket = b;
         const generalShareButton = $("shareTicketBtn");
         if (generalShareButton) generalShareButton.hidden = false;
@@ -9070,8 +9071,8 @@
 
       $("ticketBackBtn").onclick = function () {
         if ($("ticketPanel").dataset.newBookingConfirmation === "true") {
-          if (history.state?.busTripNavigation) { history.back(); return; }
           delete $("ticketPanel").dataset.newBookingConfirmation;
+          if (history.state?.busTripNavigation) { history.back(); return; }
           $("ticketPanel").hidden = true;
           showCustomer();
           window.scrollTo({ top: 0, behavior: "smooth" });
