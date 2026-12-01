@@ -13072,7 +13072,13 @@ if (recentContainer) {
           return adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + path.split("/").map(encodeURIComponent).join("/"), { method:"POST", body:JSON.stringify({ expiresIn:3600 }) }).then((signed) => {
             const target = signed.signedURL || signed.signedUrl;
             if (!target) throw new Error("A signed document link was not returned.");
-            const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/,"") + target;
+            const projectUrl = SUPABASE_URL.replace(/\/$/, "");
+            const signedPath = String(target);
+            const pathWithoutLeadingSlash = signedPath.replace(/^\/+/, "");
+            const storagePath = pathWithoutLeadingSlash.startsWith("storage/v1/")
+              ? "/" + pathWithoutLeadingSlash
+              : "/storage/v1/" + pathWithoutLeadingSlash;
+            const url = /^https?:\/\//i.test(signedPath) ? signedPath : projectUrl + storagePath;
             privateDocumentUrlCache.set(path, { url, expiresAt:Date.now() + 55 * 60 * 1000 });
             return url;
           });
