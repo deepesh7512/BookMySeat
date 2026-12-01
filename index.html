@@ -5259,6 +5259,11 @@
         .site-footer__grid,.site-footer__bottom { width: 100%; max-width: none; }
       }
 
+      /* Readable type scale across customer, operator and admin pages. */
+      body { font-size:16px; }
+      body :is(p,li,label,input,select,textarea,td,th,dd,dt,button:not(.seat):not([class*="seat"])) { font-size:max(14px,.94em) !important; }
+      body small { font-size:max(12px,.94em) !important; }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
