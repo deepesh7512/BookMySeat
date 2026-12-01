@@ -5948,6 +5948,37 @@
         #adminPanel .admin-form-trigger { transition:none; }
       }
 
+      #adminPanel [data-admin-view="backup"] { color:#30485a; }
+      #adminPanel .admin-backup-heading { margin:0 0 18px; }
+      #adminPanel .admin-backup-kicker { color:#0b7f88; font-size:10px; font-weight:850; letter-spacing:.12em; }
+      #adminPanel .admin-backup-heading h3 { margin:4px 0 5px; color:#18374b; font-size:22px; }
+      #adminPanel .admin-backup-heading p,
+      #adminPanel .admin-backup-section-copy p { margin:0; color:#738393; font-size:13px; line-height:1.5; }
+      #adminPanel .admin-backup-section { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 0; border-top:1px solid #e5ebef; }
+      #adminPanel .admin-backup-section-copy { min-width:220px; }
+      #adminPanel .admin-backup-section-copy h4 { margin:0 0 4px; color:#263f51; font-size:15px; }
+      #adminPanel .admin-backup-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:5px; }
+      #adminPanel .admin-backup-actions .row-action,
+      #adminPanel .admin-backup-restore-actions .row-action { min-height:34px !important; padding:7px 13px !important; border-radius:999px !important; font-size:12px !important; }
+      #adminPanel .admin-backup-restore { align-items:flex-start; }
+      #adminPanel .backup-upload-box { flex:1; min-width:0; display:flex; flex-direction:row; align-items:center; gap:12px; padding:0; border:0; border-radius:0; background:transparent; }
+      #adminPanel .backup-file-label { min-width:220px; padding:10px 13px; gap:10px; border:1px dashed #c9d7df; border-radius:10px; background:#f7fafb; }
+      #adminPanel .backup-file-label:hover { border-color:#0b8792; background:#f0fafb; }
+      #adminPanel .backup-upload-icon { display:grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border-radius:9px; background:#e5f5f5; color:#087c85; font-size:20px; font-weight:700; }
+      #adminPanel .backup-file-label strong { color:#29475a; font-size:12px; }
+      #adminPanel .backup-file-label small { margin-top:2px; color:#7d8d9a; font-size:10px; }
+      #adminPanel .admin-backup-restore-actions { display:flex; flex:1; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
+      #adminPanel .backup-file-name { min-width:0; color:#687b8b; font-size:12px; }
+      #adminPanel #restoreMessage { flex-basis:100%; margin:0; font-size:12px; }
+      @media(max-width:760px) {
+        #adminPanel .admin-backup-section { align-items:stretch; flex-direction:column; gap:12px; }
+        #adminPanel .admin-backup-section-copy { min-width:0; }
+        #adminPanel .admin-backup-actions { justify-content:flex-start; }
+        #adminPanel .backup-upload-box { flex-wrap:wrap; }
+        #adminPanel .backup-file-label { flex:1 1 220px; }
+        #adminPanel .admin-backup-restore-actions { flex-basis:100%; }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
@@ -6927,46 +6958,46 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="backup">
-              <hr />
-              <h3>Data Backup & Export</h3>
-              <p>Download your booking data for backup or reporting.</p>
-              <button id="exportBookingsBtn" type="button">
-                Export Bookings CSV
-              </button>
-              <button id="backupDataBtn" type="button">
-                Download Full Backup
-              </button>
-              <hr />
-              <h3>Restore Backup</h3>
-              <p>
-                Select a previously downloaded JSON backup.
-              </p>
-              <div class="backup-upload-box">
-                <label for="restoreBackupFile" class="backup-file-label">
-                  <span class="backup-upload-icon">📁</span>
-                  <span>
-                    <strong>Choose Backup File</strong>
-                    <small>Select a JSON backup file</small>
-                  </span>
-                </label>
-
-                <input
-                  type="file"
-                  id="restoreBackupFile"
-                  accept=".json,application/json"
-                  hidden
-                />
-
-                <span id="backupFileName" class="backup-file-name">
-                  No file selected
-                </span>
-
-                <button id="restoreBackupBtn" type="button">
-                  Restore Full Backup
-                </button>
-
-                <p id="restoreMessage" role="status" aria-live="polite"></p>
+              <div class="admin-backup-heading">
+                <div>
+                  <span class="admin-backup-kicker">DATA MANAGEMENT</span>
+                  <h3>Backup &amp; restore</h3>
+                  <p>Download a copy of your booking data or restore it from a saved JSON backup.</p>
+                </div>
               </div>
+
+              <section class="admin-backup-section" aria-labelledby="backupExportTitle">
+                <div class="admin-backup-section-copy">
+                  <h4 id="backupExportTitle">Export data</h4>
+                  <p>Choose a spreadsheet export for bookings or a complete JSON backup.</p>
+                </div>
+                <div class="admin-backup-actions">
+                  <button id="exportBookingsBtn" class="row-action is-positive" type="button">Export bookings CSV</button>
+                  <button id="backupDataBtn" class="row-action" type="button">Download full backup</button>
+                </div>
+              </section>
+
+              <section class="admin-backup-section admin-backup-restore" aria-labelledby="backupRestoreTitle">
+                <div class="admin-backup-section-copy">
+                  <h4 id="backupRestoreTitle">Restore from backup</h4>
+                  <p>Select a JSON backup file to begin restoring your saved data.</p>
+                </div>
+                <div class="backup-upload-box">
+                  <label for="restoreBackupFile" class="backup-file-label">
+                    <span class="backup-upload-icon" aria-hidden="true">↑</span>
+                    <span>
+                      <strong>Choose JSON file</strong>
+                      <small>Browse your device for a backup</small>
+                    </span>
+                  </label>
+                  <input type="file" id="restoreBackupFile" accept=".json,application/json" hidden />
+                  <div class="admin-backup-restore-actions">
+                    <span id="backupFileName" class="backup-file-name">No file selected</span>
+                    <button id="restoreBackupBtn" class="row-action is-warning" type="button">Restore backup</button>
+                  </div>
+                  <p id="restoreMessage" role="status" aria-live="polite"></p>
+                </div>
+              </section>
             </div>
 
             <div class="admin-section-view" data-admin-view="home-promo">
