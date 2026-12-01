@@ -6026,6 +6026,27 @@
         #adminPanel .admin-bus-form-actions { justify-content:stretch; }
         #adminPanel .admin-bus-form-actions button { flex:1; }
       }
+      .document-review-section { margin:14px 0 10px; padding-top:12px; border-top:1px solid #e5eaf1; }
+      .document-review-section h5 { margin:0 0 8px; color:#29446f; font-size:13px; }
+      .document-preview-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(142px,1fr)); gap:8px; }
+      .document-preview-card { display:grid; grid-template-columns:58px minmax(0,1fr); align-items:center; gap:9px; min-width:0; padding:7px; border:1px solid #e1e8ed; border-radius:9px; background:#fff; }
+      .document-preview-trigger { display:grid; place-items:center; width:58px; height:54px; overflow:hidden; padding:0; border:1px solid #e3e9ed; border-radius:6px; background:#f5f8fa; cursor:pointer; }
+      .document-preview-trigger img { display:block; width:100%; height:100%; object-fit:contain; }
+      .document-preview-pdf { display:grid; place-items:center; width:100%; height:100%; background:#fff1f1; color:#b42332; font-size:11px; font-weight:850; }
+      .document-preview-copy { display:grid; gap:3px; min-width:0; }
+      .document-preview-copy strong { color:#324c5e; font-size:10px; line-height:1.3; }
+      .document-preview-copy span { min-width:0; overflow:hidden; color:#84929c; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+      .uploaded-document-preview { width:min(780px,calc(100vw - 28px)); max-width:none; max-height:92vh; padding:0; overflow:hidden; border:1px solid #dce5eb; border-radius:14px; background:#fff; box-shadow:0 24px 80px rgba(10,28,42,.28); }
+      .uploaded-document-preview::backdrop { background:rgba(11,25,38,.68); backdrop-filter:blur(2px); }
+      .uploaded-document-preview-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; border-bottom:1px solid #e5ebef; }
+      .uploaded-document-preview-header h2 { min-width:0; margin:0; overflow:hidden; color:#223b4d; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
+      .uploaded-document-preview-header button { display:grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border:1px solid #d8e1e7; border-radius:50%; background:#f6f8f9; color:#42596a; font-size:20px; cursor:pointer; }
+      .uploaded-document-preview > img { display:block; width:100%; max-height:calc(92vh - 55px); object-fit:contain; background:#f2f5f7; }
+      @media(max-width:560px) {
+        .document-preview-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .document-preview-card { grid-template-columns:48px minmax(0,1fr); gap:7px; }
+        .document-preview-trigger { width:48px; height:48px; }
+      }
 
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -6044,6 +6065,13 @@
         <div class="app-busy-subtitle">Your request is being processed</div>
       </div>
     </div>
+    <dialog id="uploadedDocumentPreview" class="uploaded-document-preview" aria-labelledby="uploadedDocumentPreviewTitle">
+      <div class="uploaded-document-preview-header">
+        <h2 id="uploadedDocumentPreviewTitle">Document preview</h2>
+        <button id="closeUploadedDocumentPreview" type="button" aria-label="Close document preview">×</button>
+      </div>
+      <img id="uploadedDocumentPreviewImage" alt="Uploaded document preview" />
+    </dialog>
 
     <header class="site-header">
       <div class="site-header-inner">
@@ -6745,6 +6773,10 @@
                     <h4>Review &amp; save pending operator</h4>
                     <p class="operator-onboarding-intro">Check the profile, bank settlement information and uploaded evidence before saving.</p>
                     <dl id="operatorOnboardingReview" class="operator-onboarding-review"></dl>
+                    <section class="document-review-section">
+                      <h5>Uploaded documents</h5>
+                      <div id="operatorOnboardingReviewDocuments" class="document-preview-gallery"></div>
+                    </section>
                     <div class="operator-onboarding-notice"><strong>Before activation:</strong> verify identity, legal and bank details, then create the matching sign-in account. This form saves the operator as inactive and does not create login credentials.</div>
                     <label class="operator-onboarding-confirm"><input id="operatorOnboardingConfirm" type="checkbox" required /> I confirm the information was provided for operator onboarding and will be verified before activation.</label>
                   </div>
@@ -11863,14 +11895,12 @@
                     group.appendChild(grid); content.appendChild(group);
                   });
                   const docsHeading = document.createElement("h4"); docsHeading.textContent = "Verification documents"; docsHeading.className = "operator-onboarding-detail-group"; content.appendChild(docsHeading);
+                  const docsGrid = document.createElement("div"); docsGrid.className = "document-preview-gallery";
                   for (const doc of (record.documents || [])) {
-                    const item = document.createElement("div"); item.className = "operator-onboarding-modal-doc";
-                    const link = document.createElement("a"); link.textContent = (doc.label || onboardingDocumentLabels[doc.type] || "Document") + " · " + doc.file_name; link.href = "#"; link.rel = "noopener"; link.target = "_blank";
-                    link.onclick = async (click) => { click.preventDefault(); const popup = window.open("about:blank", "_blank"); try { const signed = await adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + doc.path.split("/").map(encodeURIComponent).join("/"), { method: "POST", body: JSON.stringify({ expiresIn: 3600 }) }); const target = signed.signedURL || signed.signedUrl; if (!target) throw new Error("Signed document link was not returned."); const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/, "") + target; if (popup) popup.location = url; else link.href = url; } catch (error) { popup?.close(); msg("Could not open document: " + error.message, true); } };
-                    const meta = document.createElement("p"); meta.className = "operator-onboarding-help"; meta.textContent = [doc.content_type, doc.size ? (doc.size / 1024).toFixed(0) + " KB" : "", doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString() : ""].filter(Boolean).join(" · ");
-                    item.append(link, meta); content.appendChild(item);
+                    docsGrid.appendChild(createDocumentPreviewCard(doc));
                   }
-                  if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; content.appendChild(empty); }
+                  if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; docsGrid.appendChild(empty); }
+                  content.appendChild(docsGrid);
                   const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
                   if (rawStatus === "verified") {
               const cashfreeVendor = document.createElement("button"); cashfreeVendor.type = "button"; cashfreeVendor.className = "row-action is-view"; cashfreeVendor.textContent = record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement";
@@ -13031,6 +13061,86 @@ if (recentContainer) {
           profile.ifsc = (profile.ifsc || "").toUpperCase();
           return profile;
         }
+        const privateDocumentUrlCache = new Map();
+        const documentThumbnailObjectUrls = new Set();
+        function isPdfDocument(doc, file) {
+          return (file?.type || doc?.content_type || "").toLowerCase() === "application/pdf" || /\.pdf($|[?#])/i.test(file?.name || doc?.file_name || doc?.path || "");
+        }
+        function getPrivateDocumentUrl(path) {
+          const cached = privateDocumentUrlCache.get(path);
+          if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.url);
+          return adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + path.split("/").map(encodeURIComponent).join("/"), { method:"POST", body:JSON.stringify({ expiresIn:3600 }) }).then((signed) => {
+            const target = signed.signedURL || signed.signedUrl;
+            if (!target) throw new Error("A signed document link was not returned.");
+            const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/,"") + target;
+            privateDocumentUrlCache.set(path, { url, expiresAt:Date.now() + 55 * 60 * 1000 });
+            return url;
+          });
+        }
+        function clearDocumentPreviewCards(container) {
+          if (!container) return;
+          container.querySelectorAll("img[data-preview-object-url]").forEach((image) => {
+            const url = image.dataset.previewObjectUrl;
+            if (url) { URL.revokeObjectURL(url); documentThumbnailObjectUrls.delete(url); }
+          });
+          container.replaceChildren();
+        }
+        function showUploadedImagePreview(src, title) {
+          const dialog = $a("uploadedDocumentPreview"), image = $a("uploadedDocumentPreviewImage");
+          if (!dialog || !image) return;
+          if (dialog.open) dialog.close();
+          dialog.dataset.objectUrl = src.startsWith("blob:") ? src : "";
+          $a("uploadedDocumentPreviewTitle").textContent = title;
+          image.src = src; image.alt = title;
+          dialog.showModal();
+        }
+        function openUploadedDocument(doc, file = null, cachedUrl = "") {
+          const title = doc.label || onboardingDocumentLabels[doc.type] || currentBusDocumentLabels?.[doc.type] || "Uploaded document";
+          const isPdf = isPdfDocument(doc, file);
+          if (isPdf) {
+            const popup = window.open("about:blank", "_blank");
+            if (!popup) { msg("Allow pop-ups to open the PDF document in a new window.", true); return; }
+            if (file) {
+              const url = URL.createObjectURL(file); popup.location = url;
+              window.setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
+              return;
+            }
+            getPrivateDocumentUrl(doc.path).then((url) => { popup.location = url; }).catch((error) => { popup.close(); msg("Could not open PDF: " + error.message, true); });
+            return;
+          }
+          const show = (url, isObjectUrl) => showUploadedImagePreview(url, title);
+          if (file) { show(URL.createObjectURL(file), true); return; }
+          const urlPromise = cachedUrl ? Promise.resolve(cachedUrl) : getPrivateDocumentUrl(doc.path);
+          urlPromise.then((url) => show(url, false)).catch((error) => msg("Could not load image document: " + error.message, true));
+        }
+        function createDocumentPreviewCard(doc, file = null) {
+          const type = doc.type || doc.doc_type || "document";
+          const title = doc.label || onboardingDocumentLabels[type] || currentBusDocumentLabels?.[type] || "Uploaded document";
+          const fileName = file?.name || doc.file_name || title;
+          const pdf = isPdfDocument(doc, file);
+          const card = document.createElement("div"); card.className = "document-preview-card";
+          const trigger = document.createElement("button"); trigger.type = "button"; trigger.className = "document-preview-trigger"; trigger.setAttribute("aria-label", `${pdf ? "Open PDF" : "Preview image"}: ${title}`);
+          let image = null, cachedUrl = "";
+          if (pdf) { const badge = document.createElement("span"); badge.className = "document-preview-pdf"; badge.textContent = "PDF · OPEN"; trigger.appendChild(badge); }
+          else {
+            image = document.createElement("img"); image.alt = ""; image.loading = "lazy";
+            if (file) { const url = URL.createObjectURL(file); image.src = url; image.dataset.previewObjectUrl = url; documentThumbnailObjectUrls.add(url); }
+            else if (doc.path) getPrivateDocumentUrl(doc.path).then((url) => { if (image.isConnected) { cachedUrl = url; image.src = url; } }).catch(() => { if (image.isConnected) image.alt = "Preview unavailable"; });
+            trigger.appendChild(image);
+          }
+          trigger.addEventListener("click", () => openUploadedDocument({ ...doc, type, label:title, file_name:fileName }, file, cachedUrl));
+          const copy = document.createElement("div"); copy.className = "document-preview-copy";
+          const name = document.createElement("strong"); name.textContent = title;
+          const meta = document.createElement("span"); meta.textContent = fileName;
+          copy.append(name, meta); card.append(trigger, copy);
+          return card;
+        }
+        $a("closeUploadedDocumentPreview")?.addEventListener("click", () => $a("uploadedDocumentPreview")?.close());
+        $a("uploadedDocumentPreview")?.addEventListener("close", (event) => {
+          const dialog = event.currentTarget, image = $a("uploadedDocumentPreviewImage"), objectUrl = dialog.dataset.objectUrl;
+          image.removeAttribute("src"); dialog.dataset.objectUrl = "";
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        });
         function renderOperatorOnboardingReview() {
           const out = $a("operatorOnboardingReview");
           if (!out) return;
@@ -13040,9 +13150,16 @@ if (recentContainer) {
             ["Operator", profile.operator_name], ["Legal business", profile.legal_name], ["Business phone", profile.business_phone], ["Sign-in email", profile.operator_email], ["Business constitution", profile.business_type], ["Registration number", profile.registration_id], ["GSTIN", profile.gstin], ["Registered address", profile.registered_address], ["Fleet size", profile.fleet_size], ["Service", [profile.service_model, profile.bus_service_types].filter(Boolean).join(" · ")], ["Operating states & UTs", profile.operating_regions],
             ["Owner / authorised person", profile.owner_name], ["Owner phone and email", [profile.owner_phone, profile.owner_email].filter(Boolean).join(" · ")], ["Operating contact", [profile.operations_contact_name, profile.operations_contact_phone, profile.operations_contact_email].filter(Boolean).join(" · ")], ["Owner PAN", profile.owner_pan],
             ["Business PAN", profile.business_pan], ["Account holder", profile.account_holder], ["Account number", account ? "••••" + account.slice(-4) : "—"], ["IFSC", profile.ifsc],
-            ["Documents", operatorOnboardingDocumentInputs().map((input) => input.files?.[0]?.name || operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument)?.file_name || "").filter(Boolean).join(", ") || "No documents selected"],
           ];
           out.replaceChildren(...rows.map(([label, value]) => { const item = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = label; dd.textContent = String(value || "—"); item.append(dt, dd); return item; }));
+          const docs = $a("operatorOnboardingReviewDocuments");
+          clearDocumentPreviewCards(docs);
+          for (const input of operatorOnboardingDocumentInputs()) {
+            const file = input.files?.[0], existing = operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument);
+            if (file) docs.appendChild(createDocumentPreviewCard({ type:input.dataset.operatorDocument, label:onboardingDocumentLabels[input.dataset.operatorDocument], file_name:file.name, content_type:file.type }, file));
+            else if (existing) docs.appendChild(createDocumentPreviewCard(existing));
+          }
+          if (!docs.children.length) { const empty = document.createElement("p"); empty.className = "document-preview-empty"; empty.textContent = "No documents selected."; docs.appendChild(empty); }
         }
         function operatorOnboardingDocumentInputs() { return [...($a("currentOperatorForm")?.querySelectorAll("[data-operator-document]") || [])]; }
         function setOperatorOnboardingStep(step) {
@@ -13201,28 +13318,15 @@ if (recentContainer) {
           const container = $a("currentBusDocuments");
           const form = $a("currentBusForm");
           if (!container || !form) return;
-          container.replaceChildren();
+          clearDocumentPreviewCards(container);
           form.querySelectorAll("[data-bus-document]").forEach((input) => {
             const type = input.dataset.busDocument;
             const existing = currentBusSavedDocuments.find((doc) => doc.type === type);
             const name = form.querySelector(`[data-bus-file-name="${type}"]`);
             if (name && !input.files?.[0]) { name.textContent = existing ? `On file: ${existing.file_name || currentBusDocumentLabels[type]}` : "Required — choose a file"; name.style.color = ""; }
-            if (!existing) return;
-            const row = document.createElement("div"); row.className = "admin-bus-existing-document";
-            const title = document.createElement("span"); title.textContent = `${currentBusDocumentLabels[type] || type}: ${existing.file_name || "Uploaded"}`;
-            const open = document.createElement("button"); open.type = "button"; open.textContent = "View";
-            open.addEventListener("click", async () => {
-              const popup = window.open("about:blank", "_blank");
-              try {
-                const signed = await adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + existing.path.split("/").map(encodeURIComponent).join("/"), { method:"POST", body:JSON.stringify({ expiresIn:3600 }) });
-                const target = signed.signedURL || signed.signedUrl;
-                if (!target) throw new Error("A document link was not returned.");
-                const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/,"") + target;
-                if (popup) popup.location = url;
-                else { msg("Allow pop-ups to view the private vehicle document.", true); return; }
-              } catch (error) { popup?.close(); msg("Could not open vehicle document: " + error.message, true); }
-            });
-            row.append(title, open); container.appendChild(row);
+            const file = input.files?.[0];
+            const documentRecord = file ? { type, label:currentBusDocumentLabels[type], file_name:file.name, content_type:file.type, size:file.size } : existing;
+            if (documentRecord) container.appendChild(createDocumentPreviewCard(documentRecord, file));
           });
         }
         function validateCurrentBusForm() {
@@ -13269,13 +13373,12 @@ if (recentContainer) {
         $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input) => input.addEventListener("change", () => {
           const label = $a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`);
           const file = input.files?.[0];
-          if (!label) return;
           if (!file) { renderCurrentBusDocuments(); return; }
           const allowedTypes = ["application/pdf","image/jpeg","image/png","image/webp"];
           const allowedExtensions = /\.(pdf|jpe?g|png|webp)$/i.test(file.name);
           const error = file.size > 8 * 1024 * 1024 ? "File exceeds 8 MB." : ((file.type && !allowedTypes.includes(file.type)) || (!file.type && !allowedExtensions)) ? "Use PDF, JPG, PNG or WEBP." : "";
-          label.textContent = error ? `Invalid: ${error}` : `Selected: ${file.name}`;
-          label.style.color = error ? "#b42332" : "#187344";
+          if (label) { label.textContent = error ? `Invalid: ${error}` : `Selected: ${file.name}`; label.style.color = error ? "#b42332" : "#187344"; }
+          renderCurrentBusDocuments();
         }));
         renderCurrentBusDocuments();
         $a("currentBusType").addEventListener("change",updateAdminBusLayouts);$a("currentBusLayout").addEventListener("change",updateAdminBusLayouts); updateAdminBusLayouts();
