@@ -1708,6 +1708,12 @@
       .admin-content .operator-onboarding-form { max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
       .operator-onboarding-form label { display:block; margin:9px 0 4px; color:#344054; font-size:12px; font-weight:700; }
       .operator-field-optional { display:inline-block; margin-left:4px; padding:2px 5px; border-radius:999px; background:#edf2f7; color:#64748b; font-size:9px; font-weight:700; text-transform:uppercase; vertical-align:1px; }
+      .operator-live-check { display:block; min-height:15px; margin:-1px 0 7px; color:#64748b; font-size:10px; font-weight:600; line-height:1.4; }
+      .operator-live-check.is-valid { color:#187447; }
+      .operator-live-check.is-invalid { color:#b42318; }
+      .operator-live-check.is-pending { color:#315f9b; }
+      .operator-live-check.is-review { color:#8a6412; }
+      .operator-onboarding-form .is-invalid-input { border-color:#d92d20 !important; background:#fffafa !important; }
       .operator-onboarding-form input:not([type="checkbox"]), .operator-onboarding-form select, .operator-onboarding-form textarea { width:100%; min-height:38px; margin:0 0 5px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; font:inherit; font-size:13px; }
       .operator-onboarding-form textarea { min-height:66px; resize:vertical; }
       .operator-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
@@ -5907,6 +5913,7 @@
                     <li data-onboarding-indicator="4"><span>4</span> KYC &amp; documents</li>
                     <li data-onboarding-indicator="5"><span>5</span> Review</li>
                   </ol>
+                  <p class="operator-onboarding-help operator-live-check-note">Live checks flag format, consistency and duplicate sign-in details while you enter them. PAN identity, document contents and bank ownership still require KYC/Cashfree verification.</p>
                   <div data-onboarding-step="1">
                     <h4>Operator, company &amp; bus service</h4>
                     <p class="operator-onboarding-intro">Record the registered business identity and how its bus services operate.</p>
@@ -11952,6 +11959,111 @@ if (recentContainer) {
         }
         $a("operatorStatesSelectAll")?.addEventListener("click", () => operatorRegionsBox?.querySelectorAll("input[data-operator-region]").forEach((input) => { input.checked = true; }));
         $a("operatorStatesClearAll")?.addEventListener("click", () => operatorRegionsBox?.querySelectorAll("input[data-operator-region]").forEach((input) => { input.checked = false; }));
+        let operatorEmailCheckToken = 0;
+        function operatorLiveFeedback(field, state, message) {
+          const host = field.closest(".operator-onboarding-grid > div") || field.parentElement;
+          if (!host) return;
+          let feedback = host.querySelector(`[data-operator-live-for="${field.id}"]`);
+          if (!feedback) { feedback = document.createElement("small"); feedback.dataset.operatorLiveFor = field.id; feedback.className = "operator-live-check"; feedback.setAttribute("role", "status"); host.appendChild(feedback); }
+          feedback.className = "operator-live-check is-" + state; feedback.textContent = message;
+          field.classList.toggle("is-invalid-input", state === "invalid");
+          if (state === "invalid") field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
+        }
+        function operatorPanFormat(value) { return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(String(value || "").trim().toUpperCase()); }
+        function operatorPanCheckMessage(value) {
+          const pan = String(value || "").trim().toUpperCase();
+          if (!operatorPanFormat(pan)) return "Enter a valid 10-character PAN format.";
+          const constitution = $a("operatorBusinessType")?.value;
+          const expected = { Proprietorship: "P", Partnership: "F", "Limited Liability Partnership": "F", "Private Limited Company": "C", "Public Limited Company": "C" }[constitution];
+          if (expected && pan[3] !== expected) return `PAN category does not match ${constitution}. Check both details.`;
+          if (!constitution) return "PAN format looks valid; choose a constitution to cross-check its category.";
+          return "PAN format and business constitution are consistent; identity is confirmed during KYC review.";
+        }
+        function operatorGstinCheckMessage() {
+          const gstin = $a("operatorGstin").value.trim().toUpperCase(); if (!gstin) return "";
+          if (!/^(0[1-9]|[1-2][0-9]|3[0-8]|97)[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) return "GSTIN structure or state code is invalid; check all 15 characters.";
+          const pan = $a("operatorBusinessPan").value.trim().toUpperCase();
+          if (!operatorPanFormat(pan)) return "GSTIN structure looks valid; enter the Business PAN to compare the embedded PAN.";
+          if (operatorPanFormat(pan) && gstin.slice(2, 12) !== pan) return "GSTIN PAN does not match the Business PAN above.";
+          return "GSTIN structure and PAN are consistent; registration is confirmed from the certificate during KYC review.";
+        }
+        function validateOperatorLiveField(field) {
+          if (!field || field.disabled) return "";
+          const value = String(field.value || "").trim(), id = field.id;
+          if (!value && field.required) return "This field is required.";
+          if (!value) return "";
+          if (["currentOperatorName", "operatorLegalName", "operatorOwnerName", "operatorAccountHolder"].includes(id) && value.length < 2) return "Enter at least 2 characters.";
+          if (["currentOperatorPhone", "operatorOwnerPhone", "operatorOpsContactPhone"].includes(id)) return /^[6-9]\d{9}$/.test(value.replace(/\D/g, "").slice(-10)) ? "Indian mobile format looks valid." : "Enter a valid 10-digit Indian mobile number.";
+          if (["currentOperatorEmail", "operatorOwnerEmail", "operatorOpsContactEmail"].includes(id)) return field.checkValidity() ? "Email format looks valid." : "Enter a valid email address.";
+          if (id === "operatorBusinessPan") return operatorPanCheckMessage(value);
+          if (id === "operatorOwnerPan") return operatorPanFormat(value) && value.toUpperCase()[3] === "P" ? "Individual PAN format looks valid; document review is still required." : "Enter an individual PAN (4th character should be P).";
+          if (id === "operatorBusinessType") return $a("operatorBusinessPan").value.trim() ? operatorPanCheckMessage($a("operatorBusinessPan").value) : "Business constitution selected.";
+          if (id === "operatorGstin") return operatorGstinCheckMessage();
+          if (id === "operatorAccountNumber" || id === "operatorAccountNumberConfirm") {
+            const account = $a("operatorAccountNumber").value.trim(), confirm = $a("operatorAccountNumberConfirm").value.trim();
+            if (!/^[0-9]{6,34}$/.test(account)) return "Use 6 to 34 digits for the bank account number.";
+            if (id === "operatorAccountNumberConfirm" && account !== confirm) return "Account numbers do not match.";
+            return id === "operatorAccountNumberConfirm" ? "Account numbers match; ownership is checked during Cashfree verification." : "Account number format looks valid; confirm it below.";
+          }
+          if (id === "operatorIfsc") return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(value.toUpperCase()) ? "IFSC format looks valid; bank ownership is checked during Cashfree verification." : "Enter an 11-character IFSC, for example SBIN0001234.";
+          if (id === "operatorFleetSize") return Number.isInteger(Number(value)) && Number(value) > 0 && Number(value) <= 10000 ? "Fleet size looks valid." : "Enter a whole number from 1 to 10,000.";
+          if (id === "operatorBusinessAddress" && value.length < 10) return "Enter a complete business address (at least 10 characters).";
+          return "Looks good; information is still subject to document review.";
+        }
+        function refreshOperatorLiveChecks(field) {
+          const inputs = field ? [field] : [...($a("currentOperatorForm")?.querySelectorAll("input:not([type=file]):not([type=checkbox]),select,textarea") || [])];
+          for (const item of inputs) {
+            const message = validateOperatorLiveField(item), host = item.closest(".operator-onboarding-grid > div") || item.parentElement;
+            if (!message) { const feedback = host?.querySelector(`[data-operator-live-for="${item.id}"]`); if (feedback) feedback.textContent = ""; item.classList.remove("is-invalid-input"); item.removeAttribute("aria-invalid"); continue; }
+            const invalid = /invalid|does not match|should be|enter a valid|enter an 11-character|whole number|at least|required\./i.test(message);
+            const review = /confirmed during|checked during|subject to document review|choose a constitution/i.test(message);
+            operatorLiveFeedback(item, invalid ? "invalid" : review ? "review" : "valid", message);
+          }
+          if (["operatorBusinessPan", "operatorGstin", "operatorBusinessType"].includes(field?.id)) {
+            const pan = $a("operatorBusinessPan"), gstin = $a("operatorGstin");
+            if (pan.value.trim()) { const message = operatorPanCheckMessage(pan.value); operatorLiveFeedback(pan, /invalid|does not match/i.test(message) ? "invalid" : /consistent|choose/i.test(message) ? "review" : "valid", message); }
+            if (gstin.value.trim()) { const message = operatorGstinCheckMessage(); operatorLiveFeedback(gstin, /invalid|does not match/i.test(message) ? "invalid" : "review", message); }
+          }
+          if (["operatorAccountNumber", "operatorAccountNumberConfirm"].includes(field?.id)) {
+            for (const id of ["operatorAccountNumber", "operatorAccountNumberConfirm"]) { const control = $a(id), message = validateOperatorLiveField(control); if (message) operatorLiveFeedback(control, /do not match|Use 6 to 34/i.test(message) ? "invalid" : "review", message); }
+          }
+        }
+        async function checkOperatorEmailAvailability(field) {
+          const email = field.value.trim().toLowerCase(); if (!email || !field.checkValidity() || field.disabled) return true;
+          const token = ++operatorEmailCheckToken; operatorLiveFeedback(field, "pending", "Checking email availability…");
+          try {
+            const rows = await req("app_operators?select=id,email&email=ilike." + enc(email) + "&limit=10");
+            if (token !== operatorEmailCheckToken || field.value.trim().toLowerCase() !== email) return true;
+            const duplicate = (Array.isArray(rows) ? rows : []).some((row) => String(row.id) !== String(editingOperatorId || ""));
+            operatorLiveFeedback(field, duplicate ? "invalid" : "valid", duplicate ? "This email is already assigned to an operator." : "No duplicate operator sign-in email found.");
+            return !duplicate;
+          } catch (_) { if (token === operatorEmailCheckToken) operatorLiveFeedback(field, "review", "Live availability could not be checked; the address may still be rejected if already registered."); return true; }
+        }
+        async function checkOperatorPhoneDuplicate(field) {
+          const digits = field.value.replace(/\D/g, "").slice(-10); if (!/^[6-9]\d{9}$/.test(digits) || field.disabled) return;
+          try {
+            const rows = await req("app_operators?select=id,phone&phone=ilike.*" + enc(digits) + "&limit=20");
+            const duplicate = (Array.isArray(rows) ? rows : []).some((row) => String(row.id) !== String(editingOperatorId || "") && String(row.phone || "").replace(/\D/g, "").slice(-10) === digits);
+            if (duplicate) operatorLiveFeedback(field, "review", "This mobile matches an existing operator. Confirm that this shared business contact is intentional.");
+          } catch (_) { /* Phone lookup is advisory; final KYC review remains authoritative. */ }
+        }
+        $a("currentOperatorForm")?.querySelectorAll("input:not([type=file]),select,textarea").forEach((field) => {
+          field.addEventListener("input", () => { if (["operatorBusinessPan", "operatorOwnerPan", "operatorGstin", "operatorIfsc"].includes(field.id)) field.value = field.value.toUpperCase(); refreshOperatorLiveChecks(field); });
+          field.addEventListener("change", () => refreshOperatorLiveChecks(field));
+          field.addEventListener("blur", () => { refreshOperatorLiveChecks(field); if (field.id === "currentOperatorEmail") checkOperatorEmailAvailability(field); if (field.id === "currentOperatorPhone") checkOperatorPhoneDuplicate(field); });
+        });
+        operatorRegionsBox?.addEventListener("change", () => {
+          let feedback = operatorRegionsBox.parentElement.querySelector(".operator-regions-live-check");
+          if (!feedback) { feedback = document.createElement("small"); feedback.className = "operator-live-check operator-regions-live-check"; feedback.setAttribute("role", "status"); operatorRegionsBox.parentElement.appendChild(feedback); }
+          feedback.className = "operator-live-check operator-regions-live-check " + (selectedOperatorRegions().length ? "is-valid" : "is-invalid");
+          feedback.textContent = selectedOperatorRegions().length ? selectedOperatorRegions().length + " service area(s) selected; saved using state/UT short codes." : "Select at least one operating state or Union Territory.";
+        });
+        operatorOnboardingDocumentInputs().forEach((input) => input.addEventListener("change", () => {
+          const file = input.files?.[0]; if (!file) return;
+          if (file.size > 8 * 1024 * 1024) operatorLiveFeedback(input, "invalid", "Document exceeds the 8 MB limit.");
+          else if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type)) operatorLiveFeedback(input, "invalid", "Use a PDF, JPG, PNG or WEBP document.");
+          else operatorLiveFeedback(input, "review", "File size and type look valid; a reviewer checks the document contents.");
+        }));
         function onboardingProfile() {
           const profile = {};
           $a("currentOperatorForm")?.querySelectorAll("[data-onboarding-field]").forEach((field) => {
@@ -11999,6 +12111,10 @@ if (recentContainer) {
           const form = $a("currentOperatorForm"), panel = form?.querySelector(`[data-onboarding-step="${operatorOnboardingStep}"]`);
           if (!panel) return false;
           for (const field of panel.querySelectorAll("input[required],select[required],textarea[required]")) if (!field.disabled && !field.reportValidity()) return false;
+          for (const field of panel.querySelectorAll("input:not([type=file]):not([type=checkbox]),select,textarea")) {
+            const message = validateOperatorLiveField(field);
+            if (/invalid|does not match|should be|enter a valid|enter an 11-character|whole number|at least|required\./i.test(message)) { operatorLiveFeedback(field, "invalid", message); field.focus(); return false; }
+          }
           if (operatorOnboardingStep === 1 && (operatorCorrectionFields === null || operatorCorrectionFields.has("operating_regions")) && !selectedOperatorRegions().length) { msg("Select at least one operating state or Union Territory.", true); operatorRegionsBox?.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
           if (operatorOnboardingStep === 3) {
             const account = $a("operatorAccountNumber"), confirm = $a("operatorAccountNumberConfirm");
@@ -12031,7 +12147,11 @@ if (recentContainer) {
           }
           return true;
         }
-        function advanceOperatorOnboarding() { if (validateOperatorOnboardingStep()) setOperatorOnboardingStep(operatorOnboardingStep + 1); }
+        async function advanceOperatorOnboarding() {
+          if (!validateOperatorOnboardingStep()) return;
+          if (operatorOnboardingStep === 1 && !(await checkOperatorEmailAvailability($a("currentOperatorEmail")))) { msg("Use a unique operator sign-in email before continuing.", true); $a("currentOperatorEmail").focus(); return; }
+          setOperatorOnboardingStep(operatorOnboardingStep + 1);
+        }
         async function uploadOperatorOnboardingDocument(operatorId, input) {
           const file = input.files?.[0];
           if (!file) return operatorOnboardingExistingDocs.find((doc) => doc.type === input.dataset.operatorDocument) || null;
@@ -12052,6 +12172,7 @@ if (recentContainer) {
           const submit = $a("operatorOnboardingSubmit");
           if (submit.disabled) return;
           submit.disabled = true;
+          if (!(await checkOperatorEmailAvailability($a("currentOperatorEmail")))) { msg("Use a unique operator sign-in email before saving.", true); setOperatorOnboardingStep(1); submit.disabled = false; $a("currentOperatorEmail").focus(); return; }
           const wasNewOperator = !editingOperatorId;
           const currentPayload = { operator_name: $a("currentOperatorName").value.trim(), phone: $a("currentOperatorPhone").value.trim(), email: $a("currentOperatorEmail").value.trim() };
           if (wasNewOperator && !currentPayload.operator_name) { msg("Enter the operator/display name before saving.", true); $a("currentOperatorName").focus(); submit.disabled = false; return; }
