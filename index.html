@@ -14500,7 +14500,10 @@ if (recentContainer) {
           navigateAppBack(() => { q("seatPanel").hidden = true;q("results").hidden = false;q("results").scrollIntoView({ behavior: "smooth" }); });
         };
         q("passengerBackBtn").onclick = function () {
-          navigateAppBack(() => { q("passengerPanel").hidden = true;q("seatPanel").hidden = false;q("seatPanel").scrollIntoView({ behavior: "smooth" }); });
+          q("passengerPanel").hidden = true;
+          q("seatPanel").hidden = false;
+          replaceAppNavigation("seatPanel", "bookTab");
+          q("seatPanel").scrollIntoView({ behavior: "smooth" });
         };
         q("reviewBackBtn").onclick = function () {
           if (cashfreeCheckoutInProgress || paymentVerificationInProgress) return;
