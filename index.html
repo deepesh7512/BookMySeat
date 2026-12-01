@@ -8534,7 +8534,6 @@
         $("adminPanel").hidden = false;
         renderAdmin();
       }
-      $("bookTab").onclick = showCustomer;
       $("dashboardSearchBtn").onclick = function () {
         showCustomer();
         window.scrollTo({
@@ -10990,6 +10989,7 @@
         }
         function openAuth() {
           window.resetBusTripAdminWorkflow?.();
+          recordAppNavigation("authPanel", "customerTab");
           [
             "searchPanel",
             "results",
@@ -11167,10 +11167,24 @@
           }
         })();
       })();
-      // Every fresh page entry starts at New Ticket; browser history keeps the
-      // tabs and booking steps visited during this page session.
+      // Restore the last top-level tab on refresh. Booking steps return to the
+      // safe New Ticket start because their in-memory trip data is page-local.
       (function restoreActiveTabAfterAuthInit() {
-        try { localStorage.setItem("apniBus_activeTab", "bookTab"); } catch (_) {}
+        const state = history.state?.busTripNavigation ? history.state : null;
+        const savedTab = state?.tab || "bookTab";
+        if (savedTab === "adminTab") {
+          saveActiveTab("adminTab");
+          ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "ticketPanel", "pnrPanel", "dashboardPanel", "authPanel", "adminPanel", "adminLoginPanel"].forEach((id) => {
+            const panel = $(id);
+            if (panel) panel.hidden = true;
+          });
+          return;
+        }
+        if (savedTab === "customerTab" && state) {
+          restoreAppNavigation(state);
+          return;
+        }
+        saveActiveTab("bookTab");
         restoringAppNavigation = true;
         showCustomer();
         restoringAppNavigation = false;
@@ -11218,9 +11232,11 @@
           saveActiveTab("admin");
 
           if (!isAdminLoggedIn()) {
+            recordAppNavigation("adminLoginPanel", "adminTab");
             openAdminLogin();
             return;
           }
+          recordAppNavigation("adminPanel", "adminTab");
           hideOtherPanels();
           adminLoginPanel.hidden = true;
           adminPanel.hidden = false;
