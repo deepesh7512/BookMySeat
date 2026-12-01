@@ -27,6 +27,16 @@
     @keyframes footer-orbit{from{transform:translate3d(0,0,0) scale(.94)}to{transform:translate3d(-35px,28px,0) scale(1.08)}}
     @media(max-width:760px){header{padding:18px}main{margin:15px 0;padding:0 16px 32px}section{padding:16px;border-radius:15px}nav{gap:6px}nav a{font-size:12px}footer.site-footer{margin-top:30px;padding:30px 20px 16px}.site-footer__grid{grid-template-columns:1fr 1fr;gap:25px 18px}.site-footer__brand-block{grid-column:1/-1}.site-footer__bottom{align-items:flex-start;flex-direction:column;margin-top:23px}}
     @media(prefers-reduced-motion:reduce){footer.site-footer:before{animation:none}footer.site-footer a{transition:none}}
+    :root{--navy:#183246;--blue:#0c7184;--ink:#172b3a;--muted:#65788a;--line:#dce6ed;--bg:#f3f6f8}
+    body{background:linear-gradient(180deg,#f7f9fb,#f1f5f8)}
+    header{background:linear-gradient(120deg,#123348,#17677a);padding:22px clamp(20px,4vw,64px)}
+    nav a{border-color:#ffffff55;border-radius:10px;background:#ffffff0d;text-decoration:none}
+    main{width:calc(100% - 40px);max-width:1680px;margin:26px auto;padding:0 0 48px}
+    .notice{border-color:#d3e9eb;border-radius:12px;background:#eef8f8;color:#315364}
+    section{border-color:#dce5eb;border-radius:15px;box-shadow:0 7px 22px rgba(24,49,68,.045)}
+    h2{color:#183246}a{color:#0c7184}
+    footer.site-footer{background:linear-gradient(125deg,#123348,#173e55 58%,#1b5668)}
+    @media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto;padding:0 0 32px}}
   </style>
 </head>
 <body>

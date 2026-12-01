@@ -5264,6 +5264,278 @@
       body :is(p,li,label,input,select,textarea,td,th,dd,dt,button:not(.seat):not([class*="seat"])) { font-size:max(14px,.94em) !important; }
       body small { font-size:max(12px,.94em) !important; }
 
+      /* BusTrip design system: one calm, modern visual language across all flows. */
+      :root {
+        --brand:#0c7184;
+        --brand2:#1596a6;
+        --ink:#172b3a;
+        --muted:#65788a;
+        --surface:#fff;
+        --line:#dce6ed;
+        --soft:#edf7f8;
+        --shadow:0 12px 34px rgba(22,45,64,.075);
+      }
+      html { scroll-padding-top:88px; }
+      body {
+        color:var(--ink);
+        background:linear-gradient(180deg,#f7f9fb 0%,#f1f5f8 100%);
+        line-height:1.55;
+      }
+      header.site-header {
+        position:sticky;
+        top:0;
+        z-index:80;
+        overflow:visible;
+        padding:12px clamp(18px,3vw,48px);
+        border-bottom:1px solid #dbe5eb;
+        background:rgba(255,255,255,.96);
+        box-shadow:0 4px 18px rgba(20,43,60,.055);
+      }
+      header.site-header::before,header.site-header::after { opacity:.35; }
+      .site-header-inner { width:min(100%,1680px); }
+      .site-brand { gap:11px; }
+      .site-brand-mark { width:46px; height:46px; flex-basis:46px; }
+      header.site-header .site-brand h1 { color:#183246; font-size:24px; }
+      header.site-header .site-brand p { color:#738596; font-size:12px; }
+      header.site-header nav { gap:8px; }
+      header.site-header nav button {
+        min-height:42px;
+        padding:9px 16px;
+        border:1px solid #d8e3e9;
+        border-radius:11px;
+        background:#fff;
+        color:#385266;
+        box-shadow:none;
+      }
+      header.site-header nav button[aria-current="page"] {
+        border-color:#0c7184;
+        background:#0c7184;
+        color:#fff;
+        box-shadow:0 5px 13px rgba(12,113,132,.18);
+      }
+      header.site-header nav .site-legal-link {
+        min-height:42px;
+        border-color:#d8e3e9;
+        border-radius:11px;
+        color:#385266;
+      }
+      main {
+        width:calc(100% - 40px);
+        max-width:1680px;
+        margin:26px auto 56px;
+        padding:0;
+      }
+      main > section:not([hidden]) {
+        margin:0 0 24px;
+        padding:clamp(20px,2.5vw,34px);
+        border:1px solid #dce5eb;
+        border-radius:20px;
+        background:#fff;
+        box-shadow:0 9px 28px rgba(24,49,68,.055);
+        animation:none;
+      }
+      main > section:not([hidden]) > h2 {
+        color:#183246;
+        font-size:clamp(24px,2.4vw,32px);
+        font-weight:760;
+        letter-spacing:-.035em;
+      }
+      input,select,textarea {
+        border-color:#d2dee6;
+        border-radius:10px;
+        background:#fff;
+        color:#193244;
+      }
+      input:focus,select:focus,textarea:focus {
+        border-color:#1596a6;
+        box-shadow:0 0 0 3px rgba(21,150,166,.13);
+      }
+      button:not(:where(#adminPanel table button,#dashboardPanel table button)) {
+        border-color:#d7e2e9;
+        border-radius:11px !important;
+        background:#fff;
+        color:#284559;
+        box-shadow:0 2px 7px rgba(19,45,63,.055);
+      }
+      button:not(:where(#adminPanel table button,#dashboardPanel table button)):hover {
+        border-color:#a9cbd1;
+        background:#f4fafb;
+        color:#075d70;
+        box-shadow:0 5px 13px rgba(19,45,63,.09);
+      }
+      .booking-step-back { width:42px; min-width:42px; min-height:42px; padding:0 !important; border-radius:12px !important; }
+
+      /* Booking home */
+      #searchPanel {
+        grid-template-columns:minmax(0,1.08fr) minmax(400px,.92fr);
+        gap:clamp(32px,5vw,78px);
+        width:100%;
+        max-width:none;
+        margin:0 0 26px;
+        padding:clamp(30px,5vw,72px);
+        border:1px solid #244a60;
+        border-radius:24px;
+        background:radial-gradient(ellipse at 10% 0%,rgba(27,157,171,.25),transparent 36%),linear-gradient(125deg,#123348 0%,#17475b 58%,#17677a 100%);
+        box-shadow:0 20px 48px rgba(16,52,70,.17);
+      }
+      .booking-hero-eyebrow { color:#91e1df; }
+      .booking-hero-copy h2 { max-width:650px; font-size:clamp(38px,4.8vw,62px); }
+      .booking-hero-copy > p { color:#d5e5eb; }
+      .booking-route-stop-start { background:#17677a; }
+      .booking-route-stop-end { background:#b6e4d2; }
+      .booking-hero-points span { border-color:#ffffff2b; background:#ffffff12; }
+      .booking-hero-points i { color:#b6e4d2; }
+      .booking-search-card {
+        padding:clamp(22px,3vw,34px);
+        border:1px solid #dbe7ec;
+        border-radius:18px;
+        box-shadow:0 15px 38px rgba(5,31,43,.2);
+      }
+      .booking-search-icon { border-radius:12px; background:#e8f5f6; color:#0c7184; }
+      .booking-field label,.booking-date-field > label { color:#496172; }
+      .booking-field input,.booking-date-field .journey-date-trigger { border-color:#d5e0e7; border-radius:10px; background:#f9fbfc; }
+      #searchForm .booking-search-submit,
+      #busList > .bus-result-card > .bus-card-select,
+      #seatPanel > #continueBtn,
+      #passengerForm > button[type="submit"],
+      #reviewForm #confirmBookingBtn,
+      #pnrForm button[type="submit"],
+      .admin-content form button[type="submit"],
+      #authPanel form button[type="submit"],
+      #adminLoginPanel form button[type="submit"],
+      #dashboardSearchBtn,
+      #ticketPanel #newSearch,
+      #ticketPanel #ticketPrintBtn {
+        border:1px solid #0b7182 !important;
+        border-radius:11px !important;
+        background:#0c7184 !important;
+        color:#fff !important;
+        box-shadow:0 7px 16px rgba(12,113,132,.17) !important;
+      }
+      #searchForm .booking-search-submit:hover,
+      #busList > .bus-result-card > .bus-card-select:hover,
+      #seatPanel > #continueBtn:hover,
+      #passengerForm > button[type="submit"]:hover,
+      #reviewForm #confirmBookingBtn:hover,
+      #pnrForm button[type="submit"]:hover,
+      .admin-content form button[type="submit"]:hover,
+      #authPanel form button[type="submit"]:hover,
+      #adminLoginPanel form button[type="submit"]:hover,
+      #dashboardSearchBtn:hover,
+      #ticketPanel #newSearch:hover,
+      #ticketPanel #ticketPrintBtn:hover { background:#075d70 !important; }
+
+      /* Search results and booking steps */
+      #results,#seatPanel,#passengerPanel,#reviewPanel,#ticketPanel,#pnrPanel,#dashboardPanel,#authPanel,#adminLoginPanel,#adminPanel {
+        border:1px solid #dce5eb;
+        border-radius:18px;
+        background:#fff;
+        box-shadow:0 9px 28px rgba(24,49,68,.055);
+      }
+      #results,#seatPanel,#passengerPanel,#reviewPanel { border-top:1px solid #dce5eb; }
+      #results > h2::before,#seatPanel > h2::before,#passengerPanel > h2::before,#reviewPanel > h2::before { background:#1596a6; }
+      #busList > .bus-result-card {
+        border:1px solid #dce6ec;
+        border-radius:15px;
+        background:#fff;
+        box-shadow:0 5px 16px rgba(23,54,73,.045);
+      }
+      #busList > .bus-result-card:hover { border-color:#9fcbd0; box-shadow:0 12px 25px rgba(23,74,89,.09); }
+      #busList > .bus-result-card > .bus-card-fare { color:#117252; }
+      #busList > .bus-result-card > .bus-card-select { justify-content:center; }
+      #seatPanel .seat-legend { border-color:#e1e9ee; border-radius:12px; background:#f8fafb; }
+      #seatPanel > #continueBtn { min-width:190px; }
+      #passengerPanel .passenger-panel-intro,#reviewPanel .review-payment-note { color:#63788a; }
+      .review-payment-card { border-color:#dce6ec; border-radius:15px; background:#f8fbfc; }
+      .review-payment-heading strong { color:#0c7184; }
+      #pnrPanel { border-left:3px solid #1596a6; background:#fff; }
+      .pnr-heading-icon { border-color:#d5ebee; background:#edf8f8; color:#0c7184; }
+      #pnrForm { border-color:#dce6ec; border-radius:13px; background:#f8fbfc; box-shadow:none; }
+      .pnr-result-reference { border-color:#d4e8ea; background:#f3faf9; }
+      .pnr-reference-value { color:#0c7184; }
+      #ticketPanel { border-top:3px solid #1596a6; }
+
+      /* Account pages */
+      #authPanel,#adminLoginPanel { overflow:hidden; border-radius:20px; }
+      .auth-visual { background:linear-gradient(145deg,#123348,#17677a); }
+      .auth-visual-eyebrow { color:#8fdbd8; }
+      .auth-form-side { padding:clamp(26px,4vw,54px); }
+      #dashboardPanel { border-top:3px solid #1596a6; }
+
+      /* Admin workspace */
+      #adminPanel { padding:clamp(16px,2vw,26px); border-radius:20px; }
+      .admin-panel-header-card {
+        margin-bottom:16px;
+        padding:24px clamp(20px,3vw,36px);
+        border:1px solid #1c5065;
+        border-radius:16px;
+        background:radial-gradient(circle at 90% 10%,rgba(38,173,181,.22),transparent 28%),linear-gradient(120deg,#123348,#17586c);
+        box-shadow:none;
+      }
+      .admin-panel-heading-content h2,.admin-panel-heading-content p { color:#f3fbfc; }
+      .admin-panel-heading-content p { opacity:.78; }
+      #adminPanel .admin-panel-heading-content h2,#adminPanel .admin-panel-heading-content p { color:#f3fbfc; }
+      .admin-overview-eyebrow { color:#9ae0df; }
+      .admin-layout { grid-template-columns:248px minmax(0,1fr); gap:16px; margin-top:16px; }
+      .admin-sidebar {
+        top:82px;
+        padding:16px 11px;
+        border:1px solid #173d51;
+        border-radius:15px;
+        background:#163649;
+        box-shadow:none;
+      }
+      .admin-sidebar-title { color:#f5fbfc; }
+      .admin-nav-btn { border-radius:9px; color:#c5d7df; }
+      .admin-nav-btn:hover,.admin-nav-btn.active { background:#0c7184; color:#fff; }
+      .admin-content { min-width:0; padding:0; border-radius:0; background:transparent; box-shadow:none; }
+      .admin-section-view.active {
+        padding:clamp(18px,2.2vw,30px);
+        border:1px solid #dce5eb;
+        border-radius:15px;
+        background:#fff;
+        box-shadow:0 5px 18px rgba(24,49,68,.04);
+      }
+      #adminPanel .admin-section-view.active > h3 { padding-bottom:0; border-bottom:0; color:#183246; }
+      #adminLoginPanel h2 { color:#183246; }
+      .admin-section-view table { border-collapse:separate; border-spacing:0; overflow:hidden; border:1px solid #dce5eb; border-radius:11px; }
+      .admin-section-view table th { background:#f1f6f8; color:#345165; font-weight:750; }
+      .admin-section-view table th,.admin-section-view table td { padding:11px 12px; border-bottom:1px solid #e8eef2; }
+      .admin-section-view table tr:last-child td { border-bottom:0; }
+      .operator-onboarding-card,.admin-overview .admin-stat-card,.money-center-card { border-color:#dce6ec; border-radius:13px; box-shadow:none; }
+      .admin-section-view button.danger,.admin-section-view .danger { border-color:#f1c9c8 !important; background:#fff5f4 !important; color:#9f302d !important; }
+      .admin-section-view button.danger:hover,.admin-section-view .danger:hover { background:#ffebea !important; }
+
+      .site-footer { margin-top:34px; background:linear-gradient(125deg,#123348,#173e55 58%,#1b5668); }
+      @media (max-width:900px) {
+        main { width:calc(100% - 28px); }
+        #searchPanel { grid-template-columns:minmax(0,1fr) minmax(340px,.95fr); padding:28px; }
+        .admin-layout { grid-template-columns:210px minmax(0,1fr); gap:12px; }
+        .admin-section-view.active { padding:18px; }
+      }
+      @media (max-width:720px) {
+        header.site-header { position:relative; padding:12px 15px; }
+        main { width:calc(100% - 20px); margin:14px auto 34px; }
+        main > section:not([hidden]) { margin-bottom:15px; padding:18px; border-radius:15px; }
+        #searchPanel { grid-template-columns:minmax(0,1fr); gap:18px; margin:0 0 16px; padding:23px 18px; border-radius:17px; }
+        .booking-hero-copy h2 { font-size:clamp(34px,9vw,46px); }
+        .booking-route-illustration { height:130px; margin-top:14px; }
+        .booking-route-track { top:76px; }
+        .booking-route-stop { top:68px; }
+        .booking-route-bus { top:18px; font-size:40px; }
+        .booking-route-label { top:94px; }
+        .booking-search-card { padding:20px 16px; border-radius:14px; }
+        .admin-layout { grid-template-columns:minmax(0,1fr); }
+        .admin-sidebar { position:relative; top:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+        .admin-sidebar-title { grid-column:1/-1; padding-bottom:8px; }
+        .admin-content { padding:0; }
+        .admin-section-view.active { padding:15px; border-radius:12px; }
+        .admin-section-view table { display:block; max-width:100%; overflow-x:auto; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
