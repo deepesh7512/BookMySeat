@@ -5839,6 +5839,59 @@
         #adminNotifications .admin-notification-item__heading,
         #adminNotifications .admin-notification-item__footer { align-items:flex-start; }
       }
+      #adminPanel .admin-report-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:0 0 20px; }
+      #adminPanel .admin-report-heading h3 { margin:0 0 4px; }
+      #adminPanel .admin-report-heading p { margin:0; color:#64788a; font-size:13px; }
+      #adminPanel .admin-report-controls { display:flex; align-items:flex-end; gap:9px; }
+      #adminPanel .admin-report-controls label { display:grid; gap:4px; margin:0; color:#687a89; font-size:11px; font-weight:750; }
+      #adminPanel .admin-report-controls select { min-width:155px; min-height:34px; margin:0; padding:6px 10px; border:1px solid #d8e2e8; border-radius:8px; background:#fff; color:#263f51; font:inherit; }
+      #adminPanel .admin-report-controls button { min-height:34px; }
+      #adminBookingReports.admin-report-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:0; border-top:1px solid #e2e9ee; border-bottom:1px solid #e2e9ee; }
+      #adminBookingReports .report-metric { position:relative; min-height:88px; padding:14px 16px; border:0; border-right:1px solid #e7edf1; border-bottom:1px solid #e7edf1; border-radius:0; background:transparent; }
+      #adminBookingReports .report-metric:nth-child(4n) { border-right:0; }
+      #adminBookingReports .report-metric:hover { transform:none; box-shadow:none; }
+      #adminBookingReports .report-metric::after { display:none; content:none; }
+      #adminBookingReports .report-metric span { color:#718293; font-size:11px; font-weight:750; letter-spacing:.015em; }
+      #adminBookingReports .report-metric strong { margin-top:7px; color:#263f51; font-size:clamp(18px,2vw,24px); font-weight:800; line-height:1.2; }
+      #adminBookingReports .report-metric--positive strong { color:#217448; }
+      #adminBookingReports .report-metric--danger strong { color:#b42332; }
+      #adminBookingReports .report-metric--warning strong { color:#a16513; }
+      #adminBookingReports .admin-report-note { grid-column:1/-1; margin:0; padding:11px 14px; color:#728293; background:#f7fafb; font-size:11px; line-height:1.45; }
+      #adminPanel .admin-bookings-summary { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; margin:12px 0 10px; color:#718293; font-size:12px; }
+      #adminPanel .admin-bookings-summary strong { color:#263f51; font-size:13px; }
+      #adminPanel .admin-bookings-summary span { padding-left:13px; border-left:1px solid #dce5eb; }
+      #adminPanel .admin-bookings-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+      #adminPanel .admin-bookings-search { width:min(360px,100%); min-height:38px; margin:0; padding:8px 12px; border:1px solid #d8e2e8; border-radius:9px; background:#fff; box-shadow:none; }
+      #adminPanel .admin-bookings-search-info { color:#788797; font-size:11px; }
+      #adminPanel #adminBookings .data-table-wrap { border:1px solid #e1e8ed; border-radius:10px; background:#fff; }
+      #adminPanel #adminBookings .data-table { min-width:1120px; }
+      #adminPanel #adminBookings .data-table th { padding:10px 11px; background:#f4f7f9; color:#526879; font-size:11px; font-weight:800; letter-spacing:.025em; }
+      #adminPanel #adminBookings .data-table td { padding:10px 11px; color:#30485a; font-size:12px; }
+      #adminPanel #adminBookings .data-table tbody tr:hover { background:#f8fbfc; }
+      #adminPanel #adminBookings .action-cell { min-width:230px; white-space:normal; }
+      #adminPanel .admin-booking-payment-select { min-height:28px; margin:2px; padding:4px 7px; border:1px solid #d7e0e8; border-radius:7px; background:#fff; color:#40576a; font-size:11px; }
+      #adminPanel .admin-bookings-pagination { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      #adminPanel .admin-bookings-pagination .data-table-load-more { display:inline-flex; justify-content:center; align-items:center; min-width:0; margin:0; padding:7px 12px; border:1px solid #cbd8e8; border-radius:999px; background:#edf4ff; color:#24549a; font-size:11px; }
+      #adminPanel .booking-status-pill.is-confirmed { border:1px solid #c8e6d2; background:#eff9f2; color:#237447; }
+      #adminPanel .booking-status-pill.is-cancelled { border:1px solid #f0c9cd; background:#fff1f2; color:#b42332; }
+      #adminPanel .booking-status-pill.is-pending { border:1px solid #f1dfb4; background:#fff8e8; color:#93630e; }
+      #adminPanel .admin-bookings-empty { padding:36px 12px; border-top:1px solid #e8edf1; color:#738393; text-align:center; }
+      #adminPanel .admin-bookings-empty strong { color:#334b5d; }
+      #adminPanel .admin-bookings-empty p { margin:4px 0 0; font-size:12px; }
+      @media(max-width:900px) {
+        #adminBookingReports.admin-report-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #adminBookingReports .report-metric:nth-child(2n) { border-right:0; }
+        #adminBookingReports .report-metric:nth-child(4n) { border-right:0; }
+      }
+      @media(max-width:620px) {
+        #adminPanel .admin-report-heading { align-items:stretch; flex-direction:column; gap:12px; }
+        #adminPanel .admin-report-controls { align-items:flex-end; }
+        #adminPanel .admin-report-controls label { flex:1; }
+        #adminPanel .admin-report-controls select { width:100%; min-width:0; }
+        #adminPanel .admin-bookings-toolbar { align-items:stretch; flex-direction:column; }
+        #adminPanel .admin-bookings-search { width:100%; }
+        #adminPanel .admin-bookings-search-info { text-align:left; }
+      }
       #adminPanel .admin-section-view.active.admin-editor-screen form.admin-focused-form {
         max-width:none;
         width:100%;
@@ -6798,27 +6851,19 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="reports">
-              <hr />
-              <h3>Booking & Revenue Reports</h3>
-              <p>
-                Daily, weekly aur monthly booking, collection aur pending
-                summary of payments.
-              </p>
-              <label for="bookingReportPeriod">Report Period</label>
-              <select id="bookingReportPeriod">
-                <option value="today">Today</option>
-                <option value="week">Last 7 Days</option>
-                <option value="month" selected>This Month</option>
-              </select>
-              <button id="refreshBookingReportsBtn" type="button">
-                REFRESH REPORT
-              </button>
-              <div id="adminBookingReports" aria-live="polite"></div>
+              <div class="admin-report-heading">
+                <div><h3>Booking &amp; Revenue Reports</h3><p>Track booking volume, collections and outstanding payments for the selected period.</p></div>
+                <div class="admin-report-controls">
+                  <label for="bookingReportPeriod"><span>Report period</span><select id="bookingReportPeriod"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month" selected>This month</option></select></label>
+                  <button id="refreshBookingReportsBtn" type="button" class="row-action is-view">↻ Refresh</button>
+                </div>
+              </div>
+              <div id="adminBookingReports" class="admin-report-summary" aria-live="polite"></div>
             </div>
 
             <div class="admin-section-view" data-admin-view="bookings">
-              <hr />
               <h3>All Bookings</h3>
+              <p>Search and review ticket, payment and journey details across all customer bookings.</p>
               <div id="adminBookings"></div>
             </div>
 
@@ -9570,17 +9615,17 @@
             0,
           );
         const metrics = [
-          ["Total Bookings", selected.length],
-          ["Confirmed Tickets", confirmed.length],
-          ["Cancelled Tickets", cancelled.length],
-          ["Booked Fare (Confirmed)", money(sum(confirmed))],
-          ["Total Collection (Paid)", money(sum(paid))],
-          ["Pending Payments", money(sum(pending))],
-          ["Refunded Amount", money(sum(refunded))],
+          ["Total bookings", selected.length, "neutral"],
+          ["Confirmed tickets", confirmed.length, "positive"],
+          ["Cancelled tickets", cancelled.length, "danger"],
+          ["Booked fare", money(sum(confirmed)), "neutral"],
+          ["Collected", money(sum(paid)), "positive"],
+          ["Pending payment", money(sum(pending)), "warning"],
+          ["Refunded", money(sum(refunded)), "muted"],
         ];
-        metrics.forEach(([label, value]) => {
+        metrics.forEach(([label, value, tone]) => {
           const card = document.createElement("div");
-          card.className = "report-metric";
+          card.className = "report-metric report-metric--" + tone;
           addText("span", label, card);
           addText("strong", value, card);
           container.appendChild(card);
@@ -9592,7 +9637,7 @@
               ? "Last 7 Days"
               : "This Month";
         const note = document.createElement("p");
-        note.style.gridColumn = "1 / -1";
+        note.className = "admin-report-note";
         note.textContent =
           periodLabel +
           " | The report is based on booking creation date. Collection includes confirmed and paid tickets only.";
@@ -9732,60 +9777,33 @@
             const totalActive = remoteBookings.filter(
               (b) => b.status === "confirmed",
             ).length;
-            addText(
-              "p",
-              "Latest bookings shown: " +
-                remoteBookings.length +
-                " | Active in this list: " +
-                totalActive,
-              bookingContainer,
-            );
+            const summary = document.createElement("div");
+            summary.className = "admin-bookings-summary";
+            addText("strong", remoteBookings.length + " bookings loaded", summary);
+            addText("span", totalActive + " confirmed", summary);
+            addText("span", "Showing newest first", summary);
+            bookingContainer.appendChild(summary);
             if (!remoteBookings.length) {
-              addText(
-                "p",
-                "There are no bookings in Supabase yet.",
-                bookingContainer,
-              );
+              const empty = document.createElement("div"); empty.className = "admin-bookings-empty";
+              addText("strong", "No bookings yet", empty);
+              addText("p", "Customer bookings will appear here when tickets are purchased.", empty);
+              bookingContainer.appendChild(empty);
               return;
             }
 
             const searchWrap = document.createElement("div");
-
-            searchWrap.style.cssText = `
-            display:flex;
-            flex-direction:column;
-            align-items:flex-end;
-            width:100%;
-            margin:10px 0 16px;
-            padding:0;
-            background:transparent;
-            border:0;
-          `;
+            searchWrap.className = "admin-bookings-toolbar";
 
             const bookingSearch = document.createElement("input");
             bookingSearch.type = "search";
-            bookingSearch.placeholder = "Search Ticket / PNR";
-            bookingSearch.style.cssText = `
-            width:290px;
-            max-width:100%;
-            height:42px;
-            margin:0;
-            padding:9px 16px;
-            border:1px solid #dbe2ea;
-            border-radius:25px;
-            background:#fff;
-            box-shadow:0 2px 8px rgba(15,23,42,.05);
-            outline:none;
-          `;
+            bookingSearch.placeholder = "Search PNR, customer, mobile or route";
+            bookingSearch.className = "admin-bookings-search";
+            bookingSearch.setAttribute("aria-label", "Search bookings by PNR, customer, bus or route");
 
             const searchInfo = document.createElement("small");
             searchInfo.textContent =
               "Showing the latest " + adminBookingDisplayLimit + " bookings. Use the controls below to load more records.";
-            searchInfo.style.cssText = `
-            margin-top:5px;
-            color:#64748b;
-            text-align:right;
-          `;
+            searchInfo.className = "admin-bookings-search-info";
 
             searchWrap.appendChild(bookingSearch);
             searchWrap.appendChild(searchInfo);
@@ -9852,10 +9870,11 @@
               values.forEach((value, i) => {
                 const td = document.createElement("td");
                 td.textContent = String(value);
-                if (i === 10) td.dataset.sortValue = row.created_at || "";
-                if (i === 9) {
+                if (i === 9) td.dataset.sortValue = row.created_at || "";
+                if (i === 8) {
                   const pill = document.createElement("span");
-                  pill.className = "status-pill";
+                  const statusClass = String(row.status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+                  pill.className = "status-pill booking-status-pill is-" + statusClass;
                   pill.textContent = String(value);
                   td.replaceChildren(pill);
                 }
@@ -9876,6 +9895,7 @@
               printButton.onclick = () => openAdminTicket(booking, true);
               action.appendChild(printButton);
               const paymentSelect = document.createElement("select");
+              paymentSelect.className = "admin-booking-payment-select";
               paymentSelect.setAttribute(
                 "aria-label",
                 "Payment status for " + booking.id,
@@ -9947,8 +9967,8 @@
               tbody.appendChild(tr);
               Array.from(tbody.rows)
                 .sort((a, b) =>
-                  new Date(b.cells[10]?.dataset.sortValue || 0).getTime() -
-                  new Date(a.cells[10]?.dataset.sortValue || 0).getTime()
+                  new Date(b.cells[9]?.dataset.sortValue || 0).getTime() -
+                  new Date(a.cells[9]?.dataset.sortValue || 0).getTime()
                 )
                 .forEach((sortedRow) => tbody.appendChild(sortedRow));
             });
@@ -9964,14 +9984,14 @@
 
               searchInfo.textContent = query
                 ? visible + " matching booking(s) found."
-                : "Search bookings by PNR, mobile number, trip ID, bus number, route, or journey date.";
+                : "Search by PNR, customer, mobile, bus number, route or journey date.";
             });
             table.appendChild(tbody);
             tableWrap.appendChild(table);
             bookingContainer.appendChild(tableWrap);
             if (remoteBookings.length >= adminBookingDisplayLimit) {
               const controls = document.createElement("div");
-              controls.style.cssText = "display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px";
+              controls.className = "admin-bookings-pagination";
               const loadMore = document.createElement("button");
               loadMore.type = "button";
               loadMore.className = "data-table-load-more";
