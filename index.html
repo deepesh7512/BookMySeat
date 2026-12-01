@@ -6047,6 +6047,73 @@
         .document-preview-card { grid-template-columns:48px minmax(0,1fr); gap:7px; }
         .document-preview-trigger { width:48px; height:48px; }
       }
+      #adminPanel .admin-section-view.admin-overview.active {
+        display:grid; grid-template-columns:minmax(0,1.6fr) minmax(270px,.75fr); gap:14px; align-content:start;
+      }
+      #adminPanel .admin-overview-heading,
+      #adminPanel .admin-overview .admin-stats-grid,
+      #adminPanel #adminOverviewPnrCard { grid-column:1/-1; }
+      #adminPanel .admin-overview-heading { align-items:center; padding:16px 20px; border:1px solid #dce7ec; border-left:4px solid #087f8c; border-radius:12px; background:linear-gradient(105deg,#f4fafb,#fff 66%); box-shadow:none; }
+      #adminPanel .admin-overview-heading h3 { margin:3px 0 4px !important; color:#203d50; font-size:24px; }
+      #adminPanel .admin-overview-heading p { color:#718393; font-size:13px; }
+      #adminPanel .admin-overview-eyebrow { color:#0b7f88; font-size:9px; letter-spacing:.14em; }
+      #adminPanel .admin-overview-live { padding:6px 10px; border:1px solid #d7e8e8; border-radius:999px; background:#f1f9f8; color:#3b6870; font-size:10px; }
+      #adminPanel .admin-overview .admin-stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; overflow:hidden; border:1px solid #dfe8ed; border-radius:12px; background:#fff; }
+      #adminPanel .admin-overview .admin-stat-card { display:grid; align-content:space-between; gap:11px; min-height:88px; padding:12px 14px; border:0; border-right:1px solid #e8eef1; border-bottom:1px solid #e8eef1; border-radius:0; background:#fff; box-shadow:none; }
+      #adminPanel .admin-overview .admin-stat-card:nth-child(4n),
+      #adminPanel .admin-overview .admin-stat-card:last-child { border-right:0; }
+      #adminPanel .admin-overview .admin-stat-card:nth-child(n+5) { border-bottom:0; }
+      #adminPanel .admin-stat-label { display:flex; align-items:center; gap:8px; min-width:0; color:#748594; font-size:10px; font-weight:750; letter-spacing:.035em; text-transform:uppercase; }
+      #adminPanel .admin-stat-label > span:first-child { display:grid; place-items:center; width:25px; height:25px; flex:0 0 25px; border-radius:8px; background:#edf6f7; color:#087f8c; font-size:9px; font-weight:850; letter-spacing:0; }
+      #adminPanel .admin-stat-label > span:last-child { min-width:0; }
+      #adminPanel .admin-overview .admin-stat-card strong { margin:0 0 0 33px; color:#1c3648; font-size:23px; line-height:1; }
+      #adminPanel #adminOverviewPnrCard { display:grid; grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr); align-items:center; gap:10px 18px; margin:0 !important; padding:13px 16px !important; border:1px solid #dfe8ed !important; border-radius:12px !important; background:#f8fbfc !important; box-shadow:none !important; }
+      #adminPanel .admin-overview-pnr-head { display:flex; align-items:center; gap:10px; min-width:0; }
+      #adminPanel .admin-overview-pnr-icon { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:10px; background:#e9f4f5; color:#087f8c; font-size:25px; line-height:1; }
+      #adminPanel .admin-overview-pnr-head h3 { margin:0 0 3px; color:#29475a; font-size:14px; }
+      #adminPanel .admin-overview-pnr-head p { margin:0; color:#7a8995; font-size:11px; }
+      #adminPanel #adminOverviewPnrForm { display:flex; align-items:center; gap:7px; max-width:none; margin:0; padding:0; border:0; background:transparent; }
+      #adminPanel #adminOverviewPnr { flex:1; min-width:0; height:36px; margin:0; padding:7px 10px; border:1px solid #d7e2e8; border-radius:8px; background:#fff; color:#29475a; font-size:12px; }
+      #adminPanel #adminOverviewPnrBtn { min-height:36px; padding:7px 13px; border-radius:999px; font-size:11px; white-space:nowrap; }
+      #adminPanel .admin-overview-pnr-result { grid-column:1/-1; color:#64748b; font-size:12px; }
+      #adminPanel .admin-overview-recent,
+      #adminPanel .admin-overview-actions { min-width:0; margin:0; padding:15px; border:1px solid #dfe8ed; border-radius:12px; background:#fff; box-shadow:none; }
+      #adminPanel .admin-overview-recent h3,
+      #adminPanel .admin-overview-actions h3 { margin:0 0 3px !important; color:#29475a; font-size:15px; }
+      #adminPanel .admin-overview-recent > p,
+      #adminPanel .admin-overview-actions > p { margin:0 0 11px; color:#7a8995; font-size:11px; }
+      #adminPanel .admin-overview-recent .data-table-wrap { max-width:100%; overflow:auto; border:1px solid #e2e9ed; border-radius:8px; }
+      #adminPanel .admin-overview-recent .data-table { min-width:700px; margin:0; }
+      #adminPanel .admin-overview-recent .data-table th { padding:9px 10px; background:#f4f7f9; color:#617484; font-size:10px; }
+      #adminPanel .admin-overview-recent .data-table td { padding:9px 10px; color:#354e60; font-size:11px; }
+      #adminPanel .admin-overview-actions .quick-actions-grid { grid-template-columns:minmax(0,1fr); gap:7px; margin:0; }
+      #adminPanel .admin-overview-actions .quick-action-btn { min-height:40px; padding:8px 11px; border:1px solid #e1e8ec; border-radius:8px; background:#f9fbfc; color:#365165; font-size:11px; font-weight:750; box-shadow:none; }
+      #adminPanel .admin-overview-actions .quick-action-btn:hover { border-color:#bdd9dc; background:#f0f8f8; transform:translateY(-1px); }
+      @media(max-width:1000px) {
+        #adminPanel .admin-section-view.admin-overview.active { grid-template-columns:minmax(0,1fr); }
+        #adminPanel .admin-overview-recent,
+        #adminPanel .admin-overview-actions { grid-column:1/-1; }
+        #adminPanel .admin-overview .admin-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #adminPanel .admin-overview .admin-stat-card:nth-child(4n) { border-right:1px solid #e8eef1; }
+        #adminPanel .admin-overview .admin-stat-card:nth-child(2n) { border-right:0; }
+        #adminPanel .admin-overview .admin-stat-card:nth-child(n+5) { border-bottom:1px solid #e8eef1; }
+        #adminPanel .admin-overview .admin-stat-card:nth-child(n+7) { border-bottom:0; }
+        #adminPanel #adminOverviewPnrCard { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); }
+      }
+      @media(max-width:560px) {
+        #adminPanel .admin-overview-heading { align-items:flex-start; padding:13px 14px; }
+        #adminPanel .admin-overview-heading h3 { font-size:20px; }
+        #adminPanel .admin-overview-live { flex:0 0 auto; margin-top:4px; }
+        #adminPanel .admin-overview .admin-stat-card { min-height:76px; padding:10px; gap:8px; }
+        #adminPanel .admin-stat-label { gap:6px; font-size:9px; }
+        #adminPanel .admin-stat-label > span:first-child { width:22px; height:22px; flex-basis:22px; font-size:8px; }
+        #adminPanel .admin-overview .admin-stat-card strong { margin-left:28px; font-size:20px; }
+        #adminPanel #adminOverviewPnrCard { grid-template-columns:minmax(0,1fr); padding:12px !important; }
+        #adminPanel .admin-overview-pnr-result { grid-column:auto; }
+        #adminPanel #adminOverviewPnrBtn { padding:7px 10px; }
+        #adminPanel .admin-overview-recent,
+        #adminPanel .admin-overview-actions { padding:12px; }
+      }
 
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -6496,152 +6563,65 @@
             <div class="admin-section-view admin-overview active" data-admin-view="overview">
               <div class="admin-overview-heading">
                 <div>
-                  <h3>Dashboard Overview</h3>
-                  <p>Manage your booking operations and track today's activity.</p>
+                  <span class="admin-overview-eyebrow">BUS TRIP OPERATIONS</span>
+                  <h3>Dashboard overview</h3>
+                  <p>A quick view of your fleet, bookings and today's revenue.</p>
                 </div>
-                <span class="admin-overview-live"><i></i> Admin Overview</span>
+                <span class="admin-overview-live"><i></i> Admin workspace</span>
               </div>
 
               <div class="admin-stats-grid">
                 <div class="admin-stat-card">
-                  <span>Total Operators</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">OP</span><span>Total operators</span></div>
                   <strong id="overviewOperators">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Total Buses</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">BU</span><span>Total buses</span></div>
                   <strong id="overviewBuses">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Total Routes</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">RT</span><span>Total routes</span></div>
                   <strong id="overviewRoutes">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Total Trips</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">TR</span><span>Total trips</span></div>
                   <strong id="overviewTrips">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Total Bookings</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">BK</span><span>Total bookings</span></div>
                   <strong id="overviewBookings">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Today's Bookings</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">TD</span><span>Today's bookings</span></div>
                   <strong id="overviewTodayBookings">0</strong>
                 </div>
-
                 <div class="admin-stat-card">
-                  <span>Today's Revenue</span>
+                  <div class="admin-stat-label"><span aria-hidden="true">₹</span><span>Today's revenue</span></div>
                   <strong id="overviewTodayRevenue">₹0</strong>
                 </div>
               </div>
-              <div
-                id="adminOverviewPnrCard"
-                style="
-                  margin: 22px 0;
-                  padding: 22px;
-                  border: 1px solid #e8eaf0;
-                  border-radius: 18px;
-                  background: linear-gradient(135deg, #ffffff, #fff4f4);
-                  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
-                "
-              >
-                <div
-                  style="
-                    display: flex;
-                    align-items: center;
-                    gap: 13px;
-                    margin-bottom: 18px;
-                  "
-                >
-                  <div
-                    style="
-                      width: 48px;
-                      height: 48px;
-                      border-radius: 14px;
-                      background: #fee2e2;
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                      font-size: 24px;
-                    "
-                  >
-                    🎫
-                  </div>
+              <div id="adminOverviewPnrCard" class="admin-overview-pnr">
+                <div class="admin-overview-pnr-head">
+                  <span class="admin-overview-pnr-icon" aria-hidden="true">⌕</span>
                   <div>
-                    <h3
-                      style="margin: 0 0 5px; font-size: 18px; color: #252525"
-                    >
-                      Find Booking / Ticket
-                    </h3>
-                    <p style="margin: 0; font-size: 13px; color: #777">
-                      Search complete ticket details using PNR number.
-                    </p>
+                    <h3>Find booking or ticket</h3>
+                    <p>Enter a PNR to view the complete booking details.</p>
                   </div>
                 </div>
-
-                <form
-                  id="adminOverviewPnrForm"
-                  style="
-                    display: flex;
-                    gap: 10px;
-                    flex-wrap: wrap;
-                    align-items: center;
-                  "
-                >
-                  <input
-                    id="adminOverviewPnr"
-                    type="text"
-                    required
-                    autocomplete="off"
-                    placeholder="Enter Booking PNR Number"
-                    style="
-                      flex: 1;
-                      min-width: 200px;
-                      height: 46px;
-                      padding: 0 16px;
-                      margin: 0;
-                      border: 1px solid #dfe3eb;
-                      border-radius: 12px;
-                      background: #fff;
-                      font-size: 14px;
-                    "
-                  />
-                  <button
-                    type="submit"
-                    id="adminOverviewPnrBtn"
-                    style="
-                      height: 46px;
-                      padding: 0 22px;
-                      border: 0;
-                      border-radius: 12px;
-                      background: #b71c1c;
-                      color: #fff;
-                      font-weight: 600;
-                      cursor: pointer;
-                    "
-                  >
-                    🔍 Search Ticket
-                  </button>
+                <form id="adminOverviewPnrForm" class="admin-overview-pnr-form">
+                  <input id="adminOverviewPnr" type="text" required autocomplete="off" placeholder="Enter booking PNR" aria-label="Booking PNR" />
+                  <button type="submit" id="adminOverviewPnrBtn" class="row-action is-view">Search PNR</button>
                 </form>
-
-                <div
-                  id="adminOverviewPnrResult"
-                  style="margin-top: 12px; font-size: 13px; color: #666"
-                  aria-live="polite"
-                ></div>
+                <div id="adminOverviewPnrResult" class="admin-overview-pnr-result" aria-live="polite"></div>
               </div>
-              <div class="admin-recent-bookings">
+              <div class="admin-recent-bookings admin-overview-recent">
                 <h3>Recent Bookings</h3>
-                <p>Details of the 5 most recent bookings</p>
+                <p>Latest customer bookings</p>
                 <div id="overviewRecentBookings">
                   Loading bookings...
                 </div>
               </div>
-              <div class="admin-quick-actions">
+              <div class="admin-quick-actions admin-overview-actions">
                   <h3>Quick Actions</h3>
                   <p>Shortcuts for common tasks</p>
 
