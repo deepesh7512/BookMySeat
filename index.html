@@ -5725,6 +5725,44 @@
         line-height:1.15;
         box-shadow:none;
       }
+      #adminPanel .row-action,
+      #adminPanel .shared-route-actions button,
+      #adminPanel .money-row-actions button,
+      #adminPanel .money-vendor-actions button {
+        min-height:28px !important;
+        padding:5px 9px !important;
+        margin:2px;
+        border:1px solid #cbd8e8 !important;
+        border-radius:7px !important;
+        background:#edf4ff !important;
+        color:#24549a !important;
+        font-size:11px !important;
+        font-weight:750;
+        line-height:1.15;
+        box-shadow:none !important;
+        cursor:pointer;
+      }
+      #adminPanel .row-action.is-positive,
+      #adminPanel .shared-route-actions button.is-positive,
+      #adminPanel .money-row-actions button.is-positive,
+      #adminPanel .money-vendor-actions button.is-positive {
+        border-color:#b8e3ca !important; background:#eaf8ef !important; color:#187344 !important;
+      }
+      #adminPanel .row-action.is-warning,
+      #adminPanel .shared-route-actions button.is-warning {
+        border-color:#f0d49c !important; background:#fff7e6 !important; color:#946200 !important;
+      }
+      #adminPanel .row-action.danger,
+      #adminPanel .shared-route-actions button.danger,
+      #adminPanel .money-row-actions button.danger,
+      #adminPanel .money-vendor-actions button.danger {
+        border-color:#f1c1c5 !important; background:#fff0f1 !important; color:#b42332 !important;
+      }
+      #adminPanel .data-table .row-action:hover,
+      #adminPanel .row-action:hover,
+      #adminPanel .shared-route-actions button:hover,
+      #adminPanel .money-row-actions button:hover,
+      #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
 
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -9099,7 +9137,8 @@
               action.style.minWidth = "110px";
               const view = document.createElement("button");
               view.type = "button";
-              view.className = "row-action";
+              view.className = "row-action is-view";
+              view.classList.add("is-view");
               view.textContent = "View Ticket";
               view.onclick = async () => {
                 view.disabled = true;
@@ -9703,13 +9742,13 @@
               action.className = "action-cell";
               const viewButton = document.createElement("button");
               viewButton.type = "button";
-              viewButton.className = "row-action";
+              viewButton.className = "row-action is-view";
               viewButton.textContent = "View Ticket";
               viewButton.onclick = () => openAdminTicket(booking, false);
               action.appendChild(viewButton);
               const printButton = document.createElement("button");
               printButton.type = "button";
-              printButton.className = "row-action";
+              printButton.className = "row-action is-view";
               printButton.textContent = "Print";
               printButton.onclick = () => openAdminTicket(booking, true);
               action.appendChild(printButton);
@@ -9740,7 +9779,7 @@
                 paymentSelect.disabled = true;
               const updatePay = document.createElement("button");
               updatePay.type = "button";
-              updatePay.className = "row-action";
+              updatePay.className = "row-action is-positive";
               updatePay.textContent = "Save Payment";
               updatePay.disabled = paymentSelect.disabled;
               updatePay.onclick = async () => {
@@ -11100,9 +11139,9 @@
             copy.querySelector("span").textContent = "+" + Number(stop.distance_km || 0).toFixed(2) + " km · " + duration + " travel from previous stop";
             card.appendChild(copy);
             const actions = document.createElement("div"); actions.className = "shared-route-actions";
-            const edit = document.createElement("button"); edit.type="button"; edit.textContent="Edit";
+            const edit = document.createElement("button"); edit.type="button"; edit.className="row-action is-edit"; edit.textContent="Edit";
             edit.onclick = () => { editingSharedStopId=stop.id; sharedStopDurationEdited=true; sharedStopDistanceEdited=true; $a("sharedStopName").value=stop.stop_name; $a("sharedStopOrder").value=stop.stop_order; $a("sharedStopDistance").value=stop.distance_km||0; $a("sharedStopDuration").value=duration; $a("sharedStopSubmit").textContent="Save Stop"; openAdminEditor("sharedStopForm"); updateSharedStopTimeHint(); };
-            const del = document.createElement("button"); del.type="button"; del.className="danger"; del.textContent="Delete";
+            const del = document.createElement("button"); del.type="button"; del.className="row-action danger is-danger"; del.textContent="Delete";
             del.onclick = async () => { if(!confirm("Delete this route stop for every operator?")) return; try { await req("rpc/app_admin_shared_route_delete_stop",{method:"POST",body:JSON.stringify({p_stop_id:stop.id})}); await recalculateSharedRouteFares(route.route_id); await finishSharedMutation("Route stop deleted."); } catch(e){msg(e.message,true);} };
             actions.append(edit,del); card.appendChild(actions); listEl.appendChild(card);
           });
@@ -11126,8 +11165,8 @@
               copy.querySelector("span").textContent=type+" · ₹"+Number(fare.fare).toFixed(2);
               line.appendChild(copy);
               const actions=document.createElement("div");actions.className="shared-route-actions";
-              const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.onclick=()=>{$a("sharedFareBoarding").value=fare.boarding_stop_id;$a("sharedFareDropping").value=fare.dropping_stop_id;$a("sharedFareAmount").value=fare.fare;openAdminEditor("sharedFareForm");};
-              const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this route fare for all operators?"))return;try{await req("rpc/app_admin_shared_route_delete_fare",{method:"POST",body:JSON.stringify({p_fare_id:fare.id})});await finishSharedMutation("Route fare deleted.");}catch(e){msg(e.message,true);}};
+              const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit";edit.onclick=()=>{$a("sharedFareBoarding").value=fare.boarding_stop_id;$a("sharedFareDropping").value=fare.dropping_stop_id;$a("sharedFareAmount").value=fare.fare;openAdminEditor("sharedFareForm");};
+              const del=document.createElement("button");del.type="button";del.className="row-action danger is-danger";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this route fare for all operators?"))return;try{await req("rpc/app_admin_shared_route_delete_fare",{method:"POST",body:JSON.stringify({p_fare_id:fare.id})});await finishSharedMutation("Route fare deleted.");}catch(e){msg(e.message,true);}};
               actions.append(edit,del);line.appendChild(actions);out.appendChild(line);
             });
           } catch(e){out.textContent="Could not load route fares: "+e.message;}
@@ -11143,7 +11182,7 @@
           fill("sharedStopRoute",sharedRoutes,"route_id",(x)=>x.route_name,"Select route...");
           fill("sharedFareRoute",sharedRouteRoots(),"route_id",(x)=>x.route_name,"Select route...");
           const cards=$a("sharedRoutesList"); if(cards){cards.replaceChildren(); if(!sharedRoutes.length)cards.textContent="No routes yet. Add the first route above.";
-            sharedRouteRoots().forEach((route)=>{const card=document.createElement("div");card.className="shared-route-row";const copy=document.createElement("div");copy.innerHTML="<strong></strong><span></span>";copy.querySelector("strong").textContent=route.route_name+(route.return_route_name?"  ↔  "+route.return_route_name:"");copy.querySelector("span").textContent=(route.stop_count||0)+" stops · "+Number(route.distance_km||0).toFixed(1)+" km · "+Math.floor(Number(route.segment_minutes||0)/60)+" hr "+(Number(route.segment_minutes||0)%60)+" min";card.appendChild(copy);const actions=document.createElement("div");actions.className="shared-route-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Edit route";edit.onclick=()=>{editingSharedRouteId=route.route_id;$a("sharedRouteName").value=route.route_name;$a("sharedRouteForm").querySelector("button[type=submit]").textContent="Save Route";openAdminEditor("sharedRouteForm");};const manage=document.createElement("button");manage.type="button";manage.textContent="Manage stops";manage.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="stops"]')?.click();$a("sharedStopRoute").value=route.route_id;renderSharedStops();$a("sharedRouteStopsCard").scrollIntoView({behavior:"smooth",block:"start"});};const fares=document.createElement("button");fares.type="button";fares.textContent="Manage fares";fares.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="route-fares"]')?.click();$a("sharedFareRoute").value=route.route_id;loadSharedFares();$a("sharedRouteFaresCard").scrollIntoView({behavior:"smooth",block:"start"});};actions.append(edit,manage,fares);if(!route.return_route_id){const ret=document.createElement("button");ret.type="button";ret.textContent="Add return";ret.onclick=async()=>{try{await req("rpc/app_admin_shared_route_create_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await recalculateSharedRouteFares(route.route_id);await finishSharedMutation("Return route added and synced with reversed stops, fares, distance and travel time.");}catch(e){msg(e.message,true);}};actions.appendChild(ret);}else{const removeReturn=document.createElement("button");removeReturn.type="button";removeReturn.className="danger";removeReturn.textContent="Remove return";removeReturn.onclick=async()=>{if(!confirm("Remove this return direction? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await req("rpc/app_admin_shared_route_remove_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await finishSharedMutation("Return direction removed. Existing trips and tickets are preserved.");}catch(e){msg(e.message,true);}};actions.appendChild(removeReturn);}const archive=document.createElement("button");archive.type="button";archive.className="danger";archive.textContent=route.return_route_id?"Archive route pair":"Archive route";archive.onclick=async()=>{if(!confirm(route.return_route_id?"Archive this route and its return direction? They will be hidden from new route choices. Existing trips and tickets will be preserved.":"Archive this route? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await archiveSharedRouteAndReturn(route);}catch(e){msg(e.message,true);}};actions.appendChild(archive);const permanent=document.createElement("button");permanent.type="button";permanent.className="danger";permanent.textContent="Permanently delete";permanent.onclick=async()=>{if(!confirm("Permanently delete this route pair and all linked operator routes, trips, bookings and tickets? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this route and all linked records.')!=="DELETE")return;permanent.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:"app_shared_routes",p_row_id:route.route_id})});await finishSharedMutation("Route pair and its linked records were permanently deleted.");await loadAll();}catch(e){msg(e.message,true);permanent.disabled=false;}};actions.appendChild(permanent);card.appendChild(actions);cards.appendChild(card);});}
+            sharedRouteRoots().forEach((route)=>{const card=document.createElement("div");card.className="shared-route-row";const copy=document.createElement("div");copy.innerHTML="<strong></strong><span></span>";copy.querySelector("strong").textContent=route.route_name+(route.return_route_name?"  ↔  "+route.return_route_name:"");copy.querySelector("span").textContent=(route.stop_count||0)+" stops · "+Number(route.distance_km||0).toFixed(1)+" km · "+Math.floor(Number(route.segment_minutes||0)/60)+" hr "+(Number(route.segment_minutes||0)%60)+" min";card.appendChild(copy);const actions=document.createElement("div");actions.className="shared-route-actions";const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit route";edit.onclick=()=>{editingSharedRouteId=route.route_id;$a("sharedRouteName").value=route.route_name;$a("sharedRouteForm").querySelector("button[type=submit]").textContent="Save Route";openAdminEditor("sharedRouteForm");};const manage=document.createElement("button");manage.type="button";manage.className="row-action is-view";manage.textContent="Manage stops";manage.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="stops"]')?.click();$a("sharedStopRoute").value=route.route_id;renderSharedStops();$a("sharedRouteStopsCard").scrollIntoView({behavior:"smooth",block:"start"});};const fares=document.createElement("button");fares.type="button";fares.className="row-action is-view";fares.textContent="Manage fares";fares.onclick=()=>{document.querySelector('.admin-nav-btn[data-admin-target="route-fares"]')?.click();$a("sharedFareRoute").value=route.route_id;loadSharedFares();$a("sharedRouteFaresCard").scrollIntoView({behavior:"smooth",block:"start"});};actions.append(edit,manage,fares);if(!route.return_route_id){const ret=document.createElement("button");ret.type="button";ret.className="row-action is-positive";ret.textContent="Add return";ret.onclick=async()=>{try{await req("rpc/app_admin_shared_route_create_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await recalculateSharedRouteFares(route.route_id);await finishSharedMutation("Return route added and synced with reversed stops, fares, distance and travel time.");}catch(e){msg(e.message,true);}};actions.appendChild(ret);}else{const removeReturn=document.createElement("button");removeReturn.type="button";removeReturn.className="row-action is-warning";removeReturn.textContent="Remove return";removeReturn.onclick=async()=>{if(!confirm("Remove this return direction? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await req("rpc/app_admin_shared_route_remove_return",{method:"POST",body:JSON.stringify({p_route_id:route.route_id})});await finishSharedMutation("Return direction removed. Existing trips and tickets are preserved.");}catch(e){msg(e.message,true);}};actions.appendChild(removeReturn);}const archive=document.createElement("button");archive.type="button";archive.className="row-action is-warning";archive.textContent=route.return_route_id?"Archive route pair":"Archive route";archive.onclick=async()=>{if(!confirm(route.return_route_id?"Archive this route and its return direction? They will be hidden from new route choices. Existing trips and tickets will be preserved.":"Archive this route? It will be hidden from new route choices. Existing trips and tickets will be preserved."))return;try{await archiveSharedRouteAndReturn(route);}catch(e){msg(e.message,true);}};actions.appendChild(archive);const permanent=document.createElement("button");permanent.type="button";permanent.className="row-action danger is-danger";permanent.textContent="Permanently delete";permanent.onclick=async()=>{if(!confirm("Permanently delete this route pair and all linked operator routes, trips, bookings and tickets? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this route and all linked records.')!=="DELETE")return;permanent.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:"app_shared_routes",p_row_id:route.route_id})});await finishSharedMutation("Route pair and its linked records were permanently deleted.");await loadAll();}catch(e){msg(e.message,true);permanent.disabled=false;}};actions.appendChild(permanent);card.appendChild(actions);cards.appendChild(card);});}
           const stopSelect=$a("sharedStopRoute"),fareSelect=$a("sharedFareRoute");
           if(stopSelect&&!stopSelect.value&&sharedRoutes.length)stopSelect.value=sharedRoutes[0].route_id;
           if(fareSelect&&!fareSelect.value&&sharedRouteRoots().length)fareSelect.value=sharedRouteRoots()[0].route_id;
@@ -11199,9 +11238,9 @@
               if (item.status === "processing") { const busy = document.createElement("span"); busy.textContent = "A review is in progress. If it was interrupted, retry after the review lock expires."; copy.appendChild(busy); }
               card.appendChild(copy);
               const actions = document.createElement("div"); actions.className = "shared-route-actions";
-              const approve = document.createElement("button"); approve.type="button"; approve.textContent="Approve & apply";
+              const approve = document.createElement("button"); approve.type="button"; approve.className="row-action is-positive"; approve.textContent="Approve & apply";
               approve.onclick=()=>reviewOperatorRouteChange(item,"approved");
-              const reject = document.createElement("button"); reject.type="button"; reject.className="danger"; reject.textContent="Reject";
+              const reject = document.createElement("button"); reject.type="button"; reject.className="row-action danger is-danger"; reject.textContent="Reject";
               reject.onclick=()=>reviewOperatorRouteChange(item,"rejected");
               actions.append(approve,reject); card.appendChild(actions); out.appendChild(card);
             });
@@ -11448,7 +11487,7 @@
             if (id === "currentOperators") {
               const view = document.createElement("button");
               view.type = "button";
-              view.className = "row-action";
+              view.className = "row-action is-view";
               view.textContent = "View onboarding";
               view.onclick = async () => {
                 try {
@@ -11505,7 +11544,7 @@
                   if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; content.appendChild(empty); }
                   const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
                   if (rawStatus === "verified") {
-                    const cashfreeVendor = document.createElement("button"); cashfreeVendor.type = "button"; cashfreeVendor.textContent = record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement";
+              const cashfreeVendor = document.createElement("button"); cashfreeVendor.type = "button"; cashfreeVendor.className = "row-action is-view"; cashfreeVendor.textContent = record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement";
                     cashfreeVendor.onclick = async () => {
                       cashfreeVendor.disabled = true; cashfreeVendor.textContent = "Checking Cashfree…";
                       try {
@@ -11519,7 +11558,7 @@
                     };
                     reviewActions.appendChild(cashfreeVendor);
                   }
-                  const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.textContent = "Mark KYC verified";
+                  const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.className = "row-action is-positive"; verifyProfile.textContent = "Mark KYC verified";
                   verifyProfile.onclick = async () => {
                     const requiredFields = ["legal_name", "business_type", "owner_name", "owner_phone", "owner_email", "business_pan", "account_holder", "account_number", "ifsc", "operating_regions", "service_model", "bus_service_types"];
                     const requiredDocs = ["business_pan", "bank_proof"];
@@ -11538,7 +11577,7 @@
                   const fieldList = document.createElement("div"); fieldList.className = "operator-review-field-list";
                   operatorReviewFields.forEach(([key, label]) => { const item = document.createElement("label"), check = document.createElement("input"); check.type = "checkbox"; check.value = key; check.dataset.reviewField = "true"; item.append(check, document.createTextNode(label)); fieldList.appendChild(item); });
                   const noteInput = document.createElement("textarea"); noteInput.className = "operator-review-note-input"; noteInput.placeholder = "Add a short note for the operator"; noteInput.maxLength = 500; noteInput.setAttribute("aria-label", "Review remark");
-                  const submitChanges = document.createElement("button"); submitChanges.type = "button"; submitChanges.className = "danger"; submitChanges.textContent = "Send correction request";
+                  const submitChanges = document.createElement("button"); submitChanges.type = "button"; submitChanges.className = "row-action danger is-danger"; submitChanges.textContent = "Send correction request";
                   submitChanges.onclick = async () => { const fields = [...fieldList.querySelectorAll("input:checked")].map((input) => input.value), note = noteInput.value.trim(); if (!fields.length) { msg("Select at least one field to request a correction.", true); return; } if (!note) { msg("Add a short review remark for the operator.", true); noteInput.focus(); return; } submitChanges.disabled = true; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: "BT_REVIEW_V1:" + JSON.stringify({ fields, note }), updated_at: new Date().toISOString() }) }); msg("Selected corrections and review remark sent to the operator."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not record the review: " + error.message, true); submitChanges.disabled = false; } };
                   requestPanel.append(fieldList, noteInput, submitChanges);
                   reviewActions.append(verifyProfile); content.append(reviewActions, requestPanel);
@@ -11550,6 +11589,7 @@
             const edit = document.createElement("button");
             edit.type = "button";
             edit.className = "row-action";
+            edit.classList.add(id === "currentTripsAdmin" ? "is-view" : "is-edit");
             edit.textContent = id === "currentTripsAdmin" ? "Details" : "Edit";
             edit.onclick = async () => {
               if (id === "currentOperators") {
@@ -11651,6 +11691,7 @@
               const approve = document.createElement("button");
               approve.type = "button";
               approve.className = "row-action";
+              approve.classList.add("is-positive");
               approve.textContent = "Approve & activate";
               approve.onclick = async () => {
                 try {
@@ -11684,7 +11725,7 @@
             }[id];
             const del = document.createElement("button");
             del.type = "button";
-            del.className = "row-action danger";
+            del.className = id === "currentBuses" ? "row-action is-warning" : "row-action danger is-danger";
             del.textContent = id === "currentBuses" ? "Archive" : "Permanently delete";
             del.onclick = async () => {
               const isArchive = id === "currentBuses";
@@ -11718,6 +11759,7 @@
               const permanent = document.createElement("button");
               permanent.type = "button";
               permanent.className = "row-action danger";
+              permanent.classList.add("is-danger");
               permanent.textContent = "Permanently delete";
               permanent.onclick = async () => {
                 if (!confirm("Permanently delete this bus and all linked routes, trips, bookings and tickets? This cannot be undone.")) return;
@@ -12994,8 +13036,8 @@ if (recentContainer) {
           const actionsFor = (row) => {
             const box=document.createElement("div"); box.className="money-row-actions";
             if (row.settlement_status !== "not_linked" && String(row.payment_status).toUpperCase() === "SUCCESS") {
-              const reconcile=document.createElement("button"); reconcile.type="button"; reconcile.textContent="Reconcile"; reconcile.onclick=async()=>{reconcile.disabled=true;try{const result=await moneyCenterCall("reconcile_order",{order_id:row.order_id});moneyCenterMessage(`Cashfree status refreshed for ${row.order_id}: ${moneySettlementLabel(result.status)}.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Reconciliation failed: "+error.message,"error");reconcile.disabled=false;}}; box.appendChild(reconcile);
-              if (["failed","blocked"].includes(row.settlement_status)) { const retry=document.createElement("button"); retry.type="button"; retry.textContent="Retry split"; retry.onclick=async()=>{retry.disabled=true;try{const result=await moneyCenterCall("retry_split",{order_id:row.order_id});moneyCenterMessage(`Settlement retry queued for ${row.order_id}; Cashfree split is attempted after the required wait.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Retry failed: "+error.message,"error");retry.disabled=false;}}; box.appendChild(retry); }
+              const reconcile=document.createElement("button"); reconcile.type="button"; reconcile.className="row-action is-view"; reconcile.textContent="Reconcile"; reconcile.onclick=async()=>{reconcile.disabled=true;try{const result=await moneyCenterCall("reconcile_order",{order_id:row.order_id});moneyCenterMessage(`Cashfree status refreshed for ${row.order_id}: ${moneySettlementLabel(result.status)}.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Reconciliation failed: "+error.message,"error");reconcile.disabled=false;}}; box.appendChild(reconcile);
+              if (["failed","blocked"].includes(row.settlement_status)) { const retry=document.createElement("button"); retry.type="button"; retry.className="row-action is-positive"; retry.textContent="Retry split"; retry.onclick=async()=>{retry.disabled=true;try{const result=await moneyCenterCall("retry_split",{order_id:row.order_id});moneyCenterMessage(`Settlement retry queued for ${row.order_id}; Cashfree split is attempted after the required wait.`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Retry failed: "+error.message,"error");retry.disabled=false;}}; box.appendChild(retry); }
             }
             return box;
           };
@@ -13019,8 +13061,8 @@ if (recentContainer) {
             const scheduleCell=document.createElement("td"),select=document.createElement("select");select.className="money-vendor-schedule";select.setAttribute("aria-label","Settlement schedule for "+vendor.operator_name);
             [[1,"T+1 · 11 AM (default)"],[8,"Instant option 8"],[9,"Instant option 9"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=String(value);option.textContent=label;select.appendChild(option);});select.value=String([1,8,9].includes(Number(vendor.cashfree_schedule_option))?vendor.cashfree_schedule_option:1);scheduleCell.appendChild(select);tr.appendChild(scheduleCell);
             const actionsCell=document.createElement("td"),actions=document.createElement("div");actions.className="money-vendor-actions";
-            const register=document.createElement("button");register.type="button";register.textContent=vendor.cashfree_vendor_id?"Refresh vendor":"Register vendor";register.disabled=vendor.onboarding_status!=="verified";register.onclick=async()=>{register.disabled=true;try{const result=await adminBusRequest("/functions/v1/cashfree-register-operator",{method:"POST",body:JSON.stringify({operator_id:vendor.operator_id})});moneyCenterMessage(`Cashfree vendor ${result.status||"refreshed"} for ${vendor.operator_name}. ${result.released_settlements||0} held settlement(s) released.${result.more_held_settlements?" Refresh again to release the remaining held settlements.":""}`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Vendor action failed: "+error.message,"error");register.disabled=false;}};
-            const save=document.createElement("button");save.type="button";save.textContent="Save schedule";save.disabled=!vendor.cashfree_vendor_id||String(vendor.cashfree_vendor_status).toUpperCase()!=="ACTIVE";save.onclick=async()=>{save.disabled=true;try{await moneyCenterCall("set_schedule",{operator_id:vendor.operator_id,schedule_option:Number(select.value)});moneyCenterMessage("Cashfree settlement frequency updated for "+vendor.operator_name+".","success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Schedule update failed: "+error.message,"error");save.disabled=false;}};
+            const register=document.createElement("button");register.type="button";register.className="row-action is-positive";register.textContent=vendor.cashfree_vendor_id?"Refresh vendor":"Register vendor";register.disabled=vendor.onboarding_status!=="verified";register.onclick=async()=>{register.disabled=true;try{const result=await adminBusRequest("/functions/v1/cashfree-register-operator",{method:"POST",body:JSON.stringify({operator_id:vendor.operator_id})});moneyCenterMessage(`Cashfree vendor ${result.status||"refreshed"} for ${vendor.operator_name}. ${result.released_settlements||0} held settlement(s) released.${result.more_held_settlements?" Refresh again to release the remaining held settlements.":""}`,"success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Vendor action failed: "+error.message,"error");register.disabled=false;}};
+            const save=document.createElement("button");save.type="button";save.className="row-action is-positive";save.textContent="Save schedule";save.disabled=!vendor.cashfree_vendor_id||String(vendor.cashfree_vendor_status).toUpperCase()!=="ACTIVE";save.onclick=async()=>{save.disabled=true;try{await moneyCenterCall("set_schedule",{operator_id:vendor.operator_id,schedule_option:Number(select.value)});moneyCenterMessage("Cashfree settlement frequency updated for "+vendor.operator_name+".","success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Schedule update failed: "+error.message,"error");save.disabled=false;}};
             actions.append(register,save);actionsCell.appendChild(actions);tr.appendChild(actionsCell);body.appendChild(tr);
           });
           if(!(moneyCenterData?.vendors||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No operator onboarding profiles found.";tr.appendChild(td);body.appendChild(tr);}
