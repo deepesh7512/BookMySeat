@@ -5992,6 +5992,7 @@
       #adminPanel .admin-bus-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
       #adminPanel .admin-bus-fields > label,
       #adminPanel .admin-bus-deck-layouts > label { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; gap:5px; margin:0; color:#3b5364; font-size:12px; font-weight:750; }
+      #adminPanel .admin-bus-deck-layouts > label[hidden] { display:none !important; }
       #adminPanel .admin-bus-fields label em { grid-row:1; grid-column:2; align-self:center; padding:2px 6px; border-radius:999px; background:#edf7f6; color:#197c6c; font-size:9px; font-style:normal; font-weight:800; }
       #adminPanel .admin-bus-fields label small { grid-row:1; grid-column:2; align-self:center; color:#8796a2; font-size:10px; font-weight:600; }
       #adminPanel .admin-bus-fields input,
@@ -6002,12 +6003,26 @@
       #adminPanel .admin-bus-seating-heading { margin-bottom:12px; }
       #adminPanel .admin-bus-seating-heading h5 { margin:0 0 3px; color:#29475a; font-size:14px; }
       #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+      #adminPanel .admin-bus-compliance { margin-top:12px; }
+      #adminPanel .admin-bus-document-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+      #adminPanel .admin-bus-document-field { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; min-width:0; margin:0; padding:11px 12px; border:1px solid #e0e8ed; border-radius:9px; background:#fff; color:#3b5364; font-size:12px; font-weight:750; }
+      #adminPanel .admin-bus-document-field em { padding:2px 6px; border-radius:999px; background:#edf7f6; color:#197c6c; font-size:9px; font-style:normal; font-weight:800; }
+      #adminPanel .admin-bus-document-field input { grid-column:1/-1; min-width:0; width:100%; margin:0; padding:6px 0; color:#516879; font-size:11px; }
+      #adminPanel .admin-bus-document-field small { grid-column:1/-1; min-width:0; color:#8393a0; font-size:10px; font-weight:500; overflow-wrap:anywhere; }
+      #adminPanel .admin-bus-existing-documents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin-top:10px; }
+      #adminPanel .admin-bus-existing-documents:empty { display:none; }
+      #adminPanel .admin-bus-existing-document { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:7px 0; border-bottom:1px solid #e6ecef; color:#627889; font-size:11px; }
+      #adminPanel .admin-bus-existing-document button { flex:0 0 auto; padding:4px 9px; border:1px solid #d4e1e6; border-radius:999px; background:#f3f8fa; color:#176875; font-size:10px; font-weight:750; cursor:pointer; }
+      #adminPanel .admin-bus-existing-document button:hover { background:#e8f4f5; }
+      #adminPanel .admin-bus-existing-document span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       #adminPanel .admin-bus-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid #e8eef1; }
       #adminPanel .admin-bus-form-actions .row-action { min-height:36px !important; padding:8px 15px !important; border-radius:999px !important; font-size:12px !important; }
       @media(max-width:680px) {
         #adminPanel .admin-section-view.active.admin-editor-screen form.admin-bus-form.admin-focused-form { margin:12px 0; padding:16px; }
         #adminPanel .admin-bus-fields { grid-template-columns:minmax(0,1fr); }
         #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+        #adminPanel .admin-bus-document-grid,
+        #adminPanel .admin-bus-existing-documents { grid-template-columns:minmax(0,1fr); }
         #adminPanel .admin-bus-form-actions { justify-content:stretch; }
         #adminPanel .admin-bus-form-actions button { flex:1; }
       }
@@ -6765,8 +6780,20 @@
                   <label for="currentBusName">Bus name <em>Required</em>
                     <input id="currentBusName" required maxlength="100" placeholder="e.g. City Express" autocomplete="organization-title" />
                   </label>
-                  <label for="currentBusNumber">Bus registration number <small>Optional</small>
-                    <input id="currentBusNumber" maxlength="20" placeholder="e.g. MP18TB0001" autocomplete="off" />
+                  <label for="currentBusRegisteredOwner">Registered owner name <em>Required</em>
+                    <input id="currentBusRegisteredOwner" required maxlength="120" placeholder="As printed on the RC" autocomplete="name" />
+                  </label>
+                  <label for="currentBusNumber">Registration number (RC) <em>Required</em>
+                    <input id="currentBusNumber" required maxlength="20" placeholder="e.g. MP18TB0001" autocomplete="off" />
+                  </label>
+                  <label for="currentBusManufacturer">Manufacturer <em>Required</em>
+                    <input id="currentBusManufacturer" required maxlength="60" placeholder="e.g. Tata" autocomplete="off" />
+                  </label>
+                  <label for="currentBusModel">Model <em>Required</em>
+                    <input id="currentBusModel" required maxlength="60" placeholder="e.g. Starbus" autocomplete="off" />
+                  </label>
+                  <label for="currentBusManufactureYear">Manufacturing year <em>Required</em>
+                    <input id="currentBusManufactureYear" type="number" min="1980" required inputmode="numeric" placeholder="e.g. 2022" />
                   </label>
                   <label for="currentBusType">Bus type <em>Required</em>
                     <select id="currentBusType" required>
@@ -6798,6 +6825,74 @@
                       </label>
                     </div>
                   </div>
+                </div>
+                <div class="admin-bus-seating admin-bus-compliance">
+                  <div class="admin-bus-seating-heading">
+                    <h5>Registration &amp; validity</h5>
+                    <p>Enter active permit and certificate details. Validity dates must not be expired.</p>
+                  </div>
+                  <div class="admin-bus-fields">
+                    <label for="currentBusPermitNumber">Passenger permit number <em>Required</em>
+                      <input id="currentBusPermitNumber" required maxlength="40" autocomplete="off" placeholder="Permit number" />
+                    </label>
+                    <label for="currentBusPermitExpiry">Permit valid through <em>Required</em>
+                      <input id="currentBusPermitExpiry" type="date" required />
+                    </label>
+                    <label for="currentBusRoadTaxExpiry">Road tax paid through <em>Required</em>
+                      <input id="currentBusRoadTaxExpiry" type="date" required />
+                    </label>
+                    <label for="currentBusInsurancePolicy">Insurance policy number <em>Required</em>
+                      <input id="currentBusInsurancePolicy" required maxlength="60" autocomplete="off" placeholder="Policy number" />
+                    </label>
+                    <label for="currentBusInsuranceExpiry">Insurance valid through <em>Required</em>
+                      <input id="currentBusInsuranceExpiry" type="date" required />
+                    </label>
+                    <label for="currentBusFitnessNumber">Fitness certificate number <em>Required</em>
+                      <input id="currentBusFitnessNumber" required maxlength="50" autocomplete="off" placeholder="Certificate number" />
+                    </label>
+                    <label for="currentBusFitnessExpiry">Fitness certificate valid through <em>Required</em>
+                      <input id="currentBusFitnessExpiry" type="date" required />
+                    </label>
+                    <label for="currentBusPucNumber">PUC certificate number <em>Required</em>
+                      <input id="currentBusPucNumber" required maxlength="50" autocomplete="off" placeholder="Certificate number" />
+                    </label>
+                    <label for="currentBusPucExpiry">PUC valid through <em>Required</em>
+                      <input id="currentBusPucExpiry" type="date" required />
+                    </label>
+                  </div>
+                </div>
+                <div class="admin-bus-seating admin-bus-documents">
+                  <div class="admin-bus-seating-heading">
+                    <h5>Required vehicle documents</h5>
+                    <p>Upload current, readable certificates in PDF, JPG, PNG or WEBP format. Each file can be up to 8 MB.</p>
+                  </div>
+                  <div class="admin-bus-document-grid">
+                    <label for="currentBusRcFile" class="admin-bus-document-field">Registration certificate (RC) <em>Required</em>
+                      <input id="currentBusRcFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="registration_certificate" />
+                      <small data-bus-file-name="registration_certificate">No file selected</small>
+                    </label>
+                    <label for="currentBusPermitFile" class="admin-bus-document-field">Passenger permit <em>Required</em>
+                      <input id="currentBusPermitFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="permit" />
+                      <small data-bus-file-name="permit">No file selected</small>
+                    </label>
+                    <label for="currentBusRoadTaxFile" class="admin-bus-document-field">Road tax receipt / certificate <em>Required</em>
+                      <input id="currentBusRoadTaxFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="road_tax" />
+                      <small data-bus-file-name="road_tax">No file selected</small>
+                    </label>
+                    <label for="currentBusInsuranceFile" class="admin-bus-document-field">Insurance certificate <em>Required</em>
+                      <input id="currentBusInsuranceFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="insurance" />
+                      <small data-bus-file-name="insurance">No file selected</small>
+                    </label>
+                    <label for="currentBusFitnessFile" class="admin-bus-document-field">Fitness certificate <em>Required</em>
+                      <input id="currentBusFitnessFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="fitness" />
+                      <small data-bus-file-name="fitness">No file selected</small>
+                    </label>
+                    <label for="currentBusPucFile" class="admin-bus-document-field">Pollution certificate (PUC) <em>Required</em>
+                      <input id="currentBusPucFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="puc" />
+                      <small data-bus-file-name="puc">No file selected</small>
+                    </label>
+                  </div>
+                  <div id="currentBusDocuments" class="admin-bus-existing-documents" aria-live="polite"></div>
                 </div>
                 <div class="admin-bus-form-actions">
                   <button type="submit" class="row-action is-positive">Add Bus</button>
@@ -11852,13 +11947,29 @@
                 });
               } else if (id === "currentBuses") {
                 editingBusRecordId = x.id;
+                currentBusSavedDocuments = Array.isArray(x.app_bus_documents) ? x.app_bus_documents.map((doc) => ({ ...doc, type:doc.doc_type })) : [];
                 $a("currentBusForm").querySelector(
                   "button[type=submit]",
                 ).textContent = "Update Bus";
                 $a("currentBusOperator").value = x.operator_id || "";
                 $a("currentBusName").value = x.bus_name || "";
                 $a("currentBusNumber").value = x.bus_number || "";
+                $a("currentBusRegisteredOwner").value = x.registered_owner_name || "";
+                $a("currentBusManufacturer").value = x.manufacturer || "";
+                $a("currentBusModel").value = x.model || "";
+                $a("currentBusManufactureYear").value = x.manufacture_year || "";
                 $a("currentBusType").value = x.bus_type === "AC Sleeper" ? "AC Seater + Sleeper" : x.bus_type === "Non AC Sleeper" ? "Non AC Seater + Sleeper" : x.bus_type || "Non AC Seater";
+                $a("currentBusPermitNumber").value = x.permit_number || "";
+                $a("currentBusPermitExpiry").value = x.permit_valid_until || "";
+                $a("currentBusRoadTaxExpiry").value = x.road_tax_valid_until || "";
+                $a("currentBusInsurancePolicy").value = x.insurance_policy_number || "";
+                $a("currentBusInsuranceExpiry").value = x.insurance_valid_until || "";
+                $a("currentBusFitnessNumber").value = x.fitness_certificate_number || "";
+                $a("currentBusFitnessExpiry").value = x.fitness_valid_until || "";
+                $a("currentBusPucNumber").value = x.puc_certificate_number || "";
+                $a("currentBusPucExpiry").value = x.puc_valid_until || "";
+                $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input) => { input.value = ""; const fileName = $a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`); if (fileName) fileName.textContent = "No new file selected"; });
+                renderCurrentBusDocuments();
                 updateAdminBusLayouts();
                 const savedLayout=x.seat_layout||"2x2";
                 if(savedLayout.startsWith("single_deck:")){ $a("currentBusLayout").value="Single Deck"; $a("currentBusLowerLayout").value=savedLayout.split(":")[1]||"2x2"; }
@@ -12022,7 +12133,7 @@
           const queryFor = () => {
             const queries = {
               currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name",
-              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,active&order=bus_name",
+              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,file_name,content_type,size,path,uploaded_at),active&order=bus_name",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
               currentTripsAdmin: "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.desc",
@@ -12109,6 +12220,7 @@
           editingBusRecordId = null,
           editingRouteId = null,
           editingStopId = null;
+        let currentBusSavedDocuments = [];
         let adminLoadPromise = null;
         function loadAll() {
           if (adminLoadPromise) return adminLoadPromise;
@@ -12125,7 +12237,7 @@
                 "app_operators?select=id,operator_name,phone,email,active&order=operator_name&limit=10",
               ),
               req(
-                "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,active&order=bus_name&limit=10",
+                "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,file_name,content_type,size,path,uploaded_at),active&order=bus_name&limit=10",
               ),
               req(
                 "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name&limit=10",
@@ -12690,7 +12802,10 @@ if (recentContainer) {
         const closeAdminEditor = (formId, reset = true) => adminEditors.get(formId)?.close(reset);
         setupAdminEditor("openCurrentBusForm", "currentBusForm", "cancelCurrentBusForm", () => {
           editingBusRecordId = null;
+          currentBusSavedDocuments = [];
           $a("currentBusForm").querySelector('button[type="submit"]').textContent = "Add Bus";
+          renderCurrentBusDocuments();
+          updateAdminBusLayouts();
         });
         setupAdminEditor("openSharedRouteForm", "sharedRouteForm", "sharedRouteCancelEdit", () => {
           editingSharedRouteId = "";
@@ -13074,32 +13189,177 @@ if (recentContainer) {
           $a("currentBusDeckLayouts").hidden=!combo;
           const showUpper=combo&&select.value==="Double Deck";$a("currentBusUpperLayoutLabel").hidden=!showUpper;$a("currentBusUpperLayout").hidden=!showUpper;
         }
+        const currentBusDocumentLabels = {
+          registration_certificate: "Registration certificate (RC)", permit: "Passenger permit", road_tax: "Road tax receipt / certificate",
+          insurance: "Insurance certificate", fitness: "Fitness certificate", puc: "Pollution certificate (PUC)",
+        };
+        function currentBusLocalDate() {
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+        }
+        function renderCurrentBusDocuments() {
+          const container = $a("currentBusDocuments");
+          const form = $a("currentBusForm");
+          if (!container || !form) return;
+          container.replaceChildren();
+          form.querySelectorAll("[data-bus-document]").forEach((input) => {
+            const type = input.dataset.busDocument;
+            const existing = currentBusSavedDocuments.find((doc) => doc.type === type);
+            const name = form.querySelector(`[data-bus-file-name="${type}"]`);
+            if (name && !input.files?.[0]) { name.textContent = existing ? `On file: ${existing.file_name || currentBusDocumentLabels[type]}` : "Required — choose a file"; name.style.color = ""; }
+            if (!existing) return;
+            const row = document.createElement("div"); row.className = "admin-bus-existing-document";
+            const title = document.createElement("span"); title.textContent = `${currentBusDocumentLabels[type] || type}: ${existing.file_name || "Uploaded"}`;
+            const open = document.createElement("button"); open.type = "button"; open.textContent = "View";
+            open.addEventListener("click", async () => {
+              const popup = window.open("about:blank", "_blank");
+              try {
+                const signed = await adminBusRequest("/storage/v1/object/sign/operator-onboarding/" + existing.path.split("/").map(encodeURIComponent).join("/"), { method:"POST", body:JSON.stringify({ expiresIn:3600 }) });
+                const target = signed.signedURL || signed.signedUrl;
+                if (!target) throw new Error("A document link was not returned.");
+                const url = /^https?:\/\//i.test(target) ? target : SUPABASE_URL.replace(/\/$/,"") + target;
+                if (popup) popup.location = url;
+                else { msg("Allow pop-ups to view the private vehicle document.", true); return; }
+              } catch (error) { popup?.close(); msg("Could not open vehicle document: " + error.message, true); }
+            });
+            row.append(title, open); container.appendChild(row);
+          });
+        }
+        function validateCurrentBusForm() {
+          const registration = $a("currentBusNumber");
+          registration.value = registration.value.toUpperCase().replace(/[\s-]/g, "");
+          const standardPlate = /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}$/.test(registration.value);
+          const bharatPlate = /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(registration.value);
+          if (!standardPlate && !bharatPlate) return "Enter a valid vehicle registration number (for example, MP18TB0001).";
+          const year = Number($a("currentBusManufactureYear").value);
+          if (!Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()) return "Enter a valid bus manufacturing year.";
+          const today = currentBusLocalDate();
+          for (const [id, label] of [["currentBusPermitExpiry","Passenger permit"],["currentBusRoadTaxExpiry","Road tax"],["currentBusInsuranceExpiry","Insurance"],["currentBusFitnessExpiry","Fitness certificate"],["currentBusPucExpiry","PUC"]]) {
+            if ($a(id).value < today) return `${label} validity date has expired. Enter a current validity date.`;
+          }
+          for (const input of $a("currentBusForm").querySelectorAll("[data-bus-document]")) {
+            const type = input.dataset.busDocument, file = input.files?.[0];
+            const existing = currentBusSavedDocuments.some((doc) => doc.type === type);
+            if (!file && !existing) return `Upload the required ${currentBusDocumentLabels[type] || "vehicle"} document.`;
+            if (!file) continue;
+            if (file.size > 8 * 1024 * 1024) return `${file.name} exceeds the 8 MB file limit.`;
+            const allowedTypes = ["application/pdf","image/jpeg","image/png","image/webp"];
+            const allowedExtensions = /\.(pdf|jpe?g|png|webp)$/i.test(file.name);
+            if ((file.type && !allowedTypes.includes(file.type)) || (!file.type && !allowedExtensions)) return "Use a PDF, JPG, PNG or WEBP vehicle document.";
+          }
+          return "";
+        }
+        async function uploadCurrentBusDocument(busId, operatorId, input) {
+          const file = input.files?.[0];
+          if (!file) return null;
+          const type = input.dataset.busDocument;
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100) || "document";
+          const path = `${operatorId}/buses/${busId}/${type}/${Date.now()}_${safeName}`;
+          await adminBusRequest("/storage/v1/object/operator-onboarding/" + path.split("/").map(encodeURIComponent).join("/"), { method:"POST", headers:{ "Content-Type":file.type || "application/octet-stream", "x-upsert":"false" }, body:file });
+          return { type, label:currentBusDocumentLabels[type], file_name:file.name, content_type:file.type || "application/octet-stream", size:file.size, path, uploaded_at:new Date().toISOString() };
+        }
+        async function removeCurrentBusObjects(paths) {
+          if (!paths.length) return;
+          try { await adminBusRequest("/storage/v1/object/operator-onboarding", { method:"DELETE", body:JSON.stringify({ prefixes:paths }) }); } catch (error) { console.warn("Could not clean up replaced vehicle documents:", error); }
+        }
+        const currentBusDateMinimum = currentBusLocalDate();
+        ["currentBusPermitExpiry","currentBusRoadTaxExpiry","currentBusInsuranceExpiry","currentBusFitnessExpiry","currentBusPucExpiry"].forEach((id) => { $a(id).min = currentBusDateMinimum; });
+        $a("currentBusManufactureYear").max = String(new Date().getFullYear());
+        $a("currentBusNumber").addEventListener("input", (event) => { event.currentTarget.value = event.currentTarget.value.toUpperCase().replace(/[\s-]/g, ""); });
+        $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input) => input.addEventListener("change", () => {
+          const label = $a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`);
+          const file = input.files?.[0];
+          if (!label) return;
+          if (!file) { renderCurrentBusDocuments(); return; }
+          const allowedTypes = ["application/pdf","image/jpeg","image/png","image/webp"];
+          const allowedExtensions = /\.(pdf|jpe?g|png|webp)$/i.test(file.name);
+          const error = file.size > 8 * 1024 * 1024 ? "File exceeds 8 MB." : ((file.type && !allowedTypes.includes(file.type)) || (!file.type && !allowedExtensions)) ? "Use PDF, JPG, PNG or WEBP." : "";
+          label.textContent = error ? `Invalid: ${error}` : `Selected: ${file.name}`;
+          label.style.color = error ? "#b42332" : "#187344";
+        }));
+        renderCurrentBusDocuments();
         $a("currentBusType").addEventListener("change",updateAdminBusLayouts);$a("currentBusLayout").addEventListener("change",updateAdminBusLayouts); updateAdminBusLayouts();
         bind("currentBusForm", async () => {
+          const validationError = validateCurrentBusForm();
+          if (validationError) throw new Error(validationError);
           const payload = {
             operator_id: $a("currentBusOperator").value,
             bus_name: $a("currentBusName").value.trim(),
-            bus_number: $a("currentBusNumber").value.trim() || null,
+            bus_number: $a("currentBusNumber").value.trim(),
             bus_type: $a("currentBusType").value,
             total_seats: Number($a("currentBusSeats").value),
+            registered_owner_name: $a("currentBusRegisteredOwner").value.trim(),
+            manufacturer: $a("currentBusManufacturer").value.trim(),
+            model: $a("currentBusModel").value.trim(),
+            manufacture_year: Number($a("currentBusManufactureYear").value),
+            permit_number: $a("currentBusPermitNumber").value.trim(),
+            permit_valid_until: $a("currentBusPermitExpiry").value,
+            road_tax_valid_until: $a("currentBusRoadTaxExpiry").value,
+            insurance_policy_number: $a("currentBusInsurancePolicy").value.trim(),
+            insurance_valid_until: $a("currentBusInsuranceExpiry").value,
+            fitness_certificate_number: $a("currentBusFitnessNumber").value.trim(),
+            fitness_valid_until: $a("currentBusFitnessExpiry").value,
+            puc_certificate_number: $a("currentBusPucNumber").value.trim(),
+            puc_valid_until: $a("currentBusPucExpiry").value,
             seat_layout: $a("currentBusType").value.includes("Sleeper")
               ? ($a("currentBusLayout").value === "Double Deck" ? `double_deck:${$a("currentBusLowerLayout").value}:${$a("currentBusUpperLayout").value}` : `single_deck:${$a("currentBusLowerLayout").value}`)
               : $a("currentBusLayout").value,
           };
-          await req(
-            editingBusRecordId
-              ? "app_buses?id=eq." + enc(editingBusRecordId)
-              : "app_buses",
-            {
-              method: editingBusRecordId ? "PATCH" : "POST",
-              body: JSON.stringify(payload),
-            },
-          );
+          let busId = editingBusRecordId;
+          let createdBusId = null;
+          const newlyUploadedPaths = [];
+          const replacedPaths = [];
+          if (!busId) {
+            const inserted = await req("app_buses", { method:"POST", body:JSON.stringify({ ...payload, active:false }) });
+            busId = Array.isArray(inserted) ? inserted[0]?.id : inserted?.id;
+            if (!busId) throw new Error("Bus was added, but its ID was not returned. Reload the bus list before retrying.");
+            createdBusId = busId;
+          }
+          const previousDocuments = [...currentBusSavedDocuments];
+          const savedDocuments = [...currentBusSavedDocuments];
+          const uploadedDocuments = [];
+          try {
+            for (const input of $a("currentBusForm").querySelectorAll("[data-bus-document]")) {
+              const uploaded = await uploadCurrentBusDocument(busId, payload.operator_id, input);
+              if (!uploaded) continue;
+              newlyUploadedPaths.push(uploaded.path);
+              uploadedDocuments.push(uploaded);
+              const oldIndex = savedDocuments.findIndex((doc) => doc.type === uploaded.type);
+              if (oldIndex >= 0) { if (savedDocuments[oldIndex].path) replacedPaths.push(savedDocuments[oldIndex].path); savedDocuments[oldIndex] = uploaded; }
+              else savedDocuments.push(uploaded);
+            }
+            if (uploadedDocuments.length) {
+              const records = uploadedDocuments.map((doc) => ({ bus_id:busId, operator_id:payload.operator_id, doc_type:doc.type, file_name:doc.file_name, content_type:doc.content_type, size:doc.size, path:doc.path, uploaded_at:doc.uploaded_at }));
+              await req("app_bus_documents?on_conflict=bus_id,doc_type", { method:"POST", headers:{ Prefer:"return=representation,resolution=merge-duplicates" }, body:JSON.stringify(records) });
+            }
+            await req("app_buses?id=eq." + enc(busId), { method:"PATCH", body:JSON.stringify(createdBusId ? { ...payload, active:true } : payload) });
+          } catch (error) {
+            let metadataRestored = true;
+            if (createdBusId) {
+              try { await req("app_buses?id=eq." + enc(createdBusId), { method:"DELETE", headers:{ Prefer:"return=minimal" } }); }
+              catch (cleanupError) { metadataRestored = false; console.warn("Could not remove incomplete bus registration:", cleanupError); }
+            } else if (uploadedDocuments.length) {
+              try {
+                for (const uploaded of uploadedDocuments) {
+                  const old = previousDocuments.find((doc) => doc.type === uploaded.type);
+                  const filter = "bus_id=eq." + enc(busId) + "&doc_type=eq." + enc(uploaded.type);
+                  if (old) {
+                    await req("app_bus_documents?on_conflict=bus_id,doc_type", { method:"POST", headers:{ Prefer:"return=minimal,resolution=merge-duplicates" }, body:JSON.stringify([{ bus_id:busId, operator_id:old.operator_id || payload.operator_id, doc_type:uploaded.type, file_name:old.file_name, content_type:old.content_type, size:old.size, path:old.path, uploaded_at:old.uploaded_at }]) });
+                  } else await req("app_bus_documents?" + filter, { method:"DELETE", headers:{ Prefer:"return=minimal" } });
+                }
+              } catch (cleanupError) { metadataRestored = false; console.warn("Could not roll back vehicle document metadata:", cleanupError); }
+            }
+            if (metadataRestored) await removeCurrentBusObjects(newlyUploadedPaths);
+            throw error;
+          }
+          await removeCurrentBusObjects(replacedPaths);
+          currentBusSavedDocuments = savedDocuments;
           editingBusRecordId = null;
           $a("currentBusForm").querySelector(
             "button[type=submit]",
           ).textContent = "Add Bus";
-          msg("Bus saved.");
+          renderCurrentBusDocuments();
+          msg("Bus registration saved with its vehicle documents.");
         });
         bind("currentRouteForm", async () => {
           const payload = {
