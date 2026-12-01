@@ -5763,6 +5763,31 @@
       #adminPanel .shared-route-actions button:hover,
       #adminPanel .money-row-actions button:hover,
       #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
+      #adminPanel .admin-section-view.active .admin-card,
+      #adminPanel .admin-section-view.active .operator-onboarding-card {
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      #adminPanel .admin-section-view.active .admin-card { padding:0 !important; }
+      #adminPanel .admin-section-view.active .admin-editor-ancestor {
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        padding:0 !important;
+      }
+      #adminPanel .admin-section-view.active.admin-editor-screen form.admin-focused-form {
+        max-width:none;
+        width:100%;
+        margin:0;
+        padding:0;
+        border:0;
+        border-radius:0;
+        background:transparent;
+        box-shadow:none;
+      }
       #adminPanel form button,
       #adminPanel .operator-onboarding-actions button,
       #adminPanel .promo-admin-actions button,
@@ -12460,10 +12485,41 @@ if (recentContainer) {
         const setupAdminEditor = (triggerId, formId, cancelId, onCancel) => {
           const trigger = $a(triggerId), form = $a(formId), cancel = $a(cancelId);
           if (!trigger || !form || !cancel) return;
-          const open = () => { form.hidden = false; trigger.hidden = true; form.scrollIntoView({ behavior: "smooth", block: "center" }); };
+          const section = form.closest(".admin-section-view");
+          let focusedScreenSnapshot = null;
+          const open = () => {
+            form.hidden = false;
+            if (section && !focusedScreenSnapshot) {
+              const editorHeading = form.closest(".promo-admin-grid")?.previousElementSibling;
+              const keep = (node) => node === form || form.contains(node) || node.contains(form) || (node.parentElement === section && node.matches("h3")) || node === editorHeading || editorHeading?.contains(node);
+              const snapshot = [];
+              section.querySelectorAll("*").forEach((node) => {
+                if (keep(node)) return;
+                snapshot.push([node, node.hidden]);
+                node.hidden = true;
+              });
+              let ancestor = form.parentElement;
+              while (ancestor && ancestor !== section) {
+                ancestor.classList.add("admin-editor-ancestor");
+                ancestor = ancestor.parentElement;
+              }
+              section.classList.add("admin-editor-screen");
+              form.classList.add("admin-focused-form");
+              focusedScreenSnapshot = snapshot;
+            }
+            trigger.hidden = true;
+            form.scrollIntoView({ behavior: "smooth", block: "center" });
+          };
           const close = (reset = true) => {
             if (reset) form.reset();
             form.hidden = true;
+            if (focusedScreenSnapshot) {
+              focusedScreenSnapshot.forEach(([node, wasHidden]) => { node.hidden = wasHidden; });
+              focusedScreenSnapshot = null;
+              section.classList.remove("admin-editor-screen");
+              form.classList.remove("admin-focused-form");
+              section.querySelectorAll(".admin-editor-ancestor").forEach((node) => node.classList.remove("admin-editor-ancestor"));
+            }
             trigger.hidden = false;
             if (onCancel) onCancel();
           };
