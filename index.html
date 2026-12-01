@@ -12021,6 +12021,7 @@ if (recentContainer) {
           submit.disabled = true;
           const wasNewOperator = !editingOperatorId;
           const currentPayload = { operator_name: $a("currentOperatorName").value.trim(), phone: $a("currentOperatorPhone").value.trim(), email: $a("currentOperatorEmail").value.trim() };
+          if (wasNewOperator && !currentPayload.operator_name) { msg("Enter the operator/display name before saving.", true); $a("currentOperatorName").focus(); submit.disabled = false; return; }
           const payload = wasNewOperator ? { ...currentPayload } : {};
           if (!wasNewOperator) {
             if (operatorCorrectionFields === null || operatorCorrectionFields.has("operator_name")) payload.operator_name = currentPayload.operator_name;
@@ -12030,8 +12031,9 @@ if (recentContainer) {
           if (wasNewOperator) payload.active = false;
           try {
             let operatorId = editingOperatorId;
-            if (operatorId && Object.keys(payload).length) await req("app_operators?id=eq." + enc(operatorId), { method: "PATCH", body: JSON.stringify(payload) });
-            else {
+            if (operatorId) {
+              if (Object.keys(payload).length) await req("app_operators?id=eq." + enc(operatorId), { method: "PATCH", body: JSON.stringify(payload) });
+            } else {
               const inserted = await req("app_operators", { method: "POST", body: JSON.stringify(payload) });
               operatorId = Array.isArray(inserted) ? inserted[0]?.id : inserted?.id;
               if (!operatorId) throw new Error("Operator record was saved but its ID was not returned. Reload the list before retrying.");
