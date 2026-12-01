@@ -4590,65 +4590,123 @@
       .admin-message-popup {
         position: fixed;
         z-index: 12000;
-        top: calc(env(safe-area-inset-top, 0px) + 18px);
-        right: calc(env(safe-area-inset-right, 0px) + 16px);
-        width: min(430px, calc(100vw - 32px));
+        right: calc(env(safe-area-inset-right, 0px) + 18px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+        width: min(430px, calc(100vw - 36px));
         box-sizing: border-box;
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        padding: 14px 14px 14px 16px;
-        border: 1px solid #bbf7d0;
-        border-radius: 16px;
-        background: #f0fdf4;
-        color: #14532d;
-        box-shadow: 0 18px 50px rgba(15,23,42,.2);
-        font-size: 14px;
+        display: grid;
+        grid-template-columns: 30px minmax(0,1fr) 28px;
+        align-items: center;
+        gap: 10px;
+        overflow: hidden;
+        padding: 12px 12px 15px;
+        border: 1px solid #d6e4e8;
+        border-left: 4px solid #0b8292;
+        border-radius: 14px;
+        background: #fff;
+        color: #183246;
+        box-shadow: 0 12px 34px rgba(20,43,60,.2);
+        font-size: 13px;
+        font-weight: 550;
         line-height: 1.45;
         opacity: 0;
-        transform: translateY(-10px);
-        transition: opacity .18s ease, transform .18s ease;
+        transform: translateY(12px);
+        transition: opacity .2s ease, transform .2s ease;
       }
       .admin-message-popup.visible { opacity: 1; transform: translateY(0); }
-      .admin-message-popup.error { border-color: #fecaca; background: #fff1f2; color: #991b1b; }
-      .admin-message-popup .popup-mark { flex: 0 0 auto; font-weight: 800; }
-      .admin-message-popup .popup-text { flex: 1 1 auto; overflow-wrap: anywhere; }
-      .admin-message-popup button {
-        flex: 0 0 auto;
-        border: 0;
-        padding: 0 2px;
-        background: transparent;
-        color: inherit;
-        font-size: 22px;
-        line-height: 1;
-        cursor: pointer;
+      .admin-message-popup::after,
+      .booking-popup-message::after {
+        content:"";
+        position:absolute;
+        right:0;
+        bottom:0;
+        left:0;
+        height:3px;
+        background:#0b8292;
+        transform:scaleX(1);
+        transform-origin:left center;
       }
+      .admin-message-popup.visible::after { animation: portal-toast-progress 4.8s linear forwards; }
+      .admin-message-popup.error { border-color:#f0c9c8; border-left-color:#c34242; color:#742b2d; }
+      .admin-message-popup.error::after { background:#c34242; }
+      .admin-message-popup .popup-mark,
+      .booking-popup-message .popup-mark {
+        display:grid;
+        place-items:center;
+        width:28px;
+        height:28px;
+        border-radius:50%;
+        background:#e6f5f5;
+        color:#08788a;
+        font-size:14px;
+        font-weight:850;
+      }
+      .admin-message-popup.error .popup-mark,
+      .booking-popup-message.error .popup-mark { background:#fde9e8; color:#b23a3a; }
+      .admin-message-popup .popup-text,
+      .booking-popup-message .popup-copy { min-width:0; overflow-wrap:anywhere; }
+      .admin-message-popup button,
+      .booking-popup-message button {
+        display:grid;
+        place-items:center;
+        width:28px;
+        height:28px;
+        padding:0;
+        border:0;
+        border-radius:7px;
+        background:transparent;
+        color:#778b99;
+        font-size:20px;
+        line-height:1;
+        cursor:pointer;
+      }
+      .admin-message-popup button:hover,
+      .booking-popup-message button:hover { background:#f0f5f7; color:#183246; }
+      .admin-message-popup button:focus-visible,
+      .booking-popup-message button:focus-visible { outline:2px solid #0b8292; outline-offset:2px; }
       .booking-popup-message {
         position: fixed;
         z-index: 20000;
-        top: calc(env(safe-area-inset-top, 0px) + 12px);
-        left: 50%;
-        width: min(460px, calc(100vw - 28px));
+        right: calc(env(safe-area-inset-right, 0px) + 18px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+        width: min(430px, calc(100vw - 36px));
         box-sizing: border-box;
-        display: flex;
-        align-items: flex-start;
+        display: grid;
+        grid-template-columns: 30px minmax(0,1fr) 28px;
+        align-items: center;
         gap: 10px;
-        padding: 13px 15px;
-        border: 1px solid #bfdbfe;
+        overflow: hidden;
+        padding: 12px 12px 15px;
+        border: 1px solid #d6e4e8;
+        border-left: 4px solid #0b8292;
         border-radius: 14px;
-        background: #eff6ff;
-        color: #1e3a5f;
-        box-shadow: 0 12px 36px rgba(15, 23, 42, .2);
-        font-size: 14px;
+        background: #fff;
+        color: #183246;
+        box-shadow: 0 12px 34px rgba(20,43,60,.2);
+        font-size: 13px;
+        font-weight: 550;
         line-height: 1.45;
         opacity: 0;
-        transform: translate(-50%, -10px);
-        transition: opacity .18s ease, transform .18s ease;
+        transform: translateY(12px);
+        transition: opacity .2s ease, transform .2s ease;
       }
-      .booking-popup-message.visible { opacity: 1; transform: translate(-50%, 0); }
-      .booking-popup-message.error { border-color: #fecaca; background: #fff1f2; color: #991b1b; }
-      .booking-popup-message .popup-mark { flex: 0 0 auto; font-weight: 800; }
-      .booking-popup-message .popup-copy { overflow-wrap: anywhere; }
+      .booking-popup-message.visible { opacity: 1; transform: translateY(0); }
+      .booking-popup-message.visible::after { animation: portal-toast-progress 4.2s linear forwards; }
+      .booking-popup-message.error { border-color:#f0c9c8; border-left-color:#c34242; color:#742b2d; }
+      .booking-popup-message.error::after { background:#c34242; }
+      @keyframes portal-toast-progress { to { transform:scaleX(0); } }
+      @media (max-width:600px) {
+        .admin-message-popup,.booking-popup-message {
+          right:calc(env(safe-area-inset-right, 0px) + 10px);
+          bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);
+          width:calc(100vw - 20px);
+          border-radius:12px;
+        }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        .admin-message-popup,.booking-popup-message { transition:none; }
+        .admin-message-popup.visible::after,.booking-popup-message.visible::after { animation:none; }
+      }
       #adminOverviewPnrCard {
         margin: 0 !important;
         padding: 20px 22px !important;
@@ -11406,6 +11464,7 @@
           popup.querySelector(".popup-mark").textContent = bad ? "!" : "✓";
           popup.querySelector(".popup-text").textContent = text;
           popup.setAttribute("role", bad ? "alert" : "status");
+          popup.setAttribute("aria-live", bad ? "assertive" : "polite");
           popup.classList.add("visible");
           window.clearTimeout(adminPopupTimer);
           adminPopupTimer = window.setTimeout(() => popup.classList.remove("visible"), 4800);
@@ -14076,20 +14135,30 @@ if (recentContainer) {
           const popup = document.createElement("div");
           popup.className = "booking-popup-message" + (isError ? " error" : "");
           popup.setAttribute("role", isError ? "alert" : "status");
-          popup.setAttribute("aria-live", "polite");
+          popup.setAttribute("aria-live", isError ? "assertive" : "polite");
           const mark = document.createElement("span");
           mark.className = "popup-mark";
           mark.textContent = isError ? "!" : "✓";
           const copy = document.createElement("span");
           copy.className = "popup-copy";
           copy.textContent = message;
-          popup.append(mark, copy);
+          const close = document.createElement("button");
+          close.type = "button";
+          close.className = "popup-dismiss";
+          close.setAttribute("aria-label", "Dismiss message");
+          close.textContent = "×";
+          close.addEventListener("click", () => {
+            if (bookingPopupTimer) clearTimeout(bookingPopupTimer);
+            popup.classList.remove("visible");
+            setTimeout(() => popup.remove(), 200);
+          });
+          popup.append(mark, copy, close);
           document.body.appendChild(popup);
           requestAnimationFrame(() => popup.classList.add("visible"));
           bookingPopupTimer = setTimeout(() => {
             popup.classList.remove("visible");
             setTimeout(() => popup.remove(), 200);
-          }, 2000);
+          }, 4200);
         }
         const esc = (v) => encodeURIComponent(String(v));
         const stopTime = (stop, field) => stop?.[field] || "—";
