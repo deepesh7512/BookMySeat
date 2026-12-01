@@ -5536,6 +5536,187 @@
         *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
       }
 
+      /* Navigation and title-bar alignment fixes */
+      header.site-header { min-height:68px; }
+      .site-header-inner { min-height:44px; }
+      header.site-header nav button,header.site-header nav .site-legal-link {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:40px !important;
+        padding:8px 14px !important;
+        border-radius:10px !important;
+        font-size:13px !important;
+        line-height:1.15;
+      }
+      #adminPanel .admin-panel-header-card {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:20px;
+        min-height:98px;
+        padding:20px 24px;
+      }
+      #adminPanel .admin-panel-heading-content { order:1; flex:1 1 auto; min-width:0; }
+      #adminPanel .admin-header-actions {
+        order:2;
+        display:flex;
+        align-items:center;
+        justify-content:flex-end;
+        flex:0 0 auto;
+        width:auto;
+        margin:0 !important;
+      }
+      #adminPanel .admin-panel-heading-content h2 { margin:2px 0 3px; font-size:clamp(22px,2.2vw,29px); line-height:1.2; }
+      #adminPanel .admin-panel-heading-content p { margin:0; font-size:14px; line-height:1.45; }
+      #adminPanel .admin-nav-group {
+        display:block;
+        margin:10px 0 0;
+        padding-top:7px;
+        border-top:1px solid #ffffff1f;
+      }
+      #adminPanel .admin-nav-group > summary {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        min-height:31px;
+        padding:4px 9px;
+        color:#9db9c5;
+        font-size:11px;
+        font-weight:800;
+        letter-spacing:.075em;
+        line-height:1.25;
+        text-transform:uppercase;
+        list-style:none;
+        cursor:pointer;
+      }
+      #adminPanel .admin-nav-group > summary::-webkit-details-marker { display:none; }
+      #adminPanel .admin-nav-group > summary::after { content:"+"; color:#9db9c5; font-size:15px; }
+      #adminPanel .admin-nav-group[open] > summary::after { content:"−"; }
+      #adminPanel .admin-nav-group-items {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        gap:3px;
+        padding:3px 0 0;
+      }
+      #adminPanel .admin-nav-group:not([open]) > .admin-nav-group-items { display:none; }
+      #adminPanel .admin-sidebar-title {
+        margin:0 2px 4px;
+        padding:7px 9px 13px;
+        border-bottom:1px solid #ffffff26;
+        color:#fff;
+        font-size:15px;
+        letter-spacing:.04em;
+      }
+      #adminPanel .admin-sidebar-title small { color:#a9c2cc; font-size:10px !important; letter-spacing:.12em; }
+      #adminPanel .admin-nav-btn {
+        display:flex;
+        align-items:center;
+        justify-content:flex-start !important;
+        width:100%;
+        min-width:0;
+        min-height:40px !important;
+        margin:1px 0;
+        padding:8px 10px !important;
+        border:1px solid transparent;
+        border-radius:9px !important;
+        background:transparent !important;
+        color:#d0e0e6;
+        box-shadow:none !important;
+        font-size:13px !important;
+        font-weight:620;
+        line-height:1.3;
+        text-align:left;
+        white-space:normal;
+      }
+      #adminPanel .admin-nav-btn:hover { border-color:#ffffff15; background:#ffffff0d !important; color:#fff; }
+      #adminPanel .admin-nav-btn.active { border-color:#36a6ae55; background:#0c7184 !important; color:#fff; box-shadow:inset 3px 0 #7ed4d1 !important; }
+      #adminPanel .admin-layout { grid-template-columns:250px minmax(0,1fr); gap:17px; align-items:start; }
+      #adminPanel .admin-sidebar {
+        position:sticky;
+        top:82px;
+        display:block;
+        max-height:calc(100vh - 100px);
+        overflow-y:auto;
+        padding:13px 10px;
+        border-radius:14px;
+        scrollbar-width:thin;
+        scrollbar-color:#688391 transparent;
+      }
+      #adminPanel .admin-content { min-width:0; }
+      #adminPanel .admin-section-view.active { min-width:0; padding:clamp(18px,2vw,28px); }
+      #adminPanel .money-center-tabs {
+        display:flex;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:5px;
+        margin:0 0 16px;
+        padding:5px;
+        border:1px solid #dce6ec;
+        border-radius:11px;
+        background:#f2f6f8;
+      }
+      #adminPanel .money-center-tabs button {
+        flex:0 0 auto;
+        min-height:36px !important;
+        margin:0;
+        padding:7px 12px !important;
+        border:1px solid transparent !important;
+        border-radius:8px !important;
+        background:transparent !important;
+        color:#506879;
+        box-shadow:none !important;
+        font-size:12px !important;
+        font-weight:700;
+        white-space:nowrap;
+      }
+      #adminPanel .money-center-tabs button:hover { background:#e4f0f2 !important; color:#075d70; }
+      #adminPanel .money-center-tabs button.is-active {
+        border-color:#d6e5e9 !important;
+        background:#fff !important;
+        color:#0c7184;
+        box-shadow:0 1px 4px rgba(22,51,69,.1) !important;
+      }
+      @media (max-width:900px) {
+        #adminPanel .admin-layout { grid-template-columns:220px minmax(0,1fr); gap:12px; }
+        #adminPanel .admin-sidebar { top:78px; }
+      }
+      @media (max-width:760px) {
+        header.site-header { position:relative; min-height:0; padding:11px 14px; }
+        .site-header-inner { min-height:0; align-items:stretch; gap:11px; }
+        header.site-header nav {
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          width:100%;
+          gap:6px;
+        }
+        header.site-header nav button,header.site-header nav .site-legal-link {
+          width:100%;
+          min-width:0;
+          min-height:39px !important;
+          padding:7px 9px !important;
+          font-size:12px !important;
+          white-space:normal;
+        }
+        #adminPanel .admin-panel-header-card { align-items:flex-start; gap:12px; min-height:0; padding:16px; }
+        #adminPanel .admin-header-actions { padding-top:2px; }
+        #adminPanel .admin-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+        #adminPanel .admin-sidebar { position:relative; top:auto; max-height:none; padding:10px; overflow:visible; }
+        #adminPanel .admin-sidebar-title { display:block !important; grid-column:1/-1; }
+        #adminPanel .admin-nav-group { margin-top:5px; padding-top:3px; }
+        #adminPanel .admin-nav-group > summary { min-height:36px; font-size:11px; }
+        #adminPanel .admin-nav-group-items { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:5px 0; }
+        #adminPanel .admin-nav-btn { min-height:38px !important; padding:7px 8px !important; font-size:12px !important; }
+        #adminPanel .money-center-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+      }
+      @media (max-width:420px) {
+        #adminPanel .admin-panel-header-card { padding:13px; }
+        #adminPanel .admin-panel-heading-content h2 { font-size:21px; }
+        #adminPanel .admin-panel-heading-content p { font-size:12px; }
+        #adminPanel .admin-header-actions #adminLogoutBtn { width:40px; min-width:40px; height:40px; min-height:40px; }
+        #adminPanel .admin-nav-group-items { grid-template-columns:minmax(0,1fr); }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
