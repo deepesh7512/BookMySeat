@@ -5980,6 +5980,38 @@
         #adminPanel .admin-backup-restore-actions { min-height:34px; }
       }
 
+      #adminPanel .admin-section-view.active.admin-editor-screen form.admin-bus-form.admin-focused-form {
+        width:min(100%, 920px); max-width:920px; margin:18px auto; padding:22px;
+        border:1px solid #dce6eb; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(27,57,76,.07);
+      }
+      #adminPanel .admin-bus-form-heading { margin:0 0 18px; padding-bottom:14px; border-bottom:1px solid #e8eef1; }
+      #adminPanel .admin-bus-form-heading > span { color:#087d87; font-size:10px; font-weight:850; letter-spacing:.12em; }
+      #adminPanel .admin-bus-form-heading h4 { margin:4px 0; color:#1f3b4d; font-size:20px; }
+      #adminPanel .admin-bus-form-heading p,
+      #adminPanel .admin-bus-seating-heading p { margin:0; color:#728494; font-size:12px; line-height:1.5; }
+      #adminPanel .admin-bus-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+      #adminPanel .admin-bus-fields > label,
+      #adminPanel .admin-bus-deck-layouts > label { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; gap:5px; margin:0; color:#3b5364; font-size:12px; font-weight:750; }
+      #adminPanel .admin-bus-fields label em { grid-row:1; grid-column:2; align-self:center; padding:2px 6px; border-radius:999px; background:#edf7f6; color:#197c6c; font-size:9px; font-style:normal; font-weight:800; }
+      #adminPanel .admin-bus-fields label small { grid-row:1; grid-column:2; align-self:center; color:#8796a2; font-size:10px; font-weight:600; }
+      #adminPanel .admin-bus-fields input,
+      #adminPanel .admin-bus-fields select { grid-column:1/-1; width:100%; min-height:38px; box-sizing:border-box; margin:0; padding:8px 10px; border:1px solid #d6e0e6; border-radius:8px; background:#fff; color:#243e50; font:inherit; font-size:12px; }
+      #adminPanel .admin-bus-fields input:focus,
+      #adminPanel .admin-bus-fields select:focus { border-color:#168c96; outline:3px solid rgba(22,140,150,.12); }
+      #adminPanel .admin-bus-seating { margin-top:18px; padding:14px; border:1px solid #e2e9ed; border-radius:11px; background:#f8fafb; }
+      #adminPanel .admin-bus-seating-heading { margin-bottom:12px; }
+      #adminPanel .admin-bus-seating-heading h5 { margin:0 0 3px; color:#29475a; font-size:14px; }
+      #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+      #adminPanel .admin-bus-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid #e8eef1; }
+      #adminPanel .admin-bus-form-actions .row-action { min-height:36px !important; padding:8px 15px !important; border-radius:999px !important; font-size:12px !important; }
+      @media(max-width:680px) {
+        #adminPanel .admin-section-view.active.admin-editor-screen form.admin-bus-form.admin-focused-form { margin:12px 0; padding:16px; }
+        #adminPanel .admin-bus-fields { grid-template-columns:minmax(0,1fr); }
+        #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+        #adminPanel .admin-bus-form-actions { justify-content:stretch; }
+        #adminPanel .admin-bus-form-actions button { flex:1; }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
@@ -6720,34 +6752,57 @@
             <div class="admin-section-view" data-admin-view="buses">
               <h3>Buses</h3>
               <button id="openCurrentBusForm" type="button" class="row-action is-positive admin-form-trigger">Add bus</button>
-              <form id="currentBusForm" hidden>
-                <label>Operator</label
-                ><select id="currentBusOperator" required></select>
-                <label>Bus Name</label><input id="currentBusName" required />
-                <label>Bus Number</label><input id="currentBusNumber" />
-                <label>Bus Type</label
-                ><select id="currentBusType">
-                  <option>Non AC Seater</option>
-                  <option>Non AC Seater + Sleeper</option>
-                  <option>AC Seater</option>
-                  <option>AC Seater + Sleeper</option>
-                </select>
-                <label>Seat layout</label><select id="currentBusLayout"></select>
-                <div id="currentBusDeckLayouts" hidden>
-                  <label>Lower deck layout</label><select id="currentBusLowerLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
-                  <label id="currentBusUpperLayoutLabel">Upper deck layout</label><select id="currentBusUpperLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+              <form id="currentBusForm" class="admin-bus-form" hidden>
+                <div class="admin-bus-form-heading">
+                  <span>FLEET DETAILS</span>
+                  <h4>Bus information</h4>
+                  <p>Assign an active operator and configure the bus seating before saving.</p>
                 </div>
-                <label>Total Seats</label
-                ><input
-                  id="currentBusSeats"
-                  type="number"
-                  min="1"
-                  max="100"
-                  value="40"
-                  required
-                />
-                <button type="submit">Add Bus</button>
-                <button id="cancelCurrentBusForm" type="button">Cancel</button>
+                <div class="admin-bus-fields">
+                  <label for="currentBusOperator">Operator <em>Required</em>
+                    <select id="currentBusOperator" required></select>
+                  </label>
+                  <label for="currentBusName">Bus name <em>Required</em>
+                    <input id="currentBusName" required maxlength="100" placeholder="e.g. City Express" autocomplete="organization-title" />
+                  </label>
+                  <label for="currentBusNumber">Bus registration number <small>Optional</small>
+                    <input id="currentBusNumber" maxlength="20" placeholder="e.g. MP18TB0001" autocomplete="off" />
+                  </label>
+                  <label for="currentBusType">Bus type <em>Required</em>
+                    <select id="currentBusType" required>
+                      <option>Non AC Seater</option>
+                      <option>Non AC Seater + Sleeper</option>
+                      <option>AC Seater</option>
+                      <option>AC Seater + Sleeper</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="admin-bus-seating">
+                  <div class="admin-bus-seating-heading">
+                    <h5>Seating configuration</h5>
+                    <p>Seat layout options adjust automatically for sleeper buses.</p>
+                  </div>
+                  <div class="admin-bus-fields admin-bus-seat-fields">
+                    <label for="currentBusLayout">Seat layout <em>Required</em>
+                      <select id="currentBusLayout" required></select>
+                    </label>
+                    <label for="currentBusSeats">Total seats <em>Required</em>
+                      <input id="currentBusSeats" type="number" min="1" max="100" value="40" required inputmode="numeric" />
+                    </label>
+                    <div id="currentBusDeckLayouts" class="admin-bus-deck-layouts" hidden>
+                      <label for="currentBusLowerLayout">Lower deck layout
+                        <select id="currentBusLowerLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                      </label>
+                      <label id="currentBusUpperLayoutLabel" for="currentBusUpperLayout">Upper deck layout
+                        <select id="currentBusUpperLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-bus-form-actions">
+                  <button type="submit" class="row-action is-positive">Add Bus</button>
+                  <button id="cancelCurrentBusForm" type="button" class="row-action">Cancel</button>
+                </div>
               </form>
               <div id="currentBuses"></div>
             </div>
