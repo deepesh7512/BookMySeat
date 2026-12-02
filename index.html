@@ -12092,6 +12092,29 @@
           } catch (error) { msg("Could not save fare matrix: " + error.message, true); }
           finally { button.disabled = false; }
         });
+        function openBusOnboardingReview(bus) {
+          const dialog = document.createElement("dialog");
+          dialog.style.cssText = "width:min(900px,94vw);max-height:88vh;overflow:auto;border:1px solid #dce5f0;border-radius:14px;padding:20px;color:#1e2a3d";
+          const heading=document.createElement("h2"); heading.textContent=`${bus.bus_name || "Bus"} · Onboarding review`; dialog.appendChild(heading);
+          const fields=[["Operator",operators.find((item)=>item.id===bus.operator_id)?.operator_name||"—"],["Bus name",bus.bus_name],["Registered owner",bus.registered_owner_name],["Registration number (RC)",bus.bus_number],["Manufacturer",bus.manufacturer],["Model",bus.model],["Manufacturing year",bus.manufacture_year],["Bus type",bus.bus_type],["Seat layout",bus.seat_layout],["Total seats",bus.total_seats],["Passenger permit",bus.permit_number],["Permit valid through",bus.permit_valid_until],["Road tax paid through",bus.road_tax_valid_until],["Insurance policy",bus.insurance_policy_number],["Insurance valid through",bus.insurance_valid_until],["Fitness certificate",bus.fitness_certificate_number],["Fitness valid through",bus.fitness_valid_until],["PUC certificate",bus.puc_certificate_number],["PUC valid through",bus.puc_valid_until]];
+          const grid=document.createElement("dl"); grid.className="operator-onboarding-detail-grid";
+          for(const [label,value] of fields){const item=document.createElement("div");item.className="operator-onboarding-detail-item";const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value==null||value===""?"Not provided":String(value);item.append(dt,dd);grid.appendChild(item);} dialog.appendChild(grid);
+          const docsHeading=document.createElement("h3");docsHeading.textContent="Vehicle documents";dialog.appendChild(docsHeading);
+          const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[])){docs.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));}if(!(bus.app_bus_documents||[]).length)docs.textContent="No vehicle documents uploaded.";dialog.appendChild(docs);
+          const reviewHeading=document.createElement("h3");reviewHeading.textContent="Request corrections";dialog.appendChild(reviewHeading);
+          const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";
+          const keys=[["bus_name","Bus name"],["registered_owner_name","Registered owner name"],["bus_number","RC registration number"],["manufacturer","Manufacturer"],["model","Model"],["manufacture_year","Manufacturing year"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["permit_number","Passenger permit"],["permit_valid_until","Permit expiry"],["road_tax_valid_until","Road tax expiry"],["insurance_policy_number","Insurance policy"],["insurance_valid_until","Insurance expiry"],["fitness_certificate_number","Fitness certificate"],["fitness_valid_until","Fitness expiry"],["puc_certificate_number","PUC certificate"],["puc_valid_until","PUC expiry"],["registration_certificate","RC document"],["permit_document","Permit document"],["road_tax_document","Road tax document"],["insurance_document","Insurance document"],["fitness_document","Fitness document"],["puc_document","PUC document"]];
+          for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;item.append(check,document.createTextNode(label));fieldList.appendChild(item);}dialog.appendChild(fieldList);
+          const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;dialog.appendChild(note);
+          const actions=document.createElement("div");actions.className="operator-onboarding-actions";
+          const close=document.createElement("button");close.type="button";close.textContent="Close";close.onclick=()=>dialog.close();
+          const corrections=document.createElement("button");corrections.type="button";corrections.textContent="Request changes";
+          corrections.onclick=async()=>{const selected=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!selected.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields:selected,note:remark})})});dialog.close();dialog.remove();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
+          const approve=document.createElement("button");approve.type="button";approve.className="row-action is-positive";approve.textContent="Approve bus";
+          approve.onclick=async()=>{if(!confirm("Approve this bus onboarding and activate the bus?"))return;approve.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});dialog.close();dialog.remove();msg("Bus approved and activated.");await loadAll();}catch(error){msg("Could not approve bus: "+error.message,true);approve.disabled=false;}};
+          actions.append(close,corrections,approve);dialog.appendChild(actions);dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
+        }
+
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
@@ -12153,7 +12176,7 @@
                 x.operator_name,
                 x.phone || "—",
                 x.email || "—",
-                x.active ? "Active" : "Inactive",
+                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:x.active?"Approved · Active":"Approved · Inactive"}[x.onboarding_status] || (x.active?"Active":"Inactive")),
                 operatorOnboarding ? [operatorOnboarding.status?.replaceAll("_", " ") || "Pending review", ...(() => { const review = parseOperatorReviewNote(operatorOnboarding.review_note); return [review.fields.length ? "Fields: " + review.fields.map((key) => operatorReviewFields.find(([id]) => id === key)?.[1] || key).join(", ") : "", review.note ? "Note: " + review.note : ""]; })()].filter(Boolean).join(" · ") : "Not started",
               ];
             else if (id === "currentBuses")
@@ -12306,6 +12329,9 @@
                 } catch (error) { msg("Could not load onboarding details: " + error.message, true); }
               };
               td.appendChild(view);
+            }
+            if (id === "currentBuses") {
+              const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent=x.onboarding_status==="pending_review"||x.onboarding_status==="needs_changes"?"Review request":"Bus details";review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
             }
             const edit = document.createElement("button");
             edit.type = "button";
@@ -12525,7 +12551,7 @@
           const queryFor = () => {
             const queries = {
               currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name",
-              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,file_name,content_type,size,path,uploaded_at),active&order=bus_name",
+              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,file_name,content_type,size,path,uploaded_at),active,onboarding_status,review_note,submitted_at,reviewed_at&order=bus_name",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
               currentTripsAdmin: "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.desc",
