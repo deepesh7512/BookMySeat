@@ -5846,6 +5846,9 @@
       #adminPanel .money-vendor-actions button.is-positive {
         border-color:#b8e3ca !important; background:#eaf8ef !important; color:#187344 !important;
       }
+      #adminPanel .row-action.is-active-toggle.is-active { border-color:#b8e3ca !important; background:#eaf8ef !important; color:#187344 !important; }
+      #adminPanel .row-action.is-active-toggle.is-inactive { border-color:#d7e1e8 !important; background:#f5f8fa !important; color:#526879 !important; }
+      #adminPanel .row-action.is-active-toggle:disabled { opacity:.55; cursor:not-allowed; }
       #adminPanel .row-action.is-warning,
       #adminPanel .shared-route-actions button.is-warning {
         border-color:#f0d49c !important; background:#fff7e6 !important; color:#946200 !important;
@@ -5871,12 +5874,6 @@
       #adminPanel .admin-row-more[open] > summary { border-color:#b9cbd5; background:#edf4f6; }
       #adminPanel .admin-row-more__items { display:grid; gap:4px; width:max-content; min-width:150px; max-width:220px; margin-top:5px; padding:6px; border:1px solid #dce5eb; border-radius:8px; background:#fff; box-shadow:0 5px 16px rgba(25,49,65,.1); }
       #adminPanel .admin-row-more__items > button { width:100%; min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:6px !important; font-size:10px !important; line-height:1.25; text-align:left; white-space:normal; }
-      #adminPanel .admin-row-remove-group { min-width:0; }
-      #adminPanel .admin-row-remove-group > summary { padding:4px 5px; border-radius:5px; color:#405b6b; font-size:11px; font-weight:750; cursor:pointer; list-style:none; }
-      #adminPanel .admin-row-remove-group > summary::-webkit-details-marker { display:none; }
-      #adminPanel .admin-row-remove-group > summary::after { content:"›"; float:right; color:#738693; }
-      #adminPanel .admin-row-remove-group[open] > summary::after { content:"⌄"; }
-      #adminPanel .admin-row-remove-group__items { display:grid; gap:4px; padding:4px 0 0 7px; }
       #adminPanel .admin-section-view.active .admin-card,
       #adminPanel .admin-section-view.active .operator-onboarding-card {
         border:0 !important;
@@ -12162,6 +12159,7 @@
           if(reset) form?.reset();
           editingBusRecordId=null;
           currentBusSavedDocuments=[];
+          $a("currentBusOperator")?.querySelectorAll("[data-bus-inactive-operator]").forEach((option)=>option.remove());
           if(form){form.querySelector('button[type="submit"]').textContent="Add Bus";form.querySelectorAll("[data-bus-document]").forEach((input)=>{input.value="";});}
           renderCurrentBusDocuments();
           updateAdminBusLayouts();
@@ -12180,6 +12178,35 @@
         $a("busOnboardingFormBack")?.addEventListener("click",()=>closeBusOnboardingForm(true));
         $a("cancelCurrentBusForm")?.addEventListener("click",()=>closeBusOnboardingForm(true));
         $a("busDetailsBack")?.addEventListener("click",closeBusOnboardingReview);
+        function openAdminBusEdit(bus) {
+          editingBusRecordId=bus.id;
+          currentBusOnboardingStatus=bus.onboarding_status||(bus.active?"approved":"pending_review");
+          $a("busFormScreenTitle").textContent=(bus.bus_name||"Bus")+" · Update details";
+          currentBusSavedDocuments=Array.isArray(bus.app_bus_documents)?bus.app_bus_documents.map((doc)=>({...doc,type:doc.doc_type})):[];
+          $a("currentBusStepSubmit").textContent="Update Bus";
+          const operatorSelect=$a("currentBusOperator");
+          operatorSelect.querySelectorAll("[data-bus-inactive-operator]").forEach((option)=>option.remove());
+          if(bus.operator_id&&!Array.from(operatorSelect.options).some((option)=>option.value===bus.operator_id)){
+            const operator=operators.find((item)=>item.id===bus.operator_id),option=document.createElement("option");option.value=bus.operator_id;option.textContent=(operator?.operator_name||"Operator")+" · inactive";option.dataset.busInactiveOperator="true";operatorSelect.appendChild(option);
+          }
+          operatorSelect.value=bus.operator_id||"";
+          $a("currentBusName").value=bus.bus_name||"";
+          $a("currentBusNumber").value=bus.bus_number||"";
+          $a("currentBusRegisteredOwner").value=bus.registered_owner_name||"";
+          const savedType=String(bus.bus_type||"Non AC Seater"),savedSleeper=savedType.toLowerCase().includes("sleeper"),savedMixed=savedType.toLowerCase().includes("seater + sleeper");
+          $a("currentBusAcType").value=savedType.toLowerCase().startsWith("ac ")?"AC":"Non AC";
+          $a("currentBusSingleSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
+          $a("currentBusLowerSeatType").value=savedSleeper&&!savedMixed?"Sleeper berths":"Chair seats";
+          $a("currentBusUpperSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
+          $a("currentBusForm").querySelectorAll("[data-bus-document-row]").forEach((row)=>{const type=row.dataset.busDocumentRow,doc=currentBusSavedDocuments.find((item)=>item.type===type);row.querySelector(`[data-bus-document-number="${type}"]`).value=doc?.document_number||"";row.querySelector(`[data-bus-valid-from="${type}"]`).value=doc?.valid_from||"";row.querySelector(`[data-bus-valid-to="${type}"]`).value=doc?.valid_to||"";});
+          $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input)=>{input.value="";const fileName=$a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`);if(fileName)fileName.textContent="No new file selected";});
+          const savedLayout=bus.seat_layout||"2x2";
+          if(savedLayout.startsWith("single_deck:")){$a("currentBusLayout").value="Single decker";$a("currentBusSingleLayout").value=savedLayout.split(":")[1]||"2x2";}
+          else if(savedLayout.startsWith("double_deck:")){const parts=savedLayout.split(":");$a("currentBusLayout").value="Double decker";$a("currentBusLowerLayout").value=parts[1]||"2x2";$a("currentBusUpperLayout").value=parts[2]||"2x2";$a("currentBusLowerSeats").value=parts[3]||Math.ceil((bus.total_seats||40)/2);$a("currentBusUpperBerths").value=parts[4]||Math.floor((bus.total_seats||40)/2);}
+          else{$a("currentBusLayout").value="Single decker";$a("currentBusSingleLayout").value=savedLayout;}
+          $a("currentBusSingleCount").value=bus.total_seats||40;
+          updateAdminBusLayouts();renderCurrentBusDocuments();setAdminBusFormStep(1);setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
+        }
         function openBusOnboardingReview(bus) {
           setBusOnboardingView("details");
           $a("busDetailsTitle").textContent=(bus.bus_name||"Bus")+" · Details";
@@ -12195,16 +12222,21 @@
           const groups=[["Bus & seating",[["Bus name",bus.bus_name],["Registration number (RC)",bus.bus_number],["Bus type",bus.bus_type],["Seat layout",bus.seat_layout],["Total seats",bus.total_seats]]],["Additional details",[["Registered owner (optional)",bus.registered_owner_name]]]];
           for(const [title,fields] of groups){const group=document.createElement("section");group.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent=title;group.appendChild(h);const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";for(const [label,value] of fields){const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;dd.textContent=value==null||value===""?"Not provided":String(value);if(value==null||value==="")dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);}group.appendChild(grid);content.appendChild(group);}
           const docsGroup=document.createElement("section");docsGroup.className="operator-onboarding-detail-group";const docsHeading=document.createElement("h4");docsHeading.textContent="Supporting vehicle documents";docsGroup.appendChild(docsHeading);const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[])){const item=document.createElement("div");item.className="admin-bus-review-document";if(doc.path)item.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));const status=document.createElement("span");status.className="admin-bus-document-review-state "+(state==="approved"?"is-approved":"is-uploaded");status.textContent=state==="approved"?"✓ Approved":"✓ Uploaded · awaiting review";item.appendChild(status);const meta=[doc.document_number&&`No. ${doc.document_number}`,doc.valid_from&&`Valid from ${doc.valid_from}`,doc.valid_to&&`Valid to ${doc.valid_to}`].filter(Boolean).join(" · ");if(meta){const line=document.createElement("p");line.className="operator-onboarding-help";line.textContent=(currentBusDocumentLabels[doc.doc_type]||doc.doc_type)+" · "+meta;item.appendChild(line);}docs.appendChild(item);}if(!(bus.app_bus_documents||[]).length){const empty=document.createElement("p");empty.className="operator-onboarding-help";empty.textContent="No optional vehicle documents were uploaded.";docs.appendChild(empty);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
-          if(state==="pending_review"||state==="needs_changes"){
-            const requestPanel=document.createElement("section");requestPanel.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent="Request specific corrections";requestPanel.appendChild(h);const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";requestPanel.appendChild(help);
-            const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Vehicle permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
-            for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=requested.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}requestPanel.appendChild(fieldList);
-            const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=reviewerNote;requestPanel.appendChild(note);content.appendChild(requestPanel);
-            const actions=document.createElement("div");actions.className="operator-onboarding-actions";
-            const corrections=document.createElement("button");corrections.type="button";corrections.className="row-action danger is-danger";corrections.textContent="Request changes";corrections.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
-            const approve=document.createElement("button");approve.type="button";approve.className="row-action is-positive";approve.textContent="Approve bus";approve.onclick=async()=>{if(!confirm("Approve this bus onboarding and activate the bus?"))return;approve.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus approved and activated.");await loadAll();}catch(error){msg("Could not approve bus: "+error.message,true);approve.disabled=false;}};
-            actions.append(corrections,approve);content.appendChild(actions);
-          }
+          const actionBar=document.createElement("div");actionBar.className="operator-onboarding-actions";
+          const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent="Review";
+          const reviewPanel=document.createElement("section");reviewPanel.className="operator-onboarding-detail-group";reviewPanel.hidden=true;
+          review.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;review.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
+          const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit bus";edit.onclick=()=>openAdminBusEdit(bus);
+          const verify=document.createElement("button");verify.type="button";verify.className="row-action is-positive";verify.textContent=state==="approved"?"Verified":"Verify bus";verify.disabled=state==="approved";
+          verify.onclick=async()=>{if(!confirm("Verify this bus? It will remain inactive until you turn on the Active toggle."))return;verify.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus verified. Turn on its Active toggle when it is ready for use.");await loadAll();}catch(error){msg("Could not verify bus: "+error.message,true);verify.disabled=false;}};
+          actionBar.append(review,edit,verify);content.appendChild(actionBar);
+          const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review bus details";reviewPanel.appendChild(reviewHeading);
+          const reviewHelp=document.createElement("p");reviewHelp.className="operator-onboarding-help";reviewHelp.textContent="Select fields the operator should update and add a short review note.";reviewPanel.appendChild(reviewHelp);
+          const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Vehicle permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
+          for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=requested.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
+          const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=reviewerNote;reviewPanel.appendChild(note);
+          const corrections=document.createElement("button");corrections.type="button";corrections.className="row-action danger is-danger";corrections.textContent="Request changes";corrections.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
+          reviewPanel.appendChild(corrections);content.appendChild(reviewPanel);
         }
         const list = (id, rows, render) => {
           const el = $a(id);
@@ -12253,7 +12285,10 @@
             const buttons=[...cell.querySelectorAll(":scope > button")];
             cell.classList.add("admin-row-action-cell");
             if(buttons.length<3)return;
-            const primary=buttons.filter((button)=>button.classList.contains("is-view")||button.classList.contains("is-edit")).slice(0,2);
+            const primary=[];
+            const first=buttons.find((button)=>button.classList.contains("is-view"));if(first)primary.push(first);
+            const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle);
+            const edit=buttons.find((button)=>button.classList.contains("is-edit"));if(edit&&!primary.includes(edit)&&primary.length<2)primary.push(edit);
             if(!primary.length){const safe=buttons.find((button)=>!button.classList.contains("danger")&&!button.classList.contains("is-danger")&&!button.classList.contains("is-warning"));if(safe)primary.push(safe);else primary.push(buttons[0]);}
             const overflow=buttons.filter((button)=>!primary.includes(button));
             if(!overflow.length)return;
@@ -12261,17 +12296,7 @@
             const more=document.createElement("details");more.className="admin-row-more";
             const summary=document.createElement("summary");summary.setAttribute("aria-label","More row actions");summary.title="More actions";summary.textContent="···";
             const menu=document.createElement("div");menu.className="admin-row-more__items";
-            if(id==="currentBuses"){
-              const removalActions=overflow.filter((button)=>["Archive","Permanently delete"].includes(button.textContent.trim()));
-              const otherActions=overflow.filter((button)=>!removalActions.includes(button));
-              otherActions.forEach((button)=>menu.appendChild(button));
-              if(removalActions.length>1){
-                const removalGroup=document.createElement("details");removalGroup.className="admin-row-remove-group";
-                const removalLabel=document.createElement("summary");removalLabel.textContent="Remove bus";removalLabel.setAttribute("aria-label","Archive or permanently delete bus");
-                const removalMenu=document.createElement("div");removalMenu.className="admin-row-remove-group__items";removalActions.forEach((button)=>removalMenu.appendChild(button));
-                removalGroup.append(removalLabel,removalMenu);menu.appendChild(removalGroup);
-              }else removalActions.forEach((button)=>menu.appendChild(button));
-            }else overflow.forEach((button)=>menu.appendChild(button));
+            overflow.forEach((button)=>menu.appendChild(button));
             more.append(summary,menu);cell.replaceChildren(primaryGroup,more);
           };
           const orderedRows = id === "currentBuses" ? [...rows].sort((a,b) => {
@@ -12442,7 +12467,7 @@
               td.appendChild(view);
             }
             if (id === "currentBuses") {
-              const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent=x.onboarding_status==="pending_review"||x.onboarding_status==="needs_changes"?"Review & Update":"Bus details";review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
+              const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent="View";review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
             }
             const edit = document.createElement("button");
             edit.type = "button";
@@ -12558,98 +12583,28 @@
                 });
               }
             };
-            if (!busNeedsReview) td.appendChild(edit);
-            if (id === "currentOperators" && !x.active) {
-              const approve = document.createElement("button");
-              approve.type = "button";
-              approve.className = "row-action";
-              approve.classList.add("is-positive");
-              approve.textContent = "Approve & activate";
-              approve.onclick = async () => {
-                try {
-                  const onboarding = await req("app_operator_onboarding?select=status&operator_id=eq." + enc(x.id));
-                  if (!Array.isArray(onboarding) || onboarding[0]?.status !== "verified") { msg("Review and mark the operator's KYC verified before activation.", true); return; }
-                } catch (error) { msg("Could not verify onboarding status: " + error.message, true); return; }
-                if (!confirm("Activate this KYC-verified operator? Create the matching Supabase Auth account first.")) return;
-                approve.disabled = true;
-                try {
-                  await req("app_operators?id=eq." + enc(x.id), {
-                    method: "PATCH",
-                    headers: { Prefer: "return=minimal" },
-                    body: JSON.stringify({ active: true }),
-                  });
-                  msg("Operator activated. They can now sign in to BusTrip Operator.");
-                  await loadAll();
-                } catch (error) {
-                  msg("Could not activate operator: " + error.message, true);
-                  approve.disabled = false;
-                }
+            if (id !== "currentBuses" && !busNeedsReview) td.appendChild(edit);
+            if(id==="currentOperators"){
+              const toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.operator_name||"operator"));
+              toggle.onclick=async()=>{
+                const nextActive=!Boolean(x.active);
+                if(nextActive){try{const onboarding=await req("app_operator_onboarding?select=status&operator_id=eq."+enc(x.id));if(!Array.isArray(onboarding)||onboarding[0]?.status!=="verified"){msg("Review and mark the operator's KYC verified before activation.",true);return;}}catch(error){msg("Could not verify onboarding status: "+error.message,true);return;}}
+                toggle.disabled=true;toggle.textContent="Saving…";
+                try{await req("app_operators?id=eq."+enc(x.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:nextActive})});msg(nextActive?"Operator access activated. A matching Auth account is required for sign-in.":"Operator deactivated. Operator login is now disabled.");await loadAll();}
+                catch(error){msg("Could not change operator access: "+error.message,true);toggle.disabled=false;toggle.textContent=x.active?"Active":"Inactive";}
               };
-              td.appendChild(approve);
+              td.appendChild(toggle);
             }
-            const tableName = {
-              currentOperators: "app_operators",
-              currentBuses: "app_buses",
-              currentRoutes: "app_routes",
-              currentRouteStops: "app_route_stops",
-              currentTripsAdmin: "app_trips",
-              currentTripFares: "app_trip_fares",
-            }[id];
-            const del = document.createElement("button");
-            del.type = "button";
-            del.className = id === "currentBuses" ? "row-action is-warning" : "row-action danger is-danger";
-            del.textContent = id === "currentBuses" ? "Archive" : "Permanently delete";
-            del.onclick = async () => {
-              const isArchive = id === "currentBuses";
-              if (!confirm(isArchive
-                ? "Remove this bus from the active fleet? Existing trips, bookings and tickets will be preserved."
-                : "Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone.")) return;
-              if (!isArchive && prompt('Type DELETE to permanently remove this record and its linked records.') !== "DELETE") return;
-              del.disabled = true;
-              try {
-                if (isArchive) {
-                  await req("rpc/app_admin_delete_bus", {
-                    method: "POST",
-                    body: JSON.stringify({ p_bus_id: x.id }),
-                  });
-                  msg("Bus removed from the active fleet. Existing trips and tickets were preserved.");
-                } else {
-                  await req("rpc/app_admin_permanently_delete", {
-                    method: "POST",
-                    body: JSON.stringify({ p_table_name: tableName, p_row_id: x.id }),
-                  });
-                  msg("Record and its linked records were permanently deleted.");
-                }
-                await loadAll();
-              } catch (e) {
-                msg("Could not delete: " + e.message, true);
-                del.disabled = false;
-              }
-            };
-            if (!busNeedsReview) td.appendChild(del);
-            if (id === "currentBuses" && !busNeedsReview) {
-              const permanent = document.createElement("button");
-              permanent.type = "button";
-              permanent.className = "row-action danger";
-              permanent.classList.add("is-danger");
-              permanent.textContent = "Permanently delete";
-              permanent.onclick = async () => {
-                if (!confirm("Permanently delete this bus and all linked routes, trips, bookings and tickets? This cannot be undone.")) return;
-                if (prompt('Type DELETE to permanently remove this bus and its linked records.') !== "DELETE") return;
-                permanent.disabled = true;
-                try {
-                  await req("rpc/app_admin_permanently_delete", {
-                    method: "POST",
-                    body: JSON.stringify({ p_table_name: "app_buses", p_row_id: x.id }),
-                  });
-                  msg("Bus and its linked records were permanently deleted.");
-                  await loadAll();
-                } catch (e) {
-                  msg("Could not delete: " + e.message, true);
-                  permanent.disabled = false;
-                }
-              };
-              td.appendChild(permanent);
+            if(id==="currentBuses"){
+              const verified=x.onboarding_status==="approved",toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.bus_name||"bus"));toggle.disabled=!verified&&!x.active;toggle.title=toggle.disabled?"Verify the bus before activation":x.active?"Deactivate bus":"Activate bus";
+              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;toggle.textContent="Saving…";try{await req("rpc/app_admin_set_bus_active",{method:"POST",body:JSON.stringify({p_bus_id:x.id,p_active:nextActive})});msg(nextActive?"Bus is active in the Operator App.":"Bus is inactive in the Operator App.");await loadAll();}catch(error){msg("Could not change bus status: "+error.message,true);toggle.disabled=!verified&&!x.active;toggle.textContent=x.active?"Active":"Inactive";}};
+              td.appendChild(toggle);
+            }
+            if(!["currentOperators","currentBuses"].includes(id)){
+              const tableName={currentRoutes:"app_routes",currentRouteStops:"app_route_stops",currentTripsAdmin:"app_trips",currentTripFares:"app_trip_fares"}[id];
+              const del=document.createElement("button");del.type="button";del.className="row-action danger is-danger";del.textContent="Permanently delete";
+              del.onclick=async()=>{if(!confirm("Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this record and its linked records.')!=="DELETE")return;del.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:tableName,p_row_id:x.id})});msg("Record and its linked records were permanently deleted.");await loadAll();}catch(error){msg("Could not delete: "+error.message,true);del.disabled=false;}};
+              td.appendChild(del);
             }
             compactAdminRowActions(td);
             tr.appendChild(td);
