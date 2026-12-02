@@ -12376,7 +12376,7 @@
               const view = document.createElement("button");
               view.type = "button";
               view.className = "row-action is-view";
-              view.textContent = "View onboarding";
+              view.textContent = "View";
               view.onclick = async () => {
                 try {
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
@@ -12446,6 +12446,7 @@
                   }
                   const editProfile = document.createElement("button"); editProfile.type = "button"; editProfile.className = "row-action is-edit"; editProfile.textContent = "Edit profile"; editProfile.onclick = () => edit.click();
                   reviewActions.appendChild(editProfile);
+                  const requestPanel = document.createElement("section"); requestPanel.className = "operator-onboarding-detail-group";
                   const canReviewKyc = rawStatus === "pending_review" || rawStatus === "needs_changes";
                   if (canReviewKyc) {
                   const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.className = "row-action is-positive"; verifyProfile.textContent = "Mark KYC verified";
@@ -12461,7 +12462,6 @@
                     if (conditionalDocs.some(([value, type]) => value && !(record.documents || []).some((doc) => doc.type === type))) { msg("Upload the supporting document for each optional KYC identifier that was provided.", true); return; }
                     try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not update KYC status: " + error.message, true); }
                   };
-                  const requestPanel = document.createElement("section"); requestPanel.className = "operator-onboarding-detail-group";
                   const requestHeading = document.createElement("h4"); requestHeading.textContent = "Request specific corrections"; requestPanel.appendChild(requestHeading);
                   const requestHelp = document.createElement("p"); requestHelp.className = "operator-onboarding-help"; requestHelp.textContent = "Select only the fields the operator needs to update. All other fields will be locked in the correction form."; requestPanel.appendChild(requestHelp);
                   const fieldList = document.createElement("div"); fieldList.className = "operator-review-field-list";
