@@ -2204,7 +2204,7 @@
       }
       .data-table .action-cell {
         white-space: nowrap;
-        min-width: 150px;
+        min-width: 110px;
       }
       .data-table .row-action {
         padding: 7px 10px;
@@ -5861,6 +5861,16 @@
       #adminPanel .shared-route-actions button:hover,
       #adminPanel .money-row-actions button:hover,
       #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
+      #adminPanel .data-table .admin-row-action-cell { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:120px; white-space:normal; }
+      #adminPanel .admin-row-primary-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+      #adminPanel .data-table .admin-row-action-cell > button,
+      #adminPanel .admin-row-primary-actions > button { min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:7px !important; font-size:10px !important; line-height:1.1; white-space:nowrap; }
+      #adminPanel .admin-row-more { position:relative; flex:0 0 auto; }
+      #adminPanel .admin-row-more > summary { display:grid; place-items:center; width:28px; height:27px; box-sizing:border-box; border:1px solid #d7e1e8; border-radius:7px; background:#f7fafb; color:#476273; font-size:16px; font-weight:800; line-height:1; cursor:pointer; list-style:none; }
+      #adminPanel .admin-row-more > summary::-webkit-details-marker { display:none; }
+      #adminPanel .admin-row-more[open] > summary { border-color:#b9cbd5; background:#edf4f6; }
+      #adminPanel .admin-row-more__items { display:grid; gap:4px; width:max-content; min-width:150px; max-width:220px; margin-top:5px; padding:6px; border:1px solid #dce5eb; border-radius:8px; background:#fff; box-shadow:0 5px 16px rgba(25,49,65,.1); }
+      #adminPanel .admin-row-more__items > button { width:100%; min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:6px !important; font-size:10px !important; line-height:1.25; text-align:left; white-space:normal; }
       #adminPanel .admin-section-view.active .admin-card,
       #adminPanel .admin-section-view.active .operator-onboarding-card {
         border:0 !important;
@@ -5966,7 +5976,10 @@
       #adminPanel #adminBookings .data-table th { padding:10px 11px; background:#f4f7f9; color:#526879; font-size:11px; font-weight:800; letter-spacing:.025em; }
       #adminPanel #adminBookings .data-table td { padding:10px 11px; color:#30485a; font-size:12px; }
       #adminPanel #adminBookings .data-table tbody tr:hover { background:#f8fbfc; }
-      #adminPanel #adminBookings .action-cell { min-width:230px; white-space:normal; }
+      #adminPanel #adminBookings .action-cell { min-width:150px; white-space:normal; }
+      #adminPanel .admin-section-view .data-table .action-cell { min-width:110px; padding:6px 8px; white-space:normal; }
+      #adminPanel .admin-section-view .data-table .action-cell > .row-action { min-height:27px !important; margin:0 3px 3px 0 !important; padding:5px 8px !important; border-radius:7px !important; font-size:10px !important; line-height:1.15; }
+      #adminPanel .admin-section-view .data-table .action-cell > .admin-booking-payment-select { max-width:110px; min-height:27px; margin:0 3px 3px 0; padding:4px 6px; border:1px solid #d7e1e8; border-radius:7px; background:#fff; color:#354e60; font-size:10px; }
       #adminPanel .admin-booking-payment-select { min-height:28px; margin:2px; padding:4px 7px; border:1px solid #d7e0e8; border-radius:7px; background:#fff; color:#40576a; font-size:11px; }
       #adminPanel .admin-bookings-pagination { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px; }
       #adminPanel .admin-bookings-pagination .data-table-load-more { display:inline-flex; justify-content:center; align-items:center; min-width:0; margin:0; padding:7px 12px; border:1px solid #cbd8e8; border-radius:999px; background:#edf4ff; color:#24549a; font-size:11px; }
@@ -9868,11 +9881,6 @@
               });
               const action = document.createElement("td");
               action.className = "action-cell";
-              action.style.display = "flex";
-              action.style.flexDirection = "column";
-              action.style.alignItems = "stretch";
-              action.style.gap = "6px";
-              action.style.minWidth = "110px";
               const view = document.createElement("button");
               view.type = "button";
               view.className = "row-action is-view";
@@ -12235,6 +12243,20 @@
           thead.appendChild(hr);
           table.appendChild(thead);
           const tbody = document.createElement("tbody");
+          const compactAdminRowActions = (cell) => {
+            const buttons=[...cell.querySelectorAll(":scope > button")];
+            cell.classList.add("admin-row-action-cell");
+            if(buttons.length<3)return;
+            const primary=buttons.filter((button)=>button.classList.contains("is-view")||button.classList.contains("is-edit")).slice(0,2);
+            if(!primary.length){const safe=buttons.find((button)=>!button.classList.contains("danger")&&!button.classList.contains("is-danger")&&!button.classList.contains("is-warning"));if(safe)primary.push(safe);else primary.push(buttons[0]);}
+            const overflow=buttons.filter((button)=>!primary.includes(button));
+            if(!overflow.length)return;
+            const primaryGroup=document.createElement("div");primaryGroup.className="admin-row-primary-actions";primary.forEach((button)=>primaryGroup.appendChild(button));
+            const more=document.createElement("details");more.className="admin-row-more";
+            const summary=document.createElement("summary");summary.setAttribute("aria-label","More row actions");summary.title="More actions";summary.textContent="···";
+            const menu=document.createElement("div");menu.className="admin-row-more__items";overflow.forEach((button)=>menu.appendChild(button));
+            more.append(summary,menu);cell.replaceChildren(primaryGroup,more);
+          };
           const orderedRows = id === "currentBuses" ? [...rows].sort((a,b) => {
             const priority = (bus) => bus.onboarding_status === "pending_review" ? 0 : bus.onboarding_status === "needs_changes" ? 1 : 2;
             return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||"").localeCompare(String(b.bus_name||""));
@@ -12612,6 +12634,7 @@
               };
               td.appendChild(permanent);
             }
+            compactAdminRowActions(td);
             tr.appendChild(td);
             tbody.appendChild(tr);
           });
