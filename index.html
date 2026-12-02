@@ -7177,6 +7177,11 @@
                 </div>
               </form>
               <div id="currentBuses"></div>
+              <div id="busDetailsScreen" hidden>
+                <button type="button" id="busDetailsBack" class="row-action" style="margin:0 0 16px">← Back to buses</button>
+                <div class="operator-onboarding-heading"><div><h3 id="busDetailsTitle">Bus details</h3><p>Review bus information and uploaded supporting documents.</p></div><span class="operator-onboarding-tag">BUS REVIEW</span></div>
+                <div id="busDetailsContent"></div>
+              </div>
             </div>
 
             <div class="admin-section-view" data-admin-view="routes">
@@ -12056,29 +12061,42 @@
           } catch (error) { msg("Could not save fare matrix: " + error.message, true); }
           finally { button.disabled = false; }
         });
-        function openBusOnboardingReview(bus) {
-          const dialog = document.createElement("dialog");
-          dialog.style.cssText = "width:min(900px,94vw);max-height:88vh;overflow:auto;border:1px solid #dce5f0;border-radius:14px;padding:20px;color:#1e2a3d";
-          const heading=document.createElement("h2"); heading.textContent=`${bus.bus_name || "Bus"} · Onboarding review`; dialog.appendChild(heading);
-          const fields=[["Operator",operators.find((item)=>item.id===bus.operator_id)?.operator_name||"—"],["Bus name",bus.bus_name],["Registration number (RC)",bus.bus_number],["Bus type",bus.bus_type],["Seat layout",bus.seat_layout],["Total seats",bus.total_seats],["Registered owner (optional)",bus.registered_owner_name]];
-          const grid=document.createElement("dl"); grid.className="operator-onboarding-detail-grid";
-          for(const [label,value] of fields){const item=document.createElement("div");item.className="operator-onboarding-detail-item";const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value==null||value===""?"Not provided":String(value);item.append(dt,dd);grid.appendChild(item);} dialog.appendChild(grid);
-          const docsHeading=document.createElement("h3");docsHeading.textContent="Vehicle documents";dialog.appendChild(docsHeading);
-          const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[])){docs.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));}if(!(bus.app_bus_documents||[]).length)docs.textContent="No vehicle documents uploaded.";dialog.appendChild(docs);
-          const reviewHeading=document.createElement("h3");reviewHeading.textContent="Request corrections";dialog.appendChild(reviewHeading);
-          const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";
-          const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Passenger permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
-          for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;item.append(check,document.createTextNode(label));fieldList.appendChild(item);}dialog.appendChild(fieldList);
-          const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;dialog.appendChild(note);
-          const actions=document.createElement("div");actions.className="operator-onboarding-actions";
-          const close=document.createElement("button");close.type="button";close.textContent="Close";close.onclick=()=>dialog.close();
-          const corrections=document.createElement("button");corrections.type="button";corrections.textContent="Request changes";
-          corrections.onclick=async()=>{const selected=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!selected.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields:selected,note:remark})})});dialog.close();dialog.remove();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
-          const approve=document.createElement("button");approve.type="button";approve.className="row-action is-positive";approve.textContent="Approve bus";
-          approve.onclick=async()=>{if(!confirm("Approve this bus onboarding and activate the bus?"))return;approve.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});dialog.close();dialog.remove();msg("Bus approved and activated.");await loadAll();}catch(error){msg("Could not approve bus: "+error.message,true);approve.disabled=false;}};
-          actions.append(close,corrections,approve);dialog.appendChild(actions);dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
+        function closeBusOnboardingReview() {
+          $a("busDetailsScreen").hidden=true;
+          $a("currentBuses").hidden=false;
+          $a("openCurrentBusForm").hidden=false;
+          $a("busDetailsContent").replaceChildren();
         }
-
+        $a("busDetailsBack")?.addEventListener("click",closeBusOnboardingReview);
+        function openBusOnboardingReview(bus) {
+          $a("currentBuses").hidden=true;
+          $a("openCurrentBusForm").hidden=true;
+          $a("currentBusForm").hidden=true;
+          $a("busDetailsScreen").hidden=false;
+          $a("busDetailsTitle").textContent=(bus.bus_name||"Bus")+" · Details";
+          const content=$a("busDetailsContent");content.replaceChildren();
+          const state=bus.onboarding_status||"approved";
+          const summary=document.createElement("div");summary.className="operator-onboarding-review-status";
+          const top=document.createElement("div");top.className="operator-onboarding-review-status__top";
+          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Changes requested":state==="pending_review"?"Pending review":bus.active?"Approved · Active":"Approved · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";top.appendChild(pill);
+          const changed=document.createElement("time");const changedAt=bus.reviewed_at||bus.submitted_at;if(changedAt)changed.textContent=(bus.reviewed_at?"Last reviewed ":"Submitted ")+new Date(changedAt).toLocaleString();top.appendChild(changed);summary.appendChild(top);
+          let requested=[];let reviewerNote=String(bus.review_note||"");
+          if(reviewerNote.startsWith("BT_REVIEW_V1:")){try{const parsed=JSON.parse(reviewerNote.slice(13));requested=Array.isArray(parsed.fields)?parsed.fields:[];reviewerNote=String(parsed.note||"");}catch{}}
+          if(reviewerNote||requested.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span");remark.className="operator-review-remark";label.textContent=requested.length?"Requested corrections":"Admin remark";const labels={bus_name:"Bus name",bus_number:"RC registration number",bus_type:"Bus type",seat_layout:"Seat layout",total_seats:"Seat capacity",registered_owner_name:"Registered owner name",registration_certificate:"RC document",permit:"Passenger permit",road_tax:"Road tax receipt",insurance:"Insurance certificate",fitness:"Fitness certificate",puc:"PUC document"};note.textContent=[requested.map((key)=>labels[key]||key).join(", "),reviewerNote].filter(Boolean).join(" · ");remark.append(label,note);summary.appendChild(remark);}content.appendChild(summary);
+          const groups=[["Bus & seating",[["Bus name",bus.bus_name],["Registration number (RC)",bus.bus_number],["Bus type",bus.bus_type],["Seat layout",bus.seat_layout],["Total seats",bus.total_seats]]],["Additional details",[["Registered owner (optional)",bus.registered_owner_name]]]];
+          for(const [title,fields] of groups){const group=document.createElement("section");group.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent=title;group.appendChild(h);const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";for(const [label,value] of fields){const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;dd.textContent=value==null||value===""?"Not provided":String(value);if(value==null||value==="")dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);}group.appendChild(grid);content.appendChild(group);}
+          const docsGroup=document.createElement("section");docsGroup.className="operator-onboarding-detail-group";const docsHeading=document.createElement("h4");docsHeading.textContent="Supporting vehicle documents";docsGroup.appendChild(docsHeading);const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[]))docs.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));if(!(bus.app_bus_documents||[]).length){const empty=document.createElement("p");empty.className="operator-onboarding-help";empty.textContent="No optional vehicle documents were uploaded.";docs.appendChild(empty);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
+          if(state==="pending_review"||state==="needs_changes"){
+            const requestPanel=document.createElement("section");requestPanel.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent="Request specific corrections";requestPanel.appendChild(h);const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";requestPanel.appendChild(help);
+            const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Passenger permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
+            for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=requested.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}requestPanel.appendChild(fieldList);
+            const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=reviewerNote;requestPanel.appendChild(note);content.appendChild(requestPanel);
+            const actions=document.createElement("div");actions.className="operator-onboarding-actions";
+            const corrections=document.createElement("button");corrections.type="button";corrections.className="row-action danger is-danger";corrections.textContent="Request changes";corrections.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
+            const approve=document.createElement("button");approve.type="button";approve.className="row-action is-positive";approve.textContent="Approve bus";approve.onclick=async()=>{if(!confirm("Approve this bus onboarding and activate the bus?"))return;approve.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus approved and activated.");await loadAll();}catch(error){msg("Could not approve bus: "+error.message,true);approve.disabled=false;}};
+            actions.append(corrections,approve);content.appendChild(actions);
+          }
+        }
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
