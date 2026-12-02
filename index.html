@@ -6278,12 +6278,14 @@
       .site-footer a { color:#d5e0e6; font-size:13px; line-height:1.45; }
       .site-footer__links a:hover,.site-footer__contact a:hover { color:#fff; }
       .site-footer__contact a { align-items:flex-start; gap:9px; }
+      .site-footer__contact-group { display:grid; justify-items:start; gap:5px; }
+      .site-footer__contact-group > strong { color:#91d5d8; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
       .site-footer__contact a > span[aria-hidden="true"] { display:inline-grid; place-items:center; flex:0 0 24px; height:24px; margin-top:-2px; border:1px solid #ffffff26; border-radius:7px; background:#ffffff0c; color:#9fe0df; font-size:12px; }
       .site-footer__links { width:auto; justify-content:start; justify-items:start; position:static; z-index:auto; margin:0; }
       .site-footer__links a { justify-self:start; text-align:left; }
       .site-footer__address { display:flex; align-items:flex-start; gap:9px; color:#d5e0e6; font-size:13px; line-height:1.45; }
-      .site-footer__address > span { display:inline-grid; place-items:center; flex:0 0 24px; height:24px; margin-top:-2px; border:1px solid #ffffff26; border-radius:7px; background:#ffffff0c; color:#9fe0df; font-size:13px; }
-      .site-footer__address address { font-style:normal; }
+      .site-footer__address > img { display:block; flex:0 0 24px; width:24px; height:16px; margin-top:2px; border-radius:2px; box-shadow:0 0 0 1px #ffffff30; }
+      .site-footer__address address { font-style:normal; overflow-wrap:anywhere; }
       .site-footer__bottom {
         width:min(100%,1320px);
         margin:18px auto 0;
@@ -7434,7 +7436,7 @@
       <div class="site-footer__grid">
         <div class="site-footer__brand-block">
           <div class="site-footer__brand"><img class="site-footer__mark" src="./assets/bustrip-mark.svg" alt="" aria-hidden="true" /><div><strong>BusTrip</strong><span>Bus booking made simpler</span></div></div>
-          <p class="site-footer__intro">A booking and trip-management platform by DeepTech, helping passengers and bus teams stay connected throughout the journey.</p>
+          <p class="site-footer__intro">A booking and trip-management platform by Deepesh iTech, helping passengers and bus teams stay connected throughout the journey.</p>
         </div>
         <div>
           <h2 class="site-footer__title">Information</h2>
@@ -7448,15 +7450,23 @@
         <div>
           <h2 class="site-footer__title">Help &amp; contact</h2>
           <div class="site-footer__contact">
-            <a href="tel:+919243916628"><span aria-hidden="true">☎</span> 92439 16628</a>
-            <a href="mailto:deepesh.jsn0@gmail.com"><span aria-hidden="true">✉</span> deepesh.jsn0@gmail.com</a>
-            <div class="site-footer__address"><span aria-hidden="true">⌖</span><address>Jaisinghnagar, Shahdol, Madhya Pradesh 484771, India</address></div>
+            <div class="site-footer__contact-group">
+              <strong>Grievance contact</strong>
+              <span>Divyanand Pandey · Co-founder</span>
+              <a href="tel:+919575851501"><span aria-hidden="true">☎</span> +91 95758 51501</a>
+            </div>
+            <div class="site-footer__contact-group">
+              <strong>Help Desk</strong>
+              <a href="tel:+919691532315"><span aria-hidden="true">☎</span> +91 96915 32315</a>
+              <a href="mailto:ddz.jsn@gmail.com"><span aria-hidden="true">✉</span> ddz.jsn@gmail.com</a>
+            </div>
+            <div class="site-footer__address"><img src="./assets/india-flag.svg" alt="India" /><address>Below ICICI Bank, Beohari, Dist.- Shahdol, (M.P.) - 484771</address></div>
           </div>
         </div>
       </div>
       <div class="site-footer__bottom">
-        <p class="site-footer__copyright">© 2026 <strong>DeepTech</strong>. All rights reserved.</p>
-        <p>Founded by Deepesh Tiwari · Jaisinghnagar, Madhya Pradesh</p>
+        <p class="site-footer__copyright">© 2026 <strong>Deepesh iTech</strong>. All rights reserved.</p>
+        <p>Founded by Deepesh Tiwari · Beohari, Shahdol, Madhya Pradesh</p>
       </div>
     </footer>
 
