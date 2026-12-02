@@ -6256,33 +6256,33 @@
 
       /* BusTrip footer refresh */
       .site-footer {
-        margin-top:30px;
-        padding:34px max(20px,calc((100% - 1320px)/2)) 17px;
+        margin-top:24px;
+        padding:27px max(20px,calc((100% - 1320px)/2)) 13px;
         border-top:3px solid #168e9c;
         background:linear-gradient(135deg,#10283b 0%,#123b50 58%,#155669 100%);
       }
       .site-footer::before { right:-120px; top:-245px; width:390px; height:390px; background:#73cbd21a; }
       .site-footer__grid {
         grid-template-columns:minmax(0,1.45fr) minmax(150px,.72fr) minmax(220px,.9fr);
-        gap:clamp(24px,5vw,72px);
+        gap:clamp(20px,4vw,54px);
         width:min(100%,1320px);
         margin:0 auto;
       }
-      .site-footer__brand { gap:11px; margin-bottom:12px; }
+      .site-footer__brand { gap:10px; margin-bottom:8px; }
       .site-footer__mark { width:42px; height:42px; flex-basis:42px; }
       .site-footer__brand > div > strong { font-size:19px; letter-spacing:-.02em; }
       .site-footer__brand > div > span { color:#b8cbd4; font-size:12px; }
-      .site-footer__intro { max-width:440px; color:#c4d2dc; font-size:13px; line-height:1.65; }
-      .site-footer__title { margin:4px 0 13px; color:#91d5d8; font-size:11px; letter-spacing:.14em; }
-      .site-footer__links,.site-footer__contact { gap:9px; }
+      .site-footer__intro { max-width:390px; margin:0; color:#c4d2dc; font-size:12px; line-height:1.55; }
+      .site-footer__title { margin:3px 0 10px; color:#91d5d8; font-size:10px; letter-spacing:.14em; }
+      .site-footer__links,.site-footer__contact { gap:7px; }
       .site-footer a { color:#d5e0e6; font-size:13px; line-height:1.45; }
       .site-footer__links a:hover,.site-footer__contact a:hover { color:#fff; }
       .site-footer__contact a { align-items:flex-start; gap:9px; }
       .site-footer__contact a > span[aria-hidden="true"] { display:inline-grid; place-items:center; flex:0 0 24px; height:24px; margin-top:-2px; border:1px solid #ffffff26; border-radius:7px; background:#ffffff0c; color:#9fe0df; font-size:12px; }
       .site-footer__bottom {
         width:min(100%,1320px);
-        margin:25px auto 0;
-        padding-top:14px;
+        margin:18px auto 0;
+        padding-top:10px;
         border-top:1px solid #ffffff26;
         color:#b4c5cf;
         font-size:11px;
@@ -6290,20 +6290,31 @@
       .site-footer__copyright strong { color:#fff; }
       .site-footer a:focus-visible { outline:2px solid #9fe0df; outline-offset:3px; border-radius:3px; }
       @media (max-width:760px) {
-        .site-footer { margin-top:24px; padding:26px 18px 15px; }
-        .site-footer__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 18px; }
+        header.site-header nav { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+        header.site-header nav button { min-height:40px !important; padding:7px 5px !important; font-size:11px !important; line-height:1.1; }
+        .site-footer { margin-top:18px; padding:21px 16px 12px; }
+        .site-footer__grid { grid-template-columns:1.15fr 1fr 1.15fr; gap:16px; }
         .site-footer__brand-block { grid-column:1/-1; }
         .site-footer__intro { max-width:560px; }
-        .site-footer__title { margin-bottom:10px; }
-        .site-footer__bottom { align-items:flex-start; gap:7px; margin-top:20px; }
+        .site-footer__bottom { align-items:flex-start; gap:7px; margin-top:15px; }
       }
       @media (max-width:520px) {
-        .site-footer { padding-right:16px; padding-left:16px; }
-        .site-footer__grid { grid-template-columns:minmax(0,1fr); gap:19px; }
-        .site-footer__brand-block { grid-column:auto; }
-        .site-footer__links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; }
-        .site-footer__contact a { overflow-wrap:anywhere; }
-        .site-footer__bottom { flex-direction:column; }
+        .site-footer { padding:19px 13px 11px; }
+        .site-footer__grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:15px 13px; }
+        .site-footer__brand-block { grid-column:1/-1; }
+        .site-footer__mark { width:36px; height:36px; flex-basis:36px; }
+        .site-footer__brand > div > strong { font-size:17px; }
+        .site-footer__brand > div > span { font-size:11px; }
+        .site-footer__intro { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:11px; line-height:1.45; }
+        .site-footer__title { margin:0 0 8px; font-size:9px; }
+        .site-footer__links,.site-footer__contact { gap:6px; }
+        .site-footer a { font-size:11px; line-height:1.35; }
+        .site-footer__contact a { gap:6px; overflow-wrap:anywhere; }
+        .site-footer__contact a > span[aria-hidden="true"] { flex-basis:19px; width:19px; height:19px; font-size:10px; }
+        .site-footer__bottom { flex-direction:column; gap:5px; margin-top:12px; font-size:10px; }
+      }
+      @media (max-width:380px) {
+        header.site-header nav button { min-height:38px !important; padding-inline:3px !important; font-size:10px !important; }
       }
 
       </style>
@@ -6344,7 +6355,6 @@
           <button id="bookTab" type="button">New Ticket</button>
           <button id="customerTab" type="button">My Account</button>
           <button id="adminTab" type="button">Admin Panel</button>
-          <a class="site-legal-link" href="./legal.html">Legal</a>
         </nav>
       </div>
     </header>
