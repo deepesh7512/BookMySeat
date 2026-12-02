@@ -8599,14 +8599,34 @@
         return buses.find((b) => String(b.id) === String(id));
       }
       let restoringAppNavigation = false;
+      let lastAppNavigationPanel = history.state?.busTripNavigation ? history.state.panel : null;
+      const bookingPreviousPanel = {
+        searchPanel: null,
+        results: "searchPanel",
+        seatPanel: "results",
+        passengerPanel: "seatPanel",
+        reviewPanel: "passengerPanel",
+        ticketPanel: "searchPanel",
+      };
       function recordAppNavigation(panel, tab) {
         if (restoringAppNavigation) return;
         const current = history.state;
         if (current?.busTripNavigation && current.panel === panel) return;
-        try { history.pushState({ busTripNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
+        const hasBookingPrevious = Object.prototype.hasOwnProperty.call(bookingPreviousPanel, panel);
+        const previousPanel = hasBookingPrevious
+          ? bookingPreviousPanel[panel]
+          : (current?.busTripNavigation ? current.panel : null);
+        try {
+          history.pushState({ busTripNavigation: true, panel, tab, previousPanel }, "", window.location.href);
+          lastAppNavigationPanel = panel;
+        } catch (_) {}
       }
       function replaceAppNavigation(panel, tab) {
-        try { history.replaceState({ busTripNavigation: true, panel, tab }, "", window.location.href); } catch (_) {}
+        const previousPanel = bookingPreviousPanel[panel] ?? null;
+        try {
+          history.replaceState({ busTripNavigation: true, panel, tab, previousPanel }, "", window.location.href);
+          lastAppNavigationPanel = panel;
+        } catch (_) {}
       }
       function restoreAppNavigation(state) {
         if (!state?.busTripNavigation || !state.panel) return;
@@ -8623,13 +8643,22 @@
           if (target) target.hidden = false;
           if (["results", "seatPanel", "passengerPanel", "reviewPanel", "paymentPanel", "ticketPanel"].includes(state.panel)) $("searchPanel").hidden = true;
           window.scrollTo({ top: 0, behavior: "instant" });
-        } finally { restoringAppNavigation = false; }
+        } finally {
+          lastAppNavigationPanel = state.panel;
+          restoringAppNavigation = false;
+        }
       }
-      function navigateAppBack(fallback) {
-        if (history.state?.busTripNavigation) { history.back(); return; }
+      function navigateAppBack(fallback, expectedPanel) {
+        const current = history.state;
+        if (current?.busTripNavigation && current.previousPanel === expectedPanel) { history.back(); return; }
         fallback();
+        if (expectedPanel) replaceAppNavigation(expectedPanel, "bookTab");
       }
       window.addEventListener("popstate", (event) => {
+        if (event.state?.busTripNavigation && event.state.panel === lastAppNavigationPanel) {
+          history.back();
+          return;
+        }
         if (visible("reviewPanel") && event.state?.panel === "passengerPanel") {
           if (cashfreeCheckoutInProgress || paymentVerificationInProgress) { history.forward(); return; }
           if (q("paymentStatus").dataset.state === "success") { history.forward(); return; }
@@ -9247,6 +9276,7 @@
         };
 
         history.pushState({ apniBusTicket: true }, "");
+        lastAppNavigationPanel = "ticketPanel";
       }
 
       function restoreTicketReturnPosition() {
@@ -9259,6 +9289,7 @@
         ticketReturnState = null;
 
         $("ticketPanel").hidden = true;
+        if (history.state?.busTripNavigation) lastAppNavigationPanel = history.state.panel;
 
         if (!$("adminPanel").hidden && savedPosition.adminView) {
           document
@@ -9285,10 +9316,11 @@
       $("ticketBackBtn").onclick = function () {
         if ($("ticketPanel").dataset.newBookingConfirmation === "true") {
           delete $("ticketPanel").dataset.newBookingConfirmation;
-          if (history.state?.busTripNavigation) { history.back(); return; }
-          $("ticketPanel").hidden = true;
-          showCustomer();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          navigateAppBack(() => {
+            $("ticketPanel").hidden = true;
+            showCustomer();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, "searchPanel");
         } else if (ticketReturnState) {
           history.back();
         } else {
@@ -14735,17 +14767,17 @@ if (recentContainer) {
           q("seatPanel").scrollIntoView({ behavior: "smooth" });
         }
         q("resultsBackBtn").onclick = function () {
-          navigateAppBack(() => { q("results").hidden = true;q("searchPanel").hidden = false;q("pnrPanel").hidden = false;q("searchPanel").scrollIntoView({ behavior: "smooth" }); });
+          navigateAppBack(() => { q("results").hidden = true;q("searchPanel").hidden = false;q("pnrPanel").hidden = false;q("searchPanel").scrollIntoView({ behavior: "smooth" }); }, "searchPanel");
         };
         q("seatBackBtn").onclick = function () {
-          navigateAppBack(() => { q("seatPanel").hidden = true;q("results").hidden = false;q("results").scrollIntoView({ behavior: "smooth" }); });
+          navigateAppBack(() => { q("seatPanel").hidden = true;q("results").hidden = false;q("results").scrollIntoView({ behavior: "smooth" }); }, "results");
         };
         q("passengerBackBtn").onclick = function () {
           navigateAppBack(() => {
             q("passengerPanel").hidden = true;
             q("seatPanel").hidden = false;
             q("seatPanel").scrollIntoView({ behavior: "smooth" });
-          });
+          }, "seatPanel");
         };
         q("reviewBackBtn").onclick = function () {
           if (cashfreeCheckoutInProgress || paymentVerificationInProgress) return;
@@ -14754,7 +14786,7 @@ if (recentContainer) {
           activePaymentBooking = null; activePaymentPayload = null; activePaymentOrder = null;
           sessionStorage.removeItem("bustrip_cashfree_pending");
           sessionStorage.removeItem("bookmyseat_cashfree_pending");
-          navigateAppBack(() => { q("reviewPanel").hidden = true;q("passengerPanel").hidden = false;q("passengerPanel").scrollIntoView({ behavior: "smooth" }); });
+          navigateAppBack(() => { q("reviewPanel").hidden = true;q("passengerPanel").hidden = false;q("passengerPanel").scrollIntoView({ behavior: "smooth" }); }, "passengerPanel");
         };
         q("continueBtn").onclick = function () {
           if (!currentTrip || !seats.length) {
