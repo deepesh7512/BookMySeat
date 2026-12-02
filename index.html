@@ -12233,7 +12233,7 @@
             review.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;review.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
             const verify=document.createElement("button");verify.type="button";verify.className="row-action is-positive";verify.textContent="Verify bus";
             verify.onclick=async()=>{if(!confirm("Verify this bus? It will remain inactive until you turn on the Active toggle."))return;verify.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus verified. Turn on its Active toggle when it is ready for use.");await loadAll();}catch(error){msg("Could not verify bus: "+error.message,true);verify.disabled=false;}};
-            actionBar.append(review,edit,verify);
+            actionBar.append(review,verify);
           }else actionBar.append(edit);
           content.appendChild(actionBar);
           const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review bus details";reviewPanel.appendChild(reviewHeading);
@@ -12444,11 +12444,13 @@
                     };
                     reviewActions.appendChild(cashfreeVendor);
                   }
-                  const editProfile = document.createElement("button"); editProfile.type = "button"; editProfile.className = "row-action is-edit"; editProfile.textContent = "Edit profile"; editProfile.onclick = () => edit.click();
-                  reviewActions.appendChild(editProfile);
                   const requestPanel = document.createElement("section"); requestPanel.className = "operator-onboarding-detail-group";
+                  requestPanel.hidden = true;
                   const canReviewKyc = rawStatus === "pending_review" || rawStatus === "needs_changes";
                   if (canReviewKyc) {
+                  const reviewButton = document.createElement("button"); reviewButton.type = "button"; reviewButton.className = "row-action is-view"; reviewButton.textContent = "Review";
+                  reviewButton.onclick = () => { requestPanel.hidden = !requestPanel.hidden; reviewButton.textContent = requestPanel.hidden ? "Review" : "Close review"; if (!requestPanel.hidden) requestPanel.scrollIntoView({ behavior: "smooth", block: "start" }); };
+                  reviewActions.appendChild(reviewButton);
                   const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.className = "row-action is-positive"; verifyProfile.textContent = "Mark KYC verified";
                   verifyProfile.onclick = async () => {
                     const requiredFields = ["legal_name", "business_type", "owner_name", "owner_phone", "owner_email", "business_pan", "account_holder", "account_number", "ifsc", "operating_regions", "service_model", "bus_service_types"];
@@ -12471,7 +12473,7 @@
                   submitChanges.onclick = async () => { const fields = [...fieldList.querySelectorAll("input:checked")].map((input) => input.value), note = noteInput.value.trim(); if (!fields.length) { msg("Select at least one field to request a correction.", true); return; } if (!note) { msg("Add a short review remark for the operator.", true); noteInput.focus(); return; } submitChanges.disabled = true; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: "BT_REVIEW_V1:" + JSON.stringify({ fields, note }), updated_at: new Date().toISOString() }) }); msg("Selected corrections and review remark sent to the operator."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not record the review: " + error.message, true); submitChanges.disabled = false; } };
                   requestPanel.append(fieldList, noteInput, submitChanges);
                   reviewActions.appendChild(verifyProfile);
-                  }
+                  } else { const editProfile = document.createElement("button"); editProfile.type = "button"; editProfile.className = "row-action is-edit"; editProfile.textContent = "Edit profile"; editProfile.onclick = () => edit.click(); reviewActions.appendChild(editProfile); }
                   content.appendChild(reviewActions);
                   if (canReviewKyc) content.appendChild(requestPanel);
                   setOperatorOnboardingView("details");
@@ -12737,7 +12739,7 @@
             ["currentOperators", "currentBuses", "currentRoutes", "currentRouteStops", "currentTripsAdmin", "currentTripFares"].forEach((id) => exhaustedAdminTablePages.delete(id));
             [operators, buses, routes, routeStops, trips] = await Promise.all([
               req(
-                "app_operators?select=id,operator_name,phone,email,active&order=operator_name&limit=10",
+                "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name&limit=10",
               ),
               (async () => {
                 const busFields = "id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,active,onboarding_status,review_note,submitted_at,reviewed_at";
@@ -13749,7 +13751,7 @@ if (recentContainer) {
           try {
             let operatorId = editingOperatorId;
             if (operatorId) {
-              if (Object.keys(payload).length) await req("app_operators?id=eq." + enc(operatorId), { method: "PATCH", body: JSON.stringify(payload) });
+              await req("app_operators?id=eq." + enc(operatorId), { method: "PATCH", body: JSON.stringify({ ...payload, active: false }) });
             } else {
               const inserted = await req("app_operators", { method: "POST", body: JSON.stringify(payload) });
               operatorId = Array.isArray(inserted) ? inserted[0]?.id : inserted?.id;
@@ -13899,7 +13901,7 @@ if (recentContainer) {
           const newlyUploadedPaths = [];
           const replacedPaths = [];
           if (!busId) {
-            const inserted = await req("app_buses", { method:"POST", body:JSON.stringify({ ...payload, active:false }) });
+            const inserted = await req("app_buses", { method:"POST", body:JSON.stringify({ ...payload, active:false, onboarding_status:"pending_review", review_note:null, submitted_at:new Date().toISOString(), reviewed_at:null }) });
             busId = Array.isArray(inserted) ? inserted[0]?.id : inserted?.id;
             if (!busId) throw new Error("Bus was added, but its ID was not returned. Reload the bus list before retrying.");
             createdBusId = busId;
@@ -13927,7 +13929,7 @@ if (recentContainer) {
             }).filter(Boolean);
             for(const record of documentRows){const entry={...record,type:record.doc_type};const index=savedDocuments.findIndex((doc)=>doc.type===entry.type);if(index>=0)savedDocuments[index]=entry;else savedDocuments.push(entry);}
             if(documentRows.length) await req("app_bus_documents?on_conflict=bus_id,doc_type", {method:"POST",headers:{Prefer:"return=representation,resolution=merge-duplicates"},body:JSON.stringify(documentRows)});
-            await req("app_buses?id=eq." + enc(busId), { method:"PATCH", body:JSON.stringify(createdBusId ? { ...payload, active:true } : payload) });
+            await req("app_buses?id=eq." + enc(busId), { method:"PATCH", body:JSON.stringify({ ...payload, active:false, onboarding_status:"pending_review", review_note:null, submitted_at:new Date().toISOString(), reviewed_at:null }) });
           } catch (error) {
             let metadataRestored = true;
             if (createdBusId) {
@@ -13950,11 +13952,14 @@ if (recentContainer) {
           await removeCurrentBusObjects(replacedPaths);
           currentBusSavedDocuments = savedDocuments;
           editingBusRecordId = null;
+          currentBusOnboardingStatus = "pending_review";
           $a("currentBusForm").querySelector(
             "button[type=submit]",
           ).textContent = "Add Bus";
           renderCurrentBusDocuments();
-          msg("Bus registration saved with its vehicle documents.");
+          await loadAll();
+          setBusOnboardingView("landing");
+          msg("Bus registration saved and sent for review with its vehicle documents.");
         });
         bind("currentRouteForm", async () => {
           const payload = {
