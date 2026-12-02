@@ -40,7 +40,7 @@ begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   select id into v_operator_id from public.app_operators where active and lower(email)=lower(auth.jwt()->>'email');
   if v_operator_id is null then raise exception 'Active operator account not found'; end if;
-  if trim(coalesce(p_bus_name,''))='' or p_total_seats not between 1 and 100 then raise exception 'Provide a bus name and capacity from 1 to 100 seats'; end if;
+  if trim(coalesce(p_bus_name,''))='' or trim(coalesce(p_bus_number,''))='' or trim(coalesce(p_bus_type,''))='' or p_total_seats not between 1 and 100 then raise exception 'Provide a bus name, registration number, bus type, and capacity from 1 to 100 seats'; end if;
   if not (v_layout in ('2x2','2x3','sleeper','mixed') or v_layout ~* '^single_deck:(2x2|2x3|3x3)$' or v_layout ~* '^double_deck:(2x2|2x3|3x3):(2x2|2x3|3x3)(:[0-9]+:[0-9]+)?$') then raise exception 'Invalid seat layout'; end if;
   if p_bus_id is null then
     insert into public.app_buses(operator_id,bus_name,bus_number,bus_type,total_seats,active,seat_layout,onboarding_status,submitted_at)
@@ -66,30 +66,16 @@ begin
   if not exists(select 1 from public.app_buses where id=p_bus_id and operator_id=v_operator_id) then
     raise exception 'Bus not found for this operator';
   end if;
-  v_year := nullif(p_details->>'manufacture_year','')::integer;
-  if coalesce(trim(p_details->>'registered_owner_name'),'')='' or coalesce(trim(p_details->>'manufacturer'),'')=''
-    or coalesce(trim(p_details->>'model'),'')='' or v_year not between 1980 and extract(year from current_date)::integer
-    or coalesce(trim(p_details->>'permit_number'),'')='' or coalesce(trim(p_details->>'insurance_policy_number'),'')=''
-    or coalesce(trim(p_details->>'fitness_certificate_number'),'')='' or coalesce(trim(p_details->>'puc_certificate_number'),'')=''
-    or nullif(p_details->>'permit_valid_until','') is null or nullif(p_details->>'road_tax_valid_until','') is null
-    or nullif(p_details->>'insurance_valid_until','') is null or nullif(p_details->>'fitness_valid_until','') is null
-    or nullif(p_details->>'puc_valid_until','') is null
-    or nullif(p_details->>'permit_valid_until','')::date < current_date
-    or nullif(p_details->>'road_tax_valid_until','')::date < current_date
-    or nullif(p_details->>'insurance_valid_until','')::date < current_date
-    or nullif(p_details->>'fitness_valid_until','')::date < current_date
-    or nullif(p_details->>'puc_valid_until','')::date < current_date then
-    raise exception 'Complete all required vehicle details and provide current validity dates';
-  end if;
+  v_year := case when nullif(trim(p_details->>'manufacture_year'),'') is null then null else (p_details->>'manufacture_year')::integer end;
   update public.app_buses set active=false, onboarding_status='pending_review', review_note=null,
     submitted_at=now(), reviewed_at=null, reviewed_by=null,
-    registered_owner_name=trim(p_details->>'registered_owner_name'),
-    manufacturer=trim(p_details->>'manufacturer'), model=trim(p_details->>'model'), manufacture_year=v_year,
-    permit_number=trim(p_details->>'permit_number'), permit_valid_until=(p_details->>'permit_valid_until')::date,
-    road_tax_valid_until=(p_details->>'road_tax_valid_until')::date,
-    insurance_policy_number=trim(p_details->>'insurance_policy_number'), insurance_valid_until=(p_details->>'insurance_valid_until')::date,
-    fitness_certificate_number=trim(p_details->>'fitness_certificate_number'), fitness_valid_until=(p_details->>'fitness_valid_until')::date,
-    puc_certificate_number=trim(p_details->>'puc_certificate_number'), puc_valid_until=(p_details->>'puc_valid_until')::date
+    registered_owner_name=coalesce(nullif(trim(p_details->>'registered_owner_name'),''),registered_owner_name),
+    manufacturer=coalesce(nullif(trim(p_details->>'manufacturer'),''),manufacturer), model=coalesce(nullif(trim(p_details->>'model'),''),model), manufacture_year=coalesce(v_year,manufacture_year),
+    permit_number=coalesce(nullif(trim(p_details->>'permit_number'),''),permit_number), permit_valid_until=coalesce(case when nullif(p_details->>'permit_valid_until','') is null then null else (p_details->>'permit_valid_until')::date end,permit_valid_until),
+    road_tax_valid_until=coalesce(case when nullif(p_details->>'road_tax_valid_until','') is null then null else (p_details->>'road_tax_valid_until')::date end,road_tax_valid_until),
+    insurance_policy_number=coalesce(nullif(trim(p_details->>'insurance_policy_number'),''),insurance_policy_number), insurance_valid_until=coalesce(case when nullif(p_details->>'insurance_valid_until','') is null then null else (p_details->>'insurance_valid_until')::date end,insurance_valid_until),
+    fitness_certificate_number=coalesce(nullif(trim(p_details->>'fitness_certificate_number'),''),fitness_certificate_number), fitness_valid_until=coalesce(case when nullif(p_details->>'fitness_valid_until','') is null then null else (p_details->>'fitness_valid_until')::date end,fitness_valid_until),
+    puc_certificate_number=coalesce(nullif(trim(p_details->>'puc_certificate_number'),''),puc_certificate_number), puc_valid_until=coalesce(case when nullif(p_details->>'puc_valid_until','') is null then null else (p_details->>'puc_valid_until')::date end,puc_valid_until)
   where id=p_bus_id and operator_id=v_operator_id;
 end; $$;
 revoke all on function public.app_operator_save_bus_registration(uuid,jsonb) from public,anon;
@@ -101,17 +87,10 @@ begin
   if not coalesce(public.app_is_admin(),false) then raise exception 'Admin access required'; end if;
   if p_status not in ('approved','needs_changes') then raise exception 'Invalid review decision'; end if;
   if p_status='approved' then
-    if not exists(select 1 from public.app_bus_documents where bus_id=p_bus_id group by bus_id having count(distinct doc_type)>=6) then
-      raise exception 'Review requires all six vehicle documents';
-    end if;
     if exists(select 1 from public.app_buses where id=p_bus_id and (
-      nullif(registered_owner_name,'') is null or nullif(bus_number,'') is null or nullif(manufacturer,'') is null or nullif(model,'') is null
-      or manufacture_year is null or nullif(permit_number,'') is null or permit_valid_until<current_date
-      or permit_valid_until is null or road_tax_valid_until is null or road_tax_valid_until<current_date
-      or nullif(insurance_policy_number,'') is null or insurance_valid_until is null or insurance_valid_until<current_date
-      or nullif(fitness_certificate_number,'') is null or fitness_valid_until is null or fitness_valid_until<current_date
-      or nullif(puc_certificate_number,'') is null or puc_valid_until is null or puc_valid_until<current_date)) then
-      raise exception 'Complete valid registration and compliance details before approval';
+      nullif(trim(bus_name),'') is null or nullif(trim(bus_number),'') is null or nullif(trim(bus_type),'') is null
+      or total_seats not between 1 and 100 or nullif(trim(seat_layout),'') is null)) then
+      raise exception 'Complete the required bus identity and seating details before approval';
     end if;
   elsif coalesce(trim(p_review_note),'')='' then raise exception 'Add a review note for the requested corrections';
   end if;
