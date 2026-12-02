@@ -5730,6 +5730,13 @@
         white-space:nowrap;
       }
       #adminPanel .money-center-tabs button:hover { background:#e4f0f2 !important; color:#075d70; }
+      #adminPanel .fleet-management-heading { margin-bottom:12px; }
+      #adminPanel .fleet-management-heading h3 { margin:0 0 4px; color:#263f51; font-size:19px; }
+      #adminPanel .fleet-management-heading p { margin:0; color:#6a7e8d; font-size:12px; }
+      #adminPanel .fleet-management-tabs { display:flex; gap:6px; margin:0 0 14px; padding:4px; border:1px solid #e1e8f1; border-radius:10px; background:#f1f5f9; }
+      #adminPanel .fleet-management-tabs button { min-width:112px; padding:8px 14px; border:0; border-radius:7px; background:transparent; color:#5b6c84; font-size:12px; font-weight:750; cursor:pointer; }
+      #adminPanel .fleet-management-tabs button.is-active { background:#fff; color:#075d70; box-shadow:0 1px 4px #0f172a1a; }
+      #adminPanel .fleet-management-tabs button:focus-visible { outline:2px solid #087c85; outline-offset:2px; }
       #adminPanel .money-center-tabs button.is-active {
         border-color:#d6e5e9 !important;
         background:#fff !important;
@@ -6817,8 +6824,7 @@
             <details class="admin-nav-group">
               <summary>Fleet management</summary>
               <div class="admin-nav-group-items">
-                <button type="button" class="admin-nav-btn" data-admin-target="operators">👥 Operator onboarding</button>
-                <button type="button" class="admin-nav-btn" data-admin-target="buses">🚌 Buses</button>
+                <button type="button" class="admin-nav-btn" data-admin-target="fleet-management">🚌 Fleet Management</button>
               </div>
             </details>
 
@@ -6965,7 +6971,13 @@
               </div>
             </div>
 
-            <div class="admin-section-view" data-admin-view="operators">
+            <div class="admin-section-view" data-admin-view="fleet-management">
+              <div class="fleet-management-heading"><div><h3>Fleet Management</h3><p>Review operators and operator-submitted bus requests in one workspace.</p></div></div>
+              <div class="fleet-management-tabs" role="tablist" aria-label="Fleet management sections">
+                <button type="button" id="fleetOperatorsTab" class="is-active" role="tab" aria-selected="true" aria-controls="fleetOperatorsPanel">Operators</button>
+                <button type="button" id="fleetBusesTab" role="tab" aria-selected="false" aria-controls="fleetBusesPanel">Buses</button>
+              </div>
+              <section id="fleetOperatorsPanel" class="fleet-management-panel" role="tabpanel" aria-labelledby="fleetOperatorsTab">
               <section id="operatorOnboardingLanding">
               <div class="operator-onboarding-heading">
                 <div>
@@ -7078,10 +7090,10 @@
                 <div class="operator-onboarding-heading"><div><h3 id="operatorDetailsScreenTitle">Operator onboarding details</h3><p>Review business, owner, bank and KYC documents. Changes here return you to the operator records.</p></div><span class="operator-onboarding-tag">PRIVATE DETAILS</span></div>
                 <div id="operatorOnboardingDetailsContent"></div>
               </div>
-            </div>
+              </section>
 
-            <div class="admin-section-view" data-admin-view="buses">
-              <h3>Buses</h3>
+              <section id="fleetBusesPanel" class="fleet-management-panel" role="tabpanel" aria-labelledby="fleetBusesTab" hidden>
+              <div class="operator-onboarding-heading"><div><h3>Bus requests &amp; fleet</h3><p>Operator-submitted requests appear first. Open a request to review the bus details, documents, and approval or correction actions.</p></div><span class="operator-onboarding-tag">BUS REQUESTS</span></div>
               <button id="openCurrentBusForm" type="button" class="row-action is-positive admin-form-trigger">Add bus</button>
               <form id="currentBusForm" class="admin-bus-form" hidden>
                 <div class="admin-bus-form-heading">
@@ -7167,6 +7179,7 @@
                 <div class="operator-onboarding-heading"><div><h3 id="busDetailsTitle">Bus details</h3><p>Review bus information and uploaded supporting documents.</p></div><span class="operator-onboarding-tag">BUS REVIEW</span></div>
                 <div id="busDetailsContent"></div>
               </div>
+              </section>
             </div>
 
             <div class="admin-section-view" data-admin-view="routes">
@@ -12134,9 +12147,14 @@
           thead.appendChild(hr);
           table.appendChild(thead);
           const tbody = document.createElement("tbody");
-          rows.forEach((x) => {
+          const orderedRows = id === "currentBuses" ? [...rows].sort((a,b) => {
+            const priority = (bus) => bus.onboarding_status === "pending_review" ? 0 : bus.onboarding_status === "needs_changes" ? 1 : 2;
+            return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||"").localeCompare(String(b.bus_name||""));
+          }) : rows;
+          orderedRows.forEach((x) => {
             const tr = document.createElement("tr");
             const operatorOnboarding = Array.isArray(x.app_operator_onboarding) ? x.app_operator_onboarding[0] : x.app_operator_onboarding;
+            const busNeedsReview = id === "currentBuses" && ["pending_review","needs_changes"].includes(x.onboarding_status);
             let cells = [];
             if (id === "currentOperators")
               cells = [
@@ -12155,7 +12173,7 @@
                 x.total_seats,
                 operators.find((o) => o.id === x.operator_id)?.operator_name ||
                   "—",
-                x.active ? "Active" : "Inactive",
+                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:x.active?"Approved · Active":"Approved · Inactive"}[x.onboarding_status] || (x.active ? "Active" : "Inactive")),
               ];
             else if (id === "currentRoutes")
               cells = [
@@ -12201,7 +12219,7 @@
               const view = document.createElement("button");
               view.type = "button";
               view.className = "row-action is-view";
-              view.textContent = "View onboarding";
+              view.textContent = "Review onboarding";
               view.onclick = async () => {
                 try {
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
@@ -12304,7 +12322,7 @@
             edit.type = "button";
             edit.className = "row-action";
             edit.classList.add(id === "currentTripsAdmin" ? "is-view" : "is-edit");
-            edit.textContent = id === "currentTripsAdmin" ? "Details" : "Edit";
+            edit.textContent = id === "currentTripsAdmin" ? "Details" : id === "currentOperators" ? "Edit profile" : "Edit";
             edit.onclick = async () => {
               if (id === "currentOperators") {
                 let onboarding = null;
@@ -12406,19 +12424,19 @@
                 });
               }
             };
-            td.appendChild(edit);
+            if (!busNeedsReview) td.appendChild(edit);
             if (id === "currentOperators" && !x.active) {
               const approve = document.createElement("button");
               approve.type = "button";
               approve.className = "row-action";
               approve.classList.add("is-positive");
-              approve.textContent = "Approve & activate";
+              approve.textContent = operatorOnboarding?.status === "verified" ? "Activate operator" : "Approve & activate";
               approve.onclick = async () => {
                 try {
                   const onboarding = await req("app_operator_onboarding?select=status&operator_id=eq." + enc(x.id));
                   if (!Array.isArray(onboarding) || onboarding[0]?.status !== "verified") { msg("Review and mark the operator's KYC verified before activation.", true); return; }
                 } catch (error) { msg("Could not verify onboarding status: " + error.message, true); return; }
-                if (!confirm("Activate this KYC-verified operator? Create the matching Supabase Auth account first.")) return;
+                if (!confirm("Activate this KYC-verified operator? Ensure their Supabase Auth sign-in access is ready.")) return;
                 approve.disabled = true;
                 try {
                   await req("app_operators?id=eq." + enc(x.id), {
@@ -12445,17 +12463,22 @@
             }[id];
             const del = document.createElement("button");
             del.type = "button";
-            del.className = id === "currentBuses" ? "row-action is-warning" : "row-action danger is-danger";
-            del.textContent = id === "currentBuses" ? "Archive" : "Permanently delete";
+            const deactivateOperator = id === "currentOperators" && x.active;
+            del.className = id === "currentBuses" || deactivateOperator ? "row-action is-warning" : "row-action danger is-danger";
+            del.textContent = deactivateOperator ? "Deactivate" : id === "currentBuses" ? "Archive" : "Permanently delete";
             del.onclick = async () => {
               const isArchive = id === "currentBuses";
-              if (!confirm(isArchive
+              if (!confirm(deactivateOperator ? "Deactivate this operator? Their sign-in and bus management access will be suspended."
+                : isArchive
                 ? "Remove this bus from the active fleet? Existing trips, bookings and tickets will be preserved."
                 : "Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone.")) return;
-              if (!isArchive && prompt('Type DELETE to permanently remove this record and its linked records.') !== "DELETE") return;
+              if (!isArchive && !deactivateOperator && prompt('Type DELETE to permanently remove this record and its linked records.') !== "DELETE") return;
               del.disabled = true;
               try {
-                if (isArchive) {
+                if (deactivateOperator) {
+                  await req("app_operators?id=eq." + enc(x.id), {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:false})});
+                  msg("Operator deactivated. Their account can be reactivated after review.");
+                } else if (isArchive) {
                   await req("rpc/app_admin_delete_bus", {
                     method: "POST",
                     body: JSON.stringify({ p_bus_id: x.id }),
@@ -12474,8 +12497,8 @@
                 del.disabled = false;
               }
             };
-            td.appendChild(del);
-            if (id === "currentBuses") {
+            if (!busNeedsReview) td.appendChild(del);
+            if (id === "currentBuses" && !busNeedsReview) {
               const permanent = document.createElement("button");
               permanent.type = "button";
               permanent.className = "row-action danger";
@@ -12508,7 +12531,7 @@
           const queryFor = () => {
             const queries = {
               currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name",
-              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,document_number,valid_from,valid_to,file_name,content_type,size,path,uploaded_at),active,onboarding_status,review_note,submitted_at,reviewed_at&order=bus_name",
+              currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,document_number,valid_from,valid_to,file_name,content_type,size,path,uploaded_at),active,onboarding_status,review_note,submitted_at,reviewed_at&order=onboarding_status.desc.nullslast,submitted_at.asc.nullslast,bus_name.asc",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
               currentTripsAdmin: "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.desc",
@@ -13214,6 +13237,7 @@ if (recentContainer) {
         }
         function setOperatorOnboardingView(view) {
           const screens = { landing: "operatorOnboardingLanding", form: "operatorOnboardingFormScreen", details: "operatorOnboardingDetailsScreen" };
+          setFleetManagementTab("operators");
           Object.entries(screens).forEach(([name, id]) => { const panel = $a(id); if (panel) panel.hidden = name !== view; });
         }
         function resetOperatorOnboarding() {
@@ -14089,6 +14113,18 @@ if (recentContainer) {
         /* ADMIN SIDEBAR NAVIGATION */
         const adminNavButtons = document.querySelectorAll(".admin-nav-btn");
         const adminNavGroups = [...document.querySelectorAll(".admin-nav-group")];
+        function setFleetManagementTab(tab) {
+          const isOperators = tab === "operators";
+          const operatorButton = $a("fleetOperatorsTab"), busButton = $a("fleetBusesTab");
+          const operatorPanel = $a("fleetOperatorsPanel"), busPanel = $a("fleetBusesPanel");
+          operatorButton?.classList.toggle("is-active", isOperators); operatorButton?.setAttribute("aria-selected", String(isOperators));
+          busButton?.classList.toggle("is-active", !isOperators); busButton?.setAttribute("aria-selected", String(!isOperators));
+          if (operatorPanel) operatorPanel.hidden = !isOperators;
+          if (busPanel) busPanel.hidden = isOperators;
+        }
+        $a("fleetOperatorsTab")?.addEventListener("click", () => setFleetManagementTab("operators"));
+        $a("fleetBusesTab")?.addEventListener("click", () => setFleetManagementTab("buses"));
+        setFleetManagementTab("operators");
         const adminNavMobileQuery = window.matchMedia("(max-width: 760px)");
         const adminNavMenu = $a("adminNavMenu");
         const adminMenuToggle = document.querySelector(".admin-menu-toggle");
@@ -14119,6 +14155,7 @@ if (recentContainer) {
           button.addEventListener("click", () => {
             const target = button.dataset.adminTarget;
             window.resetBusTripAdminWorkflow?.();
+            if (target === "fleet-management") setFleetManagementTab("operators");
 
             if (adminNavMobileQuery.matches) {
               const selectedGroup = button.closest(".admin-nav-group");
@@ -14171,14 +14208,17 @@ if (recentContainer) {
         document.querySelectorAll(".quick-action-btn").forEach((button) => {
           button.addEventListener("click", () => {
             const target = button.dataset.adminTarget;
+            const navTarget = target === "buses" || target === "operators" ? "fleet-management" : target;
 
             const navButton = document.querySelector(
-              '.admin-nav-btn[data-admin-target="' + target + '"]',
+              '.admin-nav-btn[data-admin-target="' + navTarget + '"]',
             );
 
             if (navButton) {
               navButton.click();
             }
+            if (target === "buses" || target === "operators") setFleetManagementTab(target);
+            if (target === "buses") $a("openCurrentBusForm")?.click();
           });
         });
         // Also load after successful admin login when the panel is opened.
