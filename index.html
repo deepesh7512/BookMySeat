@@ -6098,12 +6098,14 @@
       #adminPanel .admin-bus-fields input:focus,
       #adminPanel .admin-bus-fields select:focus { border-color:#168c96; outline:3px solid rgba(22,140,150,.12); }
       #adminPanel .admin-bus-seating { margin-top:18px; padding:14px; border:1px solid #e2e9ed; border-radius:11px; background:#f8fafb; }
+      #adminPanel [data-admin-view="buses"] .admin-bus-seating { margin-top:14px; padding:12px 0 0; border:0; border-top:1px solid #e5eaf1; border-radius:0; background:transparent; }
       #adminPanel .admin-bus-seating-heading { margin-bottom:12px; }
       #adminPanel .admin-bus-seating-heading h5 { margin:0 0 3px; color:#29475a; font-size:14px; }
       #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
       #adminPanel .admin-bus-compliance { margin-top:12px; }
       #adminPanel .admin-bus-document-grid { display:grid; gap:6px; }
       #adminPanel .admin-bus-document-field { display:grid; grid-template-columns:minmax(120px,1.1fr) repeat(3,minmax(100px,1fr)) minmax(180px,1.5fr); align-items:center; gap:7px; min-width:0; margin:0; padding:7px 9px; border:1px solid #e0e8ed; border-radius:8px; background:#fff; color:#3b5364; font-size:11px; font-weight:750; }
+      #adminPanel [data-admin-view="buses"] .admin-bus-document-field { padding:9px 2px; border:0; border-bottom:1px solid #e5eaf1; border-radius:0; background:transparent; }
       #adminPanel .admin-bus-document-field em { padding:2px 6px; border-radius:999px; background:#edf7f6; color:#197c6c; font-size:9px; font-style:normal; font-weight:800; }
       #adminPanel .admin-bus-document-field input:not([type=file]) { min-width:0; width:100%; margin:0; padding:6px 7px; border:1px solid #e1e8ed; border-radius:6px; color:#516879; font-size:11px; }
       #adminPanel .admin-bus-document-field input[type=file] { min-width:0; width:100%; margin:0; color:#516879; font-size:10px; }
@@ -7081,13 +7083,27 @@
             </div>
 
             <div class="admin-section-view" data-admin-view="buses">
-              <h3>Buses</h3>
-              <p class="operator-onboarding-intro">Operator-submitted bus requests appear first. Select Review request to inspect details and approve or request corrections.</p>
-              <button id="openCurrentBusForm" type="button" class="row-action is-positive admin-form-trigger">Add bus</button>
-              <form id="currentBusForm" class="admin-bus-form" hidden>
+              <section id="busOnboardingLanding">
+                <div class="operator-onboarding-heading">
+                  <div>
+                    <h3>Buses</h3>
+                    <p>Review operator-submitted bus requests, inspect vehicle documents and manage approved fleet records.</p>
+                  </div>
+                  <span class="operator-onboarding-tag">FLEET MANAGEMENT</span>
+                </div>
+                <div class="operator-onboarding-actions" style="justify-content:flex-start;margin:0 0 18px;padding:0;border:0"><button id="openCurrentBusForm" type="button" class="row-action is-positive admin-form-trigger">＋ Add Bus</button></div>
+                <h4>Bus records</h4>
+                <p class="operator-onboarding-intro">Requests awaiting review appear first. Open a record to inspect details, request corrections or approve the bus.</p>
+                <div id="currentBuses"></div>
+              </section>
+              <div id="busOnboardingFormScreen" hidden>
+                <button type="button" id="busOnboardingFormBack" class="row-action" style="margin:0 0 16px">← Back to buses</button>
+                <div class="operator-onboarding-heading"><div><h3 id="busFormScreenTitle">Register Bus</h3><p>Enter the bus identity, seating setup and available supporting documents.</p></div><span class="operator-onboarding-tag">FLEET DETAILS</span></div>
+              <section class="operator-onboarding-card" aria-labelledby="busFormTitle">
+              <form id="currentBusForm" class="admin-bus-form operator-onboarding-form">
                 <div class="admin-bus-form-heading">
                   <span>FLEET DETAILS</span>
-                  <h4>Bus information</h4>
+                  <h4 id="busFormTitle">Bus information</h4>
                   <p>Assign an active operator and configure the bus seating before saving.</p>
                 </div>
                 <div class="admin-bus-fields">
@@ -7162,11 +7178,12 @@
                   <button id="cancelCurrentBusForm" type="button" class="row-action">Cancel</button>
                 </div>
               </form>
-              <div id="currentBuses"></div>
+              </section>
+              </div>
               <div id="busDetailsScreen" hidden>
                 <button type="button" id="busDetailsBack" class="row-action" style="margin:0 0 16px">← Back to buses</button>
                 <div class="operator-onboarding-heading"><div><h3 id="busDetailsTitle">Bus details</h3><p>Review bus information and uploaded supporting documents.</p></div><span class="operator-onboarding-tag">BUS REVIEW</span></div>
-                <div id="busDetailsContent"></div>
+                <section class="operator-onboarding-card"><div id="busDetailsContent"></div></section>
               </div>
             </div>
 
@@ -12048,17 +12065,34 @@
           finally { button.disabled = false; }
         });
         function closeBusOnboardingReview() {
-          $a("busDetailsScreen").hidden=true;
-          $a("currentBuses").hidden=false;
-          $a("openCurrentBusForm").hidden=false;
+          setBusOnboardingView("landing");
           $a("busDetailsContent").replaceChildren();
         }
+        function setBusOnboardingView(view) {
+          const screens = { landing:"busOnboardingLanding", form:"busOnboardingFormScreen", details:"busDetailsScreen" };
+          Object.entries(screens).forEach(([name,id]) => { const screen=$a(id); if(screen) screen.hidden=name!==view; });
+        }
+        function closeBusOnboardingForm(reset=true) {
+          const form=$a("currentBusForm");
+          if(reset) form?.reset();
+          editingBusRecordId=null;
+          currentBusSavedDocuments=[];
+          if(form){form.querySelector('button[type="submit"]').textContent="Add Bus";form.querySelectorAll("[data-bus-document]").forEach((input)=>{input.value="";});}
+          renderCurrentBusDocuments();
+          updateAdminBusLayouts();
+          setBusOnboardingView("landing");
+        }
+        $a("openCurrentBusForm")?.addEventListener("click",()=>{
+          editingBusRecordId=null;currentBusSavedDocuments=[];$a("currentBusForm")?.reset();
+          $a("busFormScreenTitle").textContent="Register Bus";
+          $a("currentBusForm").querySelector('button[type="submit"]').textContent="Add Bus";
+          renderCurrentBusDocuments();updateAdminBusLayouts();setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
+        });
+        $a("busOnboardingFormBack")?.addEventListener("click",()=>closeBusOnboardingForm(true));
+        $a("cancelCurrentBusForm")?.addEventListener("click",()=>closeBusOnboardingForm(true));
         $a("busDetailsBack")?.addEventListener("click",closeBusOnboardingReview);
         function openBusOnboardingReview(bus) {
-          $a("currentBuses").hidden=true;
-          $a("openCurrentBusForm").hidden=true;
-          $a("currentBusForm").hidden=true;
-          $a("busDetailsScreen").hidden=false;
+          setBusOnboardingView("details");
           $a("busDetailsTitle").textContent=(bus.bus_name||"Bus")+" · Details";
           const content=$a("busDetailsContent");content.replaceChildren();
           const state=bus.onboarding_status||"approved";
@@ -12102,16 +12136,7 @@
             id === "currentOperators"
               ? ["Operator", "Phone", "Email", "Status", "Review Status", "Action"]
               : id === "currentBuses"
-                ? [
-                    "Bus Name",
-                    "Bus Number",
-                    "Type",
-                    "Seat Layout",
-                    "Seats",
-                    "Operator",
-                    "Status",
-                    "Action",
-                  ]
+                ? ["Bus", "Registration number", "Type", "Operator", "Status", "Review status", "Action"]
                 : id === "currentRoutes"
                   ? ["Route", "Bus", "Fare Type", "Status", "Action"]
                   : id === "currentRouteStops"
@@ -12157,11 +12182,10 @@
                 x.bus_name,
                 x.bus_number || "—",
                 x.bus_type || "—",
-                x.seat_layout || "2x2",
-                x.total_seats,
                 operators.find((o) => o.id === x.operator_id)?.operator_name ||
                   "—",
-                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:x.active?"Approved · Active":"Approved · Inactive"}[x.onboarding_status] || (x.active ? "Active" : "Inactive")),
+                x.active ? "Active" : "Inactive",
+                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:"Approved"}[x.onboarding_status] || "Approved"),
               ];
             else if (id === "currentRoutes")
               cells = [
@@ -12310,7 +12334,7 @@
             edit.type = "button";
             edit.className = "row-action";
             edit.classList.add(id === "currentTripsAdmin" ? "is-view" : "is-edit");
-            edit.textContent = id === "currentTripsAdmin" ? "Details" : id === "currentOperators" ? "Edit profile" : "Edit";
+            edit.textContent = id === "currentTripsAdmin" ? "Details" : id === "currentOperators" ? "Edit profile" : id === "currentBuses" ? "Edit bus" : "Edit";
             edit.onclick = async () => {
               if (id === "currentOperators") {
                 let onboarding = null;
@@ -12338,6 +12362,7 @@
                 });
               } else if (id === "currentBuses") {
                 editingBusRecordId = x.id;
+                $a("busFormScreenTitle").textContent = (x.bus_name || "Bus") + " · Update details";
                 currentBusSavedDocuments = Array.isArray(x.app_bus_documents) ? x.app_bus_documents.map((doc) => ({ ...doc, type:doc.doc_type })) : [];
                 $a("currentBusForm").querySelector(
                   "button[type=submit]",
@@ -12357,7 +12382,8 @@
                 else $a("currentBusLayout").value=savedLayout;
                 $a("currentBusSeats").value = x.total_seats || 40;
                 updateAdminBusLayouts();
-                openAdminEditor("currentBusForm");
+                setBusOnboardingView("form");
+                $a("busOnboardingFormBack")?.focus();
               } else if (id === "currentRoutes") {
                 editingRouteId = x.id;
                 $a("currentRouteForm").querySelector(
@@ -13136,7 +13162,8 @@ if (recentContainer) {
               try {
                 await fn();
                 f.reset();
-                closeAdminEditor(id, false);
+                if (id === "currentBusForm") closeBusOnboardingForm(false);
+                else closeAdminEditor(id, false);
                 await loadAll();
               } catch (err) {
                 msg(err.message, true);
@@ -13193,13 +13220,6 @@ if (recentContainer) {
         };
         const openAdminEditor = (formId) => adminEditors.get(formId)?.open();
         const closeAdminEditor = (formId, reset = true) => adminEditors.get(formId)?.close(reset);
-        setupAdminEditor("openCurrentBusForm", "currentBusForm", "cancelCurrentBusForm", () => {
-          editingBusRecordId = null;
-          currentBusSavedDocuments = [];
-          $a("currentBusForm").querySelector('button[type="submit"]').textContent = "Add Bus";
-          renderCurrentBusDocuments();
-          updateAdminBusLayouts();
-        });
         setupAdminEditor("openSharedRouteForm", "sharedRouteForm", "sharedRouteCancelEdit", () => {
           editingSharedRouteId = "";
           $a("sharedRouteForm").querySelector('button[type="submit"]').textContent = "Add Route";
