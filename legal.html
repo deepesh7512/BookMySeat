@@ -40,26 +40,112 @@
     h2{color:#183246}a{color:#0c7184}
     footer.site-footer{background:linear-gradient(125deg,#123348,#173e55 58%,#1b5668)}
     @media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto;padding:0 0 32px}}
+
+    /* Legal page refresh */
+    :root{--navy:#123348;--teal:#0c7184;--ink:#203344;--muted:#64798a;--line:#dce6eb;--soft:#f4f8fa;--page:#f3f6f8}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{background:linear-gradient(180deg,#f8fafb 0%,var(--page) 100%);color:var(--ink);font-size:16px;line-height:1.65}
+    .legal-topbar{position:relative;z-index:2;border-bottom:1px solid #ffffff20;background:#102b3d;color:#fff}
+    .legal-topbar__inner{display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(calc(100% - 36px),1320px);min-height:70px;margin:0 auto}
+    .legal-brand-link{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:800;text-decoration:none}
+    .legal-brand-link img{display:block;width:40px;height:40px;filter:drop-shadow(0 4px 9px #0003)}
+    .legal-brand-link span{font-size:17px;letter-spacing:-.02em}
+    .legal-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 13px;border:1px solid #ffffff35;border-radius:999px;color:#e5f2f5;font-size:13px;font-weight:700;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+    .legal-home-link:hover{border-color:#8bd4d6;background:#ffffff12}
+    .legal-hero{position:relative;isolation:isolate;overflow:hidden;padding:38px 18px 42px;background:radial-gradient(circle at 82% 5%,#2b8b963b,transparent 31%),linear-gradient(120deg,#123348 0%,#14566c 100%);color:#fff}
+    .legal-hero::after{position:absolute;z-index:-1;right:-80px;bottom:-235px;width:390px;height:390px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 32px #ffffff08,0 0 0 68px #ffffff05;content:""}
+    .legal-hero__inner{width:min(100%,1120px);margin:0 auto}
+    .legal-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;color:#a7e1df;font-size:11px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+    .legal-eyebrow::before{width:20px;height:2px;background:#59c1c1;content:""}
+    .legal-hero h1{max-width:760px;margin:0;color:#fff;font-size:clamp(30px,5vw,46px);font-weight:820;letter-spacing:-.045em;line-height:1.08}
+    .legal-hero p{max-width:680px;margin:12px 0 0;color:#d2e1e7;font-size:15px;line-height:1.6}
+    .legal-hero__meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px}
+    .legal-hero__meta span{display:inline-flex;align-items:center;min-height:27px;padding:4px 9px;border:1px solid #ffffff25;border-radius:999px;background:#ffffff0b;color:#e1eef2;font-size:11px;font-weight:650}
+    .legal-layout{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:22px;width:min(calc(100% - 36px),1120px);margin:24px auto 44px;padding:0}
+    .legal-toc{position:sticky;top:18px;padding:15px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 5px 18px #17384c08}
+    .legal-toc__title{margin:0 8px 9px;color:#7b8d99;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+    .legal-toc nav{display:grid;gap:3px;margin:0}
+    .legal-toc a{display:flex;align-items:center;min-height:38px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:#4b6373;font-size:13px;font-weight:650;text-decoration:none;transition:background .16s ease,color .16s ease}
+    .legal-toc a:hover,.legal-toc a:focus-visible{background:#eef7f8;color:#096c7b;outline:none}
+    .legal-document{min-width:0}
+    .legal-notice{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:11px;margin:0 0 13px;padding:14px 16px;border:1px solid #cce5e6;border-radius:11px;background:#eef8f8;color:#37596a;font-size:13px;line-height:1.55}
+    .legal-notice__icon{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#d9eff0;color:#08788a;font-size:14px;font-weight:850}
+    .legal-notice strong{color:#244b5f}
+    .legal-section{margin:0;padding:23px 24px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(24,49,68,.035);scroll-margin-top:18px}
+    .legal-section+.legal-section{margin-top:12px}
+    .legal-section__eyebrow{display:block;margin-bottom:5px;color:#0c8291;font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+    .legal-section h2{margin:0 0 13px;color:#183246;font-size:21px;font-weight:780;letter-spacing:-.025em;line-height:1.25}
+    .legal-section h3{margin:19px 0 4px;color:#38566a;font-size:15px;font-weight:750}
+    .legal-section p{margin:8px 0;color:#4c6170;font-size:14px;line-height:1.72}
+    .legal-section#privacy p{text-align:left;text-justify:auto}
+    .legal-section ul{display:grid;gap:8px;margin:10px 0 13px;padding:0;list-style:none}
+    .legal-section li{position:relative;padding-left:20px;color:#4c6170;font-size:14px;line-height:1.6}
+    .legal-section li::before{position:absolute;top:.68em;left:3px;width:6px;height:6px;border-radius:50%;background:#0c8291;content:""}
+    .legal-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+    .legal-contact-card{min-width:0;padding:14px 15px;border:1px solid #e2e9ed;border-radius:10px;background:#f8fafb}
+    .legal-contact-card h3{margin:0 0 8px;color:#36566a;font-size:13px;font-weight:800}
+    .legal-contact-card p,.legal-contact-card address{margin:0;color:#4c6170;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+    .legal-contact-card address{display:flex;align-items:flex-start;gap:9px;font-style:normal}
+    .legal-contact-card .india-flag{flex:0 0 24px;width:24px;height:16px;margin-top:4px;border-radius:2px;box-shadow:0 0 0 1px #d3dce2}
+    .legal-contact-card a{color:#08788a;font-weight:750;text-decoration:none}
+    .legal-contact-card a:hover{text-decoration:underline}
+    .legal-contact-label{display:block;margin:8px 0 2px;color:#7a8b96;font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+    .legal-updated{margin:12px 2px 0;color:#7d8e98;font-size:11px}
+    footer.site-footer{margin-top:0;padding:27px max(20px,calc((100% - 1320px)/2)) 13px;border-top:3px solid #168e9c;background:linear-gradient(135deg,#10283b 0%,#123b50 58%,#155669 100%)}
+    footer.site-footer::before{top:-245px;right:-120px;width:390px;height:390px;background:#73cbd21a;filter:none}
+    .site-footer__grid{grid-template-columns:minmax(0,1.45fr) minmax(150px,.72fr) minmax(220px,.9fr);gap:clamp(20px,4vw,54px);width:min(100%,1320px);margin:0 auto}
+    .site-footer__brand{gap:10px;margin-bottom:8px}.site-footer__mark{width:42px;height:42px;flex-basis:42px}
+    .site-footer__brand>div>strong{font-size:19px;letter-spacing:-.02em}.site-footer__brand>div>span{color:#b8cbd4}
+    .site-footer__intro{max-width:390px;color:#c4d2dc;font-size:12px;line-height:1.55}
+    .site-footer__title{margin:3px 0 10px;color:#91d5d8;font-size:10px;letter-spacing:.14em}
+    .site-footer__links,.site-footer__contact{display:grid;gap:7px}.site-footer__links{width:auto;justify-content:start;justify-items:start;margin:0}
+    footer.site-footer a{color:#d5e0e6;font-size:13px;line-height:1.45;text-decoration:none}footer.site-footer a:hover{color:#fff}
+    .site-footer__contact a{display:flex;align-items:flex-start;gap:9px}.site-footer__contact a>span{display:inline-grid;place-items:center;flex:0 0 24px;height:24px;margin-top:-2px;border:1px solid #ffffff26;border-radius:7px;background:#ffffff0c;color:#9fe0df;font-size:12px}
+    .site-footer__address{display:flex;align-items:flex-start;gap:8px;color:#d5e0e6;font-size:13px;line-height:1.45}.site-footer__address>img{display:block;flex:0 0 22px;width:22px;height:15px;margin-top:3px;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}.site-footer__address address{font-style:normal;overflow-wrap:anywhere}
+    .site-footer__bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;width:min(100%,1320px);margin:18px auto 0;padding-top:10px;border-top:1px solid #ffffff26;color:#b4c5cf;font-size:11px}
+    .site-footer__bottom p{margin:0}.site-footer__copyright strong{color:#fff}
+    .legal-home-link:focus-visible,.legal-toc a:focus-visible,footer.site-footer a:focus-visible{outline:2px solid #9fe0df;outline-offset:3px;border-radius:4px}
+    @media(max-width:820px){.legal-layout{grid-template-columns:1fr;gap:12px}.legal-toc{position:static;padding:9px 10px}.legal-toc__title{margin:0 5px 6px}.legal-toc nav{display:flex;gap:5px;overflow-x:auto;padding:0 0 3px;scrollbar-width:thin}.legal-toc a{flex:0 0 auto;min-height:35px;padding:6px 9px;white-space:nowrap}.site-footer__grid{grid-template-columns:1.15fr 1fr 1.15fr;gap:16px}.site-footer__brand-block{grid-column:1/-1}}
+    @media(max-width:560px){.legal-topbar__inner{width:calc(100% - 28px);min-height:60px}.legal-brand-link img{width:35px;height:35px}.legal-brand-link span{font-size:16px}.legal-home-link{min-height:35px;padding:6px 10px;font-size:12px}.legal-hero{padding:29px 16px 32px}.legal-hero p{font-size:14px}.legal-layout{width:calc(100% - 24px);margin:15px auto 28px}.legal-section{padding:18px 16px;border-radius:11px}.legal-section h2{font-size:19px}.legal-section p,.legal-section li{font-size:13px}.legal-contact-grid{grid-template-columns:1fr;gap:8px}.legal-contact-card{padding:12px}.site-footer{padding:20px 14px 11px}.site-footer__grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 13px}.site-footer__brand-block{grid-column:1/-1}.site-footer__mark{width:36px;height:36px;flex-basis:36px}.site-footer__brand>div>strong{font-size:17px}.site-footer__intro{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11px}.site-footer__title{font-size:9px}.site-footer__links,.site-footer__contact{gap:6px}.site-footer__links a,.site-footer__contact a,.site-footer__address{font-size:11px}.site-footer__bottom{flex-direction:column;align-items:flex-start;gap:5px;margin-top:12px;font-size:10px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.legal-home-link,.legal-toc a,footer.site-footer a{transition:none}}
   </style>
 </head>
 <body>
-  <header>
-    <a class="legal-brand-link" href="./index.html"><img src="./assets/bustrip-mark.svg" alt=""><span>BusTrip</span></a>
-    <h1>Legal information</h1>
-    <p>Terms, privacy, cancellation and grievance contacts</p>
-    <nav aria-label="Legal sections">
-      <a href="#terms">Terms of Use</a><a href="#privacy">Privacy</a><a href="#cancellation">Cancellation &amp; Refunds</a><a href="#contact">Contacts</a>
-    </nav>
+  <div class="legal-topbar">
+    <div class="legal-topbar__inner">
+      <a class="legal-brand-link" href="./index.html"><img src="./assets/bustrip-mark.svg" alt=""><span>BusTrip</span></a>
+      <a class="legal-home-link" href="./index.html">← Back to BusTrip</a>
+    </div>
+  </div>
+  <header class="legal-hero">
+    <div class="legal-hero__inner">
+      <span class="legal-eyebrow">Legal &amp; support</span>
+      <h1>Clear information for every journey.</h1>
+      <p>Review BusTrip’s terms, privacy practices, cancellation policy and company contacts in one place.</p>
+      <div class="legal-hero__meta"><span>BusTrip policies</span><span>Updated 2 December 2026</span></div>
+    </div>
   </header>
-  <main>
-    <p class="notice"><strong>Platform and transport service:</strong> BusTrip provides booking and trip-management tools. Bus operators provide the transport service and are responsible for operating the journey.</p>
-    <section id="terms">
+  <main class="legal-layout">
+    <aside class="legal-toc" aria-label="Legal page navigation">
+      <p class="legal-toc__title">On this page</p>
+      <nav aria-label="Legal sections">
+        <a href="#terms">Terms of Use</a>
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#cancellation">Cancellation &amp; Refunds</a>
+        <a href="#contact">Company &amp; Contacts</a>
+      </nav>
+    </aside>
+    <div class="legal-document">
+    <div class="legal-notice"><span class="legal-notice__icon" aria-hidden="true">i</span><div><strong>Platform and transport service</strong><br>BusTrip provides booking and trip-management tools. Bus operators provide the transport service and are responsible for operating the journey.</div></div>
+    <section id="terms" class="legal-section">
+      <span class="legal-section__eyebrow">01 · Using BusTrip</span>
       <h2>Terms of Use</h2>
       <p>By using BusTrip, you agree to use the booking, ticket, PNR and operations features for their intended purpose. Provide accurate account, passenger and contact details, keep your PNR and login credentials private, and follow the bus operator’s boarding instructions.</p>
       <p>A booking is subject to the ticket status and trip details shown in the app or website. Bus operators are responsible for their buses, schedules, fares, seat availability, boarding and journey operations. Operators and conductors must use passenger and booking details only to operate, support and complete the relevant journey.</p>
       <p>For a booking or trip issue, contact the Help Desk with your PNR where available.</p>
     </section>
-    <section id="privacy">
+    <section id="privacy" class="legal-section">
+      <span class="legal-section__eyebrow">02 · Your information</span>
       <h2>Privacy Policy</h2>
       <h3>Information used</h3>
       <p>Depending on how you use the service, BusTrip handles account details such as name, mobile number and email; trip searches and selected routes; passenger and seat details; PNR and booking status; and payment method, payment status or transaction reference.</p>
@@ -70,7 +156,8 @@
       <h3>Retention and requests</h3>
       <p>The stated platform data-retention period is up to three months. To request access, correction or deletion of your information, or to raise a privacy concern, use the grievance or Help Desk contacts below.</p>
     </section>
-    <section id="cancellation">
+    <section id="cancellation" class="legal-section">
+      <span class="legal-section__eyebrow">03 · Booking changes</span>
       <h2>Cancellation &amp; Refund Policy</h2>
       <ul>
         <li>Customers may request cancellation until 6 hours before the scheduled departure.</li>
@@ -81,7 +168,8 @@
       </ul>
       <p>If a trip is cancelled or changed by the operator, contact the Help Desk for assistance.</p>
     </section>
-    <section id="contact">
+    <section id="contact" class="legal-section">
+      <span class="legal-section__eyebrow">04 · Get in touch</span>
       <h2>Company &amp; Grievance Contacts</h2>
       <div class="legal-contact-grid">
         <article class="legal-contact-card">
@@ -103,7 +191,8 @@
         </article>
       </div>
     </section>
-    <p class="muted">Last updated: 2 December 2026</p>
+    <p class="legal-updated">Policy information last updated: 2 December 2026.</p>
+    </div>
   </main>
   <footer class="site-footer" aria-label="BusTrip footer">
     <div class="site-footer__grid">
