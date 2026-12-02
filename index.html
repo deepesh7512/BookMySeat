@@ -6348,15 +6348,15 @@
       }
       #busList > .bus-result-card:first-child { border-top:1px solid #e2e9ed; }
       #busList > .bus-result-card:hover { border-color:#d1e0e5; background:#fbfdfe; box-shadow:none; transform:none; }
-      #busList > .bus-result-card > .bus-card-title { grid-area:title; min-width:0; margin:0; padding:0; border:0; color:#1c3749; font-size:14px; line-height:1.3; overflow-wrap:anywhere; }
+      #busList > .bus-result-card > .bus-card-title { grid-area:title; min-width:0; margin:0; padding:0; border:0; color:#1c3749; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
       #busList > .bus-result-card > .bus-card-date { grid-area:date; justify-self:start; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#748795; font-size:11px !important; font-weight:600; }
       #busList > .bus-result-card > .bus-card-route { grid-area:route; min-height:0; margin:0; padding:4px 0 4px 10px; border:0; border-left:2px solid #cce6e7; border-radius:0; background:transparent; color:#315669; font-size:12px !important; line-height:1.45; overflow-wrap:anywhere; }
       #busList > .bus-result-card > .bus-card-route::before { margin-right:7px; padding-right:7px; border-color:#dce8eb; font-size:8px; }
       #busList > .bus-result-card > .bus-card-facts { grid-area:facts; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 8px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
       #busList .bus-card-fact { min-width:0; gap:1px; }
-      #busList .bus-card-fact-label { font-size:8px; letter-spacing:.025em; }
-      #busList .bus-card-fact-value { font-size:10px; line-height:1.25; }
-      #busList > .bus-result-card > .bus-card-fare { grid-area:fare; align-self:center; justify-self:start; margin:0; color:#117252; font-size:15px; line-height:1.25; }
+      #busList .bus-card-fact-label { color:#738491; font-size:9px; line-height:1.2; letter-spacing:.015em; }
+      #busList .bus-card-fact-value { color:#294253; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+      #busList > .bus-result-card > .bus-card-fare { grid-area:fare; align-self:center; justify-self:start; margin:0; color:#117252; font-size:16px; line-height:1.25; }
       #busList > .bus-result-card > .bus-card-select { grid-area:action; align-self:center; justify-content:center; width:100%; min-width:0; min-height:38px; margin:0; padding:7px 9px !important; border-radius:9px !important; box-shadow:none !important; font-size:13px !important; }
       #busList > .bus-result-card > .bus-card-select::after { display:none; }
       #passengers { grid-template-columns:minmax(0,1fr); gap:0; }
@@ -14741,10 +14741,11 @@ if (recentContainer) {
           navigateAppBack(() => { q("seatPanel").hidden = true;q("results").hidden = false;q("results").scrollIntoView({ behavior: "smooth" }); });
         };
         q("passengerBackBtn").onclick = function () {
-          q("passengerPanel").hidden = true;
-          q("seatPanel").hidden = false;
-          replaceAppNavigation("seatPanel", "bookTab");
-          q("seatPanel").scrollIntoView({ behavior: "smooth" });
+          navigateAppBack(() => {
+            q("passengerPanel").hidden = true;
+            q("seatPanel").hidden = false;
+            q("seatPanel").scrollIntoView({ behavior: "smooth" });
+          });
         };
         q("reviewBackBtn").onclick = function () {
           if (cashfreeCheckoutInProgress || paymentVerificationInProgress) return;
