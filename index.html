@@ -6323,10 +6323,16 @@
       }
 
       /* Booking flow: compact bus and passenger rows */
-      #busList { gap:0; }
+      #busList {
+        grid-template-columns:minmax(0,1fr) !important;
+        align-items:stretch;
+        gap:0;
+        width:100%;
+        min-width:0;
+      }
       #busList > .bus-result-card {
         display:grid;
-        grid-template-columns:minmax(130px,.9fr) minmax(180px,1.2fr) minmax(260px,2fr) minmax(100px,.65fr) minmax(118px,.78fr);
+        grid-template-columns:minmax(120px,.9fr) minmax(170px,1.2fr) minmax(0,2fr) minmax(110px,.65fr) minmax(120px,.78fr);
         grid-template-rows:auto auto;
         grid-template-areas:"title route facts fare action" "date route facts fare action";
         align-items:center;
@@ -6379,7 +6385,7 @@
       #passengers .passenger .passenger-disability-label { grid-column:1/-1; margin:0; padding:8px 10px; border-radius:8px; font-size:12px; }
       @media (max-width:1000px) {
         #busList > .bus-result-card {
-          grid-template-columns:minmax(130px,1fr) minmax(190px,1.35fr) minmax(110px,.75fr);
+          grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(110px,.75fr);
           grid-template-rows:auto auto auto;
           grid-template-areas:"title route fare" "date route action" "facts facts facts";
           gap:4px 10px;
