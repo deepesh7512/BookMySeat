@@ -6106,6 +6106,21 @@
       #adminPanel .admin-bus-document-grid { display:grid; gap:6px; }
       #adminPanel .admin-bus-document-field { display:grid; grid-template-columns:minmax(120px,1.1fr) repeat(3,minmax(100px,1fr)) minmax(180px,1.5fr); align-items:center; gap:7px; min-width:0; margin:0; padding:7px 9px; border:1px solid #e0e8ed; border-radius:8px; background:#fff; color:#3b5364; font-size:11px; font-weight:750; }
       #adminPanel [data-admin-view="buses"] .admin-bus-document-field { padding:9px 2px; border:0; border-bottom:1px solid #e5eaf1; border-radius:0; background:transparent; }
+      #adminPanel .admin-bus-upload-control { position:relative; grid-column:1/-1; display:flex; align-items:center; gap:8px; min-width:0; min-height:34px; box-sizing:border-box; margin:0; padding:5px 9px; border:1px solid #e5eaf1; border-radius:8px; background:#fff; color:#526779; font-size:11px; font-weight:700; cursor:pointer; }
+      #adminPanel .admin-bus-upload-control:focus-within { outline:3px solid rgba(22,140,150,.12); border-color:#168c96; }
+      #adminPanel .admin-bus-upload-control input[type=file] { display:block; position:absolute; inset:0; z-index:1; width:100%; height:100%; min-height:0; margin:0; opacity:0; cursor:pointer; }
+      #adminPanel .operator-onboarding-file .admin-bus-upload-control { margin:7px 0; }
+      #adminPanel .admin-bus-upload-state { display:grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; font-size:17px; font-weight:850; line-height:1; }
+      #adminPanel .admin-bus-upload-state.is-empty { background:#fff0ed; color:#d04435; }
+      #adminPanel .admin-bus-upload-control:has(.admin-bus-upload-state.is-empty) { border-color:#f2c7c0; }
+      #adminPanel .admin-bus-upload-state.is-uploaded { background:#fff4cf; color:#ad7600; font-size:13px; }
+      #adminPanel .admin-bus-upload-control:has(.admin-bus-upload-state.is-uploaded) { border-color:#ead68d; background:#fffdf5; }
+      #adminPanel .admin-bus-upload-state.is-approved { background:#e7f6ed; color:#16804b; font-size:13px; }
+      #adminPanel .admin-bus-upload-control:has(.admin-bus-upload-state.is-approved) { border-color:#b8dfc5; background:#f8fdf9; color:#237145; }
+      #adminPanel .admin-bus-review-document { display:grid; align-content:start; gap:5px; min-width:0; }
+      #adminPanel .admin-bus-document-review-state { justify-self:start; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:800; }
+      #adminPanel .admin-bus-document-review-state.is-uploaded { background:#fff4cf; color:#9a6a00; }
+      #adminPanel .admin-bus-document-review-state.is-approved { background:#e7f6ed; color:#16804b; }
       #adminPanel .admin-bus-document-field em { padding:2px 6px; border-radius:999px; background:#edf7f6; color:#197c6c; font-size:9px; font-style:normal; font-weight:800; }
       #adminPanel .admin-bus-document-field input:not([type=file]) { min-width:0; width:100%; margin:0; padding:6px 7px; border:1px solid #e1e8ed; border-radius:6px; color:#516879; font-size:11px; }
       #adminPanel .admin-bus-document-field input[type=file] { min-width:0; width:100%; margin:0; color:#516879; font-size:10px; }
@@ -7049,11 +7064,11 @@
                       <div class="operator-onboarding-field--wide"><label for="operatorBusinessAddress">Registered business address <span class="operator-field-optional">Optional</span></label><textarea id="operatorBusinessAddress" data-onboarding-field name="registered_address" autocomplete="street-address" maxlength="500"></textarea></div>
                     </div>
                     <h5 class="operator-onboarding-section-title">Supporting documents (upload when applicable)</h5>
-                    <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" /><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" /><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN <span class="operator-field-optional">Optional</span></label><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" /><small>Upload when an authorised-person PAN is supplied or required for the business constitution.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocRegistration">Business registration certificate <span class="operator-field-optional">Optional</span></label><input id="operatorDocRegistration" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="registration" /><small>Upload if a registration number is provided.</small></div>
-                    <div class="operator-onboarding-file"><label for="operatorDocGst">GST registration certificate <span class="operator-field-optional">Optional</span></label><input id="operatorDocGst" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="gst_certificate" /><small>Upload if a GSTIN is provided.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocBusinessPan">Business PAN card *</label><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-operator-upload-state="business_pan" aria-hidden="true">＋</span><span data-operator-upload-label="business_pan">Select to upload</span><input id="operatorDocBusinessPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="business_pan" /></label><small>Upload a clear image or PDF; mask unrelated personal details where possible.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocBankProof">Cancelled cheque or bank proof *</label><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-operator-upload-state="bank_proof" aria-hidden="true">＋</span><span data-operator-upload-label="bank_proof">Select to upload</span><input id="operatorDocBankProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="bank_proof" /></label><small>Account holder and IFSC should be legible. Do not upload ATM card details.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocOwnerPan">Owner / authorised person PAN <span class="operator-field-optional">Optional</span></label><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-operator-upload-state="owner_pan" aria-hidden="true">＋</span><span data-operator-upload-label="owner_pan">Select to upload</span><input id="operatorDocOwnerPan" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="owner_pan" /></label><small>Upload when an authorised-person PAN is supplied or required for the business constitution.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocRegistration">Business registration certificate <span class="operator-field-optional">Optional</span></label><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-operator-upload-state="registration" aria-hidden="true">＋</span><span data-operator-upload-label="registration">Select to upload</span><input id="operatorDocRegistration" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="registration" /></label><small>Upload if a registration number is provided.</small></div>
+                    <div class="operator-onboarding-file"><label for="operatorDocGst">GST registration certificate <span class="operator-field-optional">Optional</span></label><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-operator-upload-state="gst_certificate" aria-hidden="true">＋</span><span data-operator-upload-label="gst_certificate">Select to upload</span><input id="operatorDocGst" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-operator-document="gst_certificate" /></label><small>Upload if a GSTIN is provided.</small></div>
                   </div>
                   <div data-onboarding-step="5" hidden>
                     <h4>Review &amp; save pending operator</h4>
@@ -7164,12 +7179,12 @@
                     <p>Upload any available certificates in PDF, JPG, PNG or WEBP format. Each file can be up to 8 MB.</p>
                   </div>
                   <div class="admin-bus-document-grid">
-                    <div class="admin-bus-document-field" data-bus-document-row="registration_certificate"><strong>Registration certificate (RC) <em>Optional</em></strong><input aria-label="RC document number" placeholder="Document number" data-bus-document-number="registration_certificate" /><input aria-label="RC valid from" type="date" data-bus-valid-from="registration_certificate" /><input aria-label="RC valid to" type="date" data-bus-valid-to="registration_certificate" /><input id="currentBusRcFile" aria-label="Upload RC document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="registration_certificate" /><small data-bus-file-name="registration_certificate">No file selected</small></div>
-                    <div class="admin-bus-document-field" data-bus-document-row="permit"><strong>Vehicle permit <em>Optional</em></strong><input aria-label="Vehicle permit number" placeholder="Document number" data-bus-document-number="permit" /><input aria-label="Vehicle permit valid from" type="date" data-bus-valid-from="permit" /><input aria-label="Vehicle permit valid to" type="date" data-bus-valid-to="permit" /><input id="currentBusPermitFile" aria-label="Upload vehicle permit" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="permit" /><small data-bus-file-name="permit">No file selected</small></div>
-                    <div class="admin-bus-document-field" data-bus-document-row="road_tax"><strong>Road tax receipt / certificate <em>Optional</em></strong><input aria-label="Road tax document number" placeholder="Document number" data-bus-document-number="road_tax" /><input aria-label="Road tax valid from" type="date" data-bus-valid-from="road_tax" /><input aria-label="Road tax valid to" type="date" data-bus-valid-to="road_tax" /><input id="currentBusRoadTaxFile" aria-label="Upload road tax document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="road_tax" /><small data-bus-file-name="road_tax">No file selected</small></div>
-                    <div class="admin-bus-document-field" data-bus-document-row="insurance"><strong>Insurance certificate <em>Optional</em></strong><input aria-label="Insurance document number" placeholder="Document number" data-bus-document-number="insurance" /><input aria-label="Insurance valid from" type="date" data-bus-valid-from="insurance" /><input aria-label="Insurance valid to" type="date" data-bus-valid-to="insurance" /><input id="currentBusInsuranceFile" aria-label="Upload insurance document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="insurance" /><small data-bus-file-name="insurance">No file selected</small></div>
-                    <div class="admin-bus-document-field" data-bus-document-row="fitness"><strong>Fitness certificate <em>Optional</em></strong><input aria-label="Fitness document number" placeholder="Document number" data-bus-document-number="fitness" /><input aria-label="Fitness valid from" type="date" data-bus-valid-from="fitness" /><input aria-label="Fitness valid to" type="date" data-bus-valid-to="fitness" /><input id="currentBusFitnessFile" aria-label="Upload fitness document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="fitness" /><small data-bus-file-name="fitness">No file selected</small></div>
-                    <div class="admin-bus-document-field" data-bus-document-row="puc"><strong>Pollution certificate (PUC) <em>Optional</em></strong><input aria-label="PUC document number" placeholder="Document number" data-bus-document-number="puc" /><input aria-label="PUC valid from" type="date" data-bus-valid-from="puc" /><input aria-label="PUC valid to" type="date" data-bus-valid-to="puc" /><input id="currentBusPucFile" aria-label="Upload PUC document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="puc" /><small data-bus-file-name="puc">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="registration_certificate"><strong>Registration certificate (RC) <em>Optional</em></strong><input aria-label="RC document number" placeholder="Document number" data-bus-document-number="registration_certificate" /><input aria-label="RC valid from" type="date" data-bus-valid-from="registration_certificate" /><input aria-label="RC valid to" type="date" data-bus-valid-to="registration_certificate" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="registration_certificate" aria-hidden="true">＋</span><span data-bus-upload-label="registration_certificate">Select to upload</span><input id="currentBusRcFile" aria-label="Upload RC document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="registration_certificate" /></label><small data-bus-file-name="registration_certificate">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="permit"><strong>Vehicle permit <em>Optional</em></strong><input aria-label="Vehicle permit number" placeholder="Document number" data-bus-document-number="permit" /><input aria-label="Vehicle permit valid from" type="date" data-bus-valid-from="permit" /><input aria-label="Vehicle permit valid to" type="date" data-bus-valid-to="permit" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="permit" aria-hidden="true">＋</span><span data-bus-upload-label="permit">Select to upload</span><input id="currentBusPermitFile" aria-label="Upload vehicle permit" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="permit" /></label><small data-bus-file-name="permit">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="road_tax"><strong>Road tax receipt / certificate <em>Optional</em></strong><input aria-label="Road tax document number" placeholder="Document number" data-bus-document-number="road_tax" /><input aria-label="Road tax valid from" type="date" data-bus-valid-from="road_tax" /><input aria-label="Road tax valid to" type="date" data-bus-valid-to="road_tax" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="road_tax" aria-hidden="true">＋</span><span data-bus-upload-label="road_tax">Select to upload</span><input id="currentBusRoadTaxFile" aria-label="Upload road tax document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="road_tax" /></label><small data-bus-file-name="road_tax">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="insurance"><strong>Insurance certificate <em>Optional</em></strong><input aria-label="Insurance document number" placeholder="Document number" data-bus-document-number="insurance" /><input aria-label="Insurance valid from" type="date" data-bus-valid-from="insurance" /><input aria-label="Insurance valid to" type="date" data-bus-valid-to="insurance" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="insurance" aria-hidden="true">＋</span><span data-bus-upload-label="insurance">Select to upload</span><input id="currentBusInsuranceFile" aria-label="Upload insurance document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="insurance" /></label><small data-bus-file-name="insurance">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="fitness"><strong>Fitness certificate <em>Optional</em></strong><input aria-label="Fitness document number" placeholder="Document number" data-bus-document-number="fitness" /><input aria-label="Fitness valid from" type="date" data-bus-valid-from="fitness" /><input aria-label="Fitness valid to" type="date" data-bus-valid-to="fitness" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="fitness" aria-hidden="true">＋</span><span data-bus-upload-label="fitness">Select to upload</span><input id="currentBusFitnessFile" aria-label="Upload fitness document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="fitness" /></label><small data-bus-file-name="fitness">No file selected</small></div>
+                    <div class="admin-bus-document-field" data-bus-document-row="puc"><strong>Pollution certificate (PUC) <em>Optional</em></strong><input aria-label="PUC document number" placeholder="Document number" data-bus-document-number="puc" /><input aria-label="PUC valid from" type="date" data-bus-valid-from="puc" /><input aria-label="PUC valid to" type="date" data-bus-valid-to="puc" /><label class="admin-bus-upload-control"><span class="admin-bus-upload-state is-empty" data-bus-upload-state="puc" aria-hidden="true">＋</span><span data-bus-upload-label="puc">Select to upload</span><input id="currentBusPucFile" aria-label="Upload PUC document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-bus-document="puc" /></label><small data-bus-file-name="puc">No file selected</small></div>
                   </div>
                   <div id="currentBusDocuments" class="admin-bus-existing-documents" aria-live="polite"></div>
                 </div>
@@ -12083,7 +12098,7 @@
           setBusOnboardingView("landing");
         }
         $a("openCurrentBusForm")?.addEventListener("click",()=>{
-          editingBusRecordId=null;currentBusSavedDocuments=[];$a("currentBusForm")?.reset();
+          editingBusRecordId=null;currentBusSavedDocuments=[];currentBusOnboardingStatus="pending_review";$a("currentBusForm")?.reset();
           $a("busFormScreenTitle").textContent="Register Bus";
           $a("currentBusForm").querySelector('button[type="submit"]').textContent="Add Bus";
           renderCurrentBusDocuments();updateAdminBusLayouts();setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
@@ -12105,7 +12120,7 @@
           if(reviewerNote||requested.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span");remark.className="operator-review-remark";label.textContent=requested.length?"Requested corrections":"Admin remark";const labels={bus_name:"Bus name",bus_number:"RC registration number",bus_type:"Bus type",seat_layout:"Seat layout",total_seats:"Seat capacity",registered_owner_name:"Registered owner name",registration_certificate:"RC document",permit:"Vehicle permit",road_tax:"Road tax receipt",insurance:"Insurance certificate",fitness:"Fitness certificate",puc:"PUC document"};note.textContent=[requested.map((key)=>labels[key]||key).join(", "),reviewerNote].filter(Boolean).join(" · ");remark.append(label,note);summary.appendChild(remark);}content.appendChild(summary);
           const groups=[["Bus & seating",[["Bus name",bus.bus_name],["Registration number (RC)",bus.bus_number],["Bus type",bus.bus_type],["Seat layout",bus.seat_layout],["Total seats",bus.total_seats]]],["Additional details",[["Registered owner (optional)",bus.registered_owner_name]]]];
           for(const [title,fields] of groups){const group=document.createElement("section");group.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent=title;group.appendChild(h);const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";for(const [label,value] of fields){const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;dd.textContent=value==null||value===""?"Not provided":String(value);if(value==null||value==="")dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);}group.appendChild(grid);content.appendChild(group);}
-          const docsGroup=document.createElement("section");docsGroup.className="operator-onboarding-detail-group";const docsHeading=document.createElement("h4");docsHeading.textContent="Supporting vehicle documents";docsGroup.appendChild(docsHeading);const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[])){if(doc.path)docs.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));const meta=[doc.document_number&&`No. ${doc.document_number}`,doc.valid_from&&`Valid from ${doc.valid_from}`,doc.valid_to&&`Valid to ${doc.valid_to}`].filter(Boolean).join(" · ");if(meta){const line=document.createElement("p");line.className="operator-onboarding-help";line.textContent=(currentBusDocumentLabels[doc.doc_type]||doc.doc_type)+" · "+meta;docs.appendChild(line);}}if(!(bus.app_bus_documents||[]).length){const empty=document.createElement("p");empty.className="operator-onboarding-help";empty.textContent="No optional vehicle documents were uploaded.";docs.appendChild(empty);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
+          const docsGroup=document.createElement("section");docsGroup.className="operator-onboarding-detail-group";const docsHeading=document.createElement("h4");docsHeading.textContent="Supporting vehicle documents";docsGroup.appendChild(docsHeading);const docs=document.createElement("div");docs.className="document-preview-gallery";for(const doc of (bus.app_bus_documents||[])){const item=document.createElement("div");item.className="admin-bus-review-document";if(doc.path)item.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));const status=document.createElement("span");status.className="admin-bus-document-review-state "+(state==="approved"?"is-approved":"is-uploaded");status.textContent=state==="approved"?"✓ Approved":"✓ Uploaded · awaiting review";item.appendChild(status);const meta=[doc.document_number&&`No. ${doc.document_number}`,doc.valid_from&&`Valid from ${doc.valid_from}`,doc.valid_to&&`Valid to ${doc.valid_to}`].filter(Boolean).join(" · ");if(meta){const line=document.createElement("p");line.className="operator-onboarding-help";line.textContent=(currentBusDocumentLabels[doc.doc_type]||doc.doc_type)+" · "+meta;item.appendChild(line);}docs.appendChild(item);}if(!(bus.app_bus_documents||[]).length){const empty=document.createElement("p");empty.className="operator-onboarding-help";empty.textContent="No optional vehicle documents were uploaded.";docs.appendChild(empty);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
           if(state==="pending_review"||state==="needs_changes"){
             const requestPanel=document.createElement("section");requestPanel.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent="Request specific corrections";requestPanel.appendChild(h);const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";requestPanel.appendChild(help);
             const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Vehicle permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
@@ -12279,7 +12294,7 @@
                   const docsHeading = document.createElement("h4"); docsHeading.textContent = "Verification documents"; docsHeading.className = "operator-onboarding-detail-group"; content.appendChild(docsHeading);
                   const docsGrid = document.createElement("div"); docsGrid.className = "document-preview-gallery";
                   for (const doc of (record.documents || [])) {
-                    docsGrid.appendChild(createDocumentPreviewCard(doc));
+                    const item=document.createElement("div");item.className="admin-bus-review-document";item.appendChild(createDocumentPreviewCard(doc));const state=document.createElement("span");state.className="admin-bus-document-review-state "+(rawStatus==="verified"?"is-approved":"is-uploaded");state.textContent=rawStatus==="verified"?"✓ Approved":"✓ Uploaded · awaiting verification";item.appendChild(state);docsGrid.appendChild(item);
                   }
                   if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; docsGrid.appendChild(empty); }
                   content.appendChild(docsGrid);
@@ -12342,6 +12357,7 @@
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note&operator_id=eq." + enc(x.id));
                   onboarding = Array.isArray(saved) ? saved[0] : null;
                 } catch (error) { msg("Could not load private onboarding details: " + error.message, true); return; }
+                operatorOnboardingStatus = onboarding?.status || "pending_review";
                 editingOperatorId = x.id;
                 $a("currentOperatorName").value = x.operator_name || "";
                 $a("currentOperatorPhone").value = x.phone || "";
@@ -12355,6 +12371,7 @@
                 setOperatorRegions(profile.operating_regions || "");
                 $a("operatorAccountNumberConfirm").value = profile.account_number || "";
                 operatorOnboardingExistingDocs = onboarding?.documents || [];
+                renderOperatorOnboardingDocumentStates();
                 setOperatorOnboardingStep(1);
                 setOperatorOnboardingView("form");
                 $a("currentOperatorForm").scrollIntoView({
@@ -12362,6 +12379,7 @@
                 });
               } else if (id === "currentBuses") {
                 editingBusRecordId = x.id;
+                currentBusOnboardingStatus = x.onboarding_status || (x.active ? "approved" : "pending_review");
                 $a("busFormScreenTitle").textContent = (x.bus_name || "Bus") + " · Update details";
                 currentBusSavedDocuments = Array.isArray(x.app_bus_documents) ? x.app_bus_documents.map((doc) => ({ ...doc, type:doc.doc_type })) : [];
                 $a("currentBusForm").querySelector(
@@ -12634,6 +12652,7 @@
           editingRouteId = null,
           editingStopId = null;
         let currentBusSavedDocuments = [];
+        let currentBusOnboardingStatus = "pending_review";
         let adminLoadPromise = null;
         function loadAll() {
           if (adminLoadPromise) return adminLoadPromise;
@@ -13235,6 +13254,7 @@ if (recentContainer) {
         setupAdminEditor("openAdminCampaignForm", "adminCampaignForm", "cancelAdminCampaignForm");
         let operatorOnboardingStep = 1;
         let operatorOnboardingExistingDocs = [];
+        let operatorOnboardingStatus = "pending_review";
         let operatorCorrectionFields = null;
         let operatorOnboardingOriginalProfile = {};
         let operatorOnboardingOriginalOperator = {};
@@ -13258,11 +13278,13 @@ if (recentContainer) {
         }
         function resetOperatorOnboarding() {
           editingOperatorId = null;
+          operatorOnboardingStatus = "pending_review";
           operatorCorrectionFields = null;
           operatorOnboardingOriginalProfile = {};
           operatorOnboardingOriginalOperator = {};
           operatorOnboardingExistingDocs = [];
           $a("currentOperatorForm")?.reset();
+          renderOperatorOnboardingDocumentStates();
           $a("operatorOnboardingDetailsContent")?.replaceChildren();
           syncOperatorCorrectionAccess();
           setOperatorOnboardingStep(1);
@@ -13270,9 +13292,11 @@ if (recentContainer) {
         }
         $a("operatorOnboardingRegister")?.addEventListener("click", () => {
           editingOperatorId = null;
+          operatorOnboardingStatus = "pending_review";
           operatorCorrectionFields = null; operatorOnboardingOriginalProfile = {}; operatorOnboardingOriginalOperator = {};
           operatorOnboardingExistingDocs = [];
           $a("currentOperatorForm")?.reset();
+          renderOperatorOnboardingDocumentStates();
           syncOperatorCorrectionAccess();
           setOperatorOnboardingStep(1);
           setOperatorOnboardingView("form");
@@ -13551,6 +13575,17 @@ if (recentContainer) {
           if (!docs.children.length) { const empty = document.createElement("p"); empty.className = "document-preview-empty"; empty.textContent = "No documents selected."; docs.appendChild(empty); }
         }
         function operatorOnboardingDocumentInputs() { return [...($a("currentOperatorForm")?.querySelectorAll("[data-operator-document]") || [])]; }
+        function renderOperatorOnboardingDocumentStates() {
+          for (const input of operatorOnboardingDocumentInputs()) {
+            const type=input.dataset.operatorDocument, file=input.files?.[0], existing=operatorOnboardingExistingDocs.find((doc)=>doc.type===type&&doc.path);
+            const state=file?"uploaded":existing?operatorOnboardingStatus==="verified"?"approved":"uploaded":"empty";
+            const icon=$a("currentOperatorForm")?.querySelector(`[data-operator-upload-state="${type}"]`), label=$a("currentOperatorForm")?.querySelector(`[data-operator-upload-label="${type}"]`);
+            if(icon){icon.className="admin-bus-upload-state is-"+state;icon.textContent=state==="empty"?"＋":"✓";}
+            if(label)label.textContent=state==="empty"?"Select to upload":state==="approved"?"Approved":file?"Selected · awaiting verification":"Uploaded · awaiting verification";
+          }
+        }
+        operatorOnboardingDocumentInputs().forEach((input)=>input.addEventListener("change",renderOperatorOnboardingDocumentStates));
+        renderOperatorOnboardingDocumentStates();
         function setOperatorOnboardingStep(step) {
           const form = $a("currentOperatorForm");
           if (!form) return;
@@ -13712,8 +13747,14 @@ if (recentContainer) {
             const type = input.dataset.busDocument;
             const existing = currentBusSavedDocuments.find((doc) => doc.type === type);
             const name = form.querySelector(`[data-bus-file-name="${type}"]`);
-            if (name && !input.files?.[0]) { name.textContent = existing ? `On file: ${existing.file_name || currentBusDocumentLabels[type]}` : "Optional — no file selected"; name.style.color = ""; }
             const file = input.files?.[0];
+            const hasSavedFile = Boolean(existing?.path);
+            const state = file ? "uploaded" : hasSavedFile ? currentBusOnboardingStatus === "approved" ? "approved" : "uploaded" : "empty";
+            const stateIcon = form.querySelector(`[data-bus-upload-state="${type}"]`);
+            const stateLabel = form.querySelector(`[data-bus-upload-label="${type}"]`);
+            if (stateIcon) { stateIcon.className = "admin-bus-upload-state is-" + state; stateIcon.textContent = state === "empty" ? "＋" : "✓"; }
+            if (stateLabel) stateLabel.textContent = state === "empty" ? "Select to upload" : state === "approved" ? "Approved" : file ? "Selected · awaiting approval" : "Uploaded · awaiting approval";
+            if (name && !file) { name.textContent = hasSavedFile ? `On file: ${existing.file_name || currentBusDocumentLabels[type]}` : existing ? "Details saved · no file" : "Optional — no file selected"; name.style.color = ""; }
             const documentRecord = file ? { type, label:currentBusDocumentLabels[type], file_name:file.name, content_type:file.type, size:file.size } : existing;
             if (documentRecord?.path || file) container.appendChild(createDocumentPreviewCard(documentRecord, file));
             else if (documentRecord) { const metadata=document.createElement("small"); metadata.className="admin-bus-document-meta"; metadata.textContent=[documentRecord.document_number,documentRecord.valid_from&&`From ${documentRecord.valid_from}`,documentRecord.valid_to&&`To ${documentRecord.valid_to}`].filter(Boolean).join(" · "); if(metadata.textContent) container.appendChild(metadata); }
