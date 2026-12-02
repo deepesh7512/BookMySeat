@@ -9771,8 +9771,8 @@
           const thead = document.createElement("thead"),
             hr = document.createElement("tr");
           [
-            "PNR",
             "Booking Date",
+            "PNR",
             "Status",
             "Bus No.",
             "Journey Date",
@@ -9817,10 +9817,10 @@
                 : [];
               const bookingCreatedAt = row.created_at || item.created_at || "";
               const values = [
-                item.booking_pnr,
                 bookingCreatedAt
                   ? new Date(bookingCreatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
                   : "—",
+                item.booking_pnr,
                 status,
                 item.bus_number || item.busNumber || "—",
                 item.journey_date || "—",
@@ -9834,7 +9834,7 @@
               values.forEach((value, i) => {
                 const td = document.createElement("td");
                 td.textContent = String(value);
-                if (i === 1) td.dataset.sortValue = bookingCreatedAt;
+                if (i === 0) td.dataset.sortValue = bookingCreatedAt;
                 if (i === 2) {
                   const pill = document.createElement("span");
                   pill.className = "status-pill";
@@ -10353,6 +10353,7 @@
             const thead = document.createElement("thead"),
               head = document.createElement("tr");
             [
+              "Booking Date",
               "PNR",
               "Customer",
               "Mobile",
@@ -10362,7 +10363,6 @@
               "Fare",
               "Payment",
               "Booking Status",
-              "Booked On",
               "Action",
             ].forEach((label) => {
               const th = document.createElement("th");
@@ -10389,6 +10389,9 @@
                 .join(" ")
                 .toLowerCase();
               const values = [
+                row.created_at
+                  ? new Date(row.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+                  : "—",
                 booking.id,
                 booking.customerName || "—",
                 booking.customerPhone || "—",
@@ -10400,15 +10403,12 @@
                   " / " +
                   paymentStatusLabel(row.payment_status),
                 String(row.status || "unknown").toUpperCase(),
-                row.created_at
-                  ? new Date(row.created_at).toLocaleString("en-IN")
-                  : "—",
               ];
               values.forEach((value, i) => {
                 const td = document.createElement("td");
                 td.textContent = String(value);
-                if (i === 9) td.dataset.sortValue = row.created_at || "";
-                if (i === 8) {
+                if (i === 0) td.dataset.sortValue = row.created_at || "";
+                if (i === 9) {
                   const pill = document.createElement("span");
                   const statusClass = String(row.status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
                   pill.className = "status-pill booking-status-pill is-" + statusClass;
@@ -10504,8 +10504,8 @@
               tbody.appendChild(tr);
               Array.from(tbody.rows)
                 .sort((a, b) =>
-                  new Date(b.cells[9]?.dataset.sortValue || 0).getTime() -
-                  new Date(a.cells[9]?.dataset.sortValue || 0).getTime()
+                  new Date(b.cells[0]?.dataset.sortValue || 0).getTime() -
+                  new Date(a.cells[0]?.dataset.sortValue || 0).getTime()
                 )
                 .forEach((sortedRow) => tbody.appendChild(sortedRow));
             });
@@ -12801,10 +12801,10 @@ if (recentContainer) {
       table.className = "data-table";
 
       const columns = [
+        { label: "Booking Date", key: "created_at" },
         { label: "PNR", key: "pnr" },
         { label: "Customer", key: "customer_name" },
         { label: "Route", key: "route" },
-        { label: "Booking Date", key: "created_at" },
         { label: "Fare", key: "fare" },
         { label: "Status", key: "status" },
         { label: "Action", key: null },
@@ -12854,16 +12854,14 @@ if (recentContainer) {
           row.className = index % 2 === 0 ? "table-row-even" : "table-row-odd";
 
           const values = [
+            booking.created_at
+              ? new Date(booking.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+              : "—",
             booking.pnr || "—",
             booking.customer_name || "—",
             (booking.boarding_name_snapshot || "?") +
               " → " +
               (booking.dropping_name_snapshot || "?"),
-            booking.created_at
-              ? new Date(booking.created_at).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                })
-              : "—",
             "₹" + Number(booking.fare || 0).toLocaleString("en-IN"),
             booking.status || "—",
           ];
