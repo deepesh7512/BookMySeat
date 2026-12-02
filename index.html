@@ -6322,6 +6322,89 @@
         header.site-header nav button { min-height:38px !important; padding-inline:3px !important; font-size:10px !important; }
       }
 
+      /* Booking flow: compact bus and passenger rows */
+      #busList { gap:0; }
+      #busList > .bus-result-card {
+        display:grid;
+        grid-template-columns:minmax(130px,.9fr) minmax(180px,1.2fr) minmax(260px,2fr) minmax(100px,.65fr) minmax(118px,.78fr);
+        grid-template-rows:auto auto;
+        grid-template-areas:"title route facts fare action" "date route facts fare action";
+        align-items:center;
+        gap:3px 12px;
+        min-width:0;
+        padding:11px 12px;
+        border:0;
+        border-bottom:1px solid #e2e9ed;
+        border-radius:0;
+        background:#fff;
+        box-shadow:none;
+        transform:none;
+      }
+      #busList > .bus-result-card:first-child { border-top:1px solid #e2e9ed; }
+      #busList > .bus-result-card:hover { border-color:#d1e0e5; background:#fbfdfe; box-shadow:none; transform:none; }
+      #busList > .bus-result-card > .bus-card-title { grid-area:title; min-width:0; margin:0; padding:0; border:0; color:#1c3749; font-size:14px; line-height:1.3; overflow-wrap:anywhere; }
+      #busList > .bus-result-card > .bus-card-date { grid-area:date; justify-self:start; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#748795; font-size:11px !important; font-weight:600; }
+      #busList > .bus-result-card > .bus-card-route { grid-area:route; min-height:0; margin:0; padding:4px 0 4px 10px; border:0; border-left:2px solid #cce6e7; border-radius:0; background:transparent; color:#315669; font-size:12px !important; line-height:1.45; overflow-wrap:anywhere; }
+      #busList > .bus-result-card > .bus-card-route::before { margin-right:7px; padding-right:7px; border-color:#dce8eb; font-size:8px; }
+      #busList > .bus-result-card > .bus-card-facts { grid-area:facts; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 8px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
+      #busList .bus-card-fact { min-width:0; gap:1px; }
+      #busList .bus-card-fact-label { font-size:8px; letter-spacing:.025em; }
+      #busList .bus-card-fact-value { font-size:10px; line-height:1.25; }
+      #busList > .bus-result-card > .bus-card-fare { grid-area:fare; align-self:center; justify-self:start; margin:0; color:#117252; font-size:15px; line-height:1.25; }
+      #busList > .bus-result-card > .bus-card-select { grid-area:action; align-self:center; justify-content:center; width:100%; min-width:0; min-height:38px; margin:0; padding:7px 9px !important; border-radius:9px !important; box-shadow:none !important; font-size:13px !important; }
+      #busList > .bus-result-card > .bus-card-select::after { display:none; }
+      #passengers { grid-template-columns:minmax(0,1fr); gap:0; }
+      #passengers .passenger {
+        display:grid;
+        grid-template-columns:minmax(0,1.5fr) minmax(76px,.45fr) minmax(190px,1.2fr);
+        align-items:end;
+        gap:8px 12px;
+        min-width:0;
+        margin:0;
+        padding:11px 2px;
+        border:0;
+        border-bottom:1px solid #e2e9ed;
+        border-radius:0;
+        background:transparent;
+        box-shadow:none;
+      }
+      #passengers .passenger h3 { grid-column:1/-1; margin:0; padding:0 0 6px; border-bottom:0; color:#345569; font-size:13px; }
+      #passengers .passenger .passenger-field-name { grid-column:auto; }
+      #passengers .passenger .passenger-field { gap:4px; }
+      #passengers .passenger .passenger-field label,#passengers .passenger-gender-label { color:#718391; font-size:12px !important; }
+      #passengers .passenger .passenger-field input { min-height:38px; padding:0 9px; border-radius:8px; font-size:13px; }
+      #passengers .passenger .passenger-gender { gap:4px; }
+      #passengers .passenger-gender-options { min-height:38px; gap:4px; }
+      #passengers .passenger-gender-option { min-height:36px; padding:0 5px; border-radius:8px; font-size:11px; }
+      #passengers .passenger .passenger-disability-label { grid-column:1/-1; margin:0; padding:8px 10px; border-radius:8px; font-size:12px; }
+      @media (max-width:1000px) {
+        #busList > .bus-result-card {
+          grid-template-columns:minmax(130px,1fr) minmax(190px,1.35fr) minmax(110px,.75fr);
+          grid-template-rows:auto auto auto;
+          grid-template-areas:"title route fare" "date route action" "facts facts facts";
+          gap:4px 10px;
+        }
+        #busList > .bus-result-card > .bus-card-facts { grid-template-columns:repeat(5,minmax(0,1fr)); padding-top:6px; border-top:1px solid #edf1f3; }
+        #passengers .passenger { grid-template-columns:minmax(0,1.3fr) minmax(72px,.4fr) minmax(180px,1.2fr); gap:8px; }
+      }
+      @media (max-width:600px) {
+        #busList > .bus-result-card {
+          grid-template-columns:minmax(0,1fr) auto;
+          grid-template-rows:auto auto auto auto;
+          grid-template-areas:"title fare" "date action" "route route" "facts facts";
+          gap:4px 10px;
+          padding:10px 2px;
+        }
+        #busList > .bus-result-card > .bus-card-title { font-size:13px; }
+        #busList > .bus-result-card > .bus-card-route { padding:5px 0 5px 8px; }
+        #busList > .bus-result-card > .bus-card-facts { grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:6px; }
+        #busList .bus-card-fact-label { font-size:8px; }
+        #busList .bus-card-fact-value { font-size:10px; }
+        #busList > .bus-result-card > .bus-card-select { min-width:108px; min-height:34px; }
+        #passengers .passenger { grid-template-columns:minmax(0,1fr) minmax(70px,.4fr); gap:8px 10px; padding:10px 1px; }
+        #passengers .passenger .passenger-field-name,#passengers .passenger .passenger-gender { grid-column:1/-1; }
+      }
+
       </style>
       <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
