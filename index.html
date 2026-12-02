@@ -5871,6 +5871,12 @@
       #adminPanel .admin-row-more[open] > summary { border-color:#b9cbd5; background:#edf4f6; }
       #adminPanel .admin-row-more__items { display:grid; gap:4px; width:max-content; min-width:150px; max-width:220px; margin-top:5px; padding:6px; border:1px solid #dce5eb; border-radius:8px; background:#fff; box-shadow:0 5px 16px rgba(25,49,65,.1); }
       #adminPanel .admin-row-more__items > button { width:100%; min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:6px !important; font-size:10px !important; line-height:1.25; text-align:left; white-space:normal; }
+      #adminPanel .admin-row-remove-group { min-width:0; }
+      #adminPanel .admin-row-remove-group > summary { padding:4px 5px; border-radius:5px; color:#405b6b; font-size:11px; font-weight:750; cursor:pointer; list-style:none; }
+      #adminPanel .admin-row-remove-group > summary::-webkit-details-marker { display:none; }
+      #adminPanel .admin-row-remove-group > summary::after { content:"›"; float:right; color:#738693; }
+      #adminPanel .admin-row-remove-group[open] > summary::after { content:"⌄"; }
+      #adminPanel .admin-row-remove-group__items { display:grid; gap:4px; padding:4px 0 0 7px; }
       #adminPanel .admin-section-view.active .admin-card,
       #adminPanel .admin-section-view.active .operator-onboarding-card {
         border:0 !important;
@@ -12254,7 +12260,18 @@
             const primaryGroup=document.createElement("div");primaryGroup.className="admin-row-primary-actions";primary.forEach((button)=>primaryGroup.appendChild(button));
             const more=document.createElement("details");more.className="admin-row-more";
             const summary=document.createElement("summary");summary.setAttribute("aria-label","More row actions");summary.title="More actions";summary.textContent="···";
-            const menu=document.createElement("div");menu.className="admin-row-more__items";overflow.forEach((button)=>menu.appendChild(button));
+            const menu=document.createElement("div");menu.className="admin-row-more__items";
+            if(id==="currentBuses"){
+              const removalActions=overflow.filter((button)=>["Archive","Permanently delete"].includes(button.textContent.trim()));
+              const otherActions=overflow.filter((button)=>!removalActions.includes(button));
+              otherActions.forEach((button)=>menu.appendChild(button));
+              if(removalActions.length>1){
+                const removalGroup=document.createElement("details");removalGroup.className="admin-row-remove-group";
+                const removalLabel=document.createElement("summary");removalLabel.textContent="Remove bus";removalLabel.setAttribute("aria-label","Archive or permanently delete bus");
+                const removalMenu=document.createElement("div");removalMenu.className="admin-row-remove-group__items";removalActions.forEach((button)=>removalMenu.appendChild(button));
+                removalGroup.append(removalLabel,removalMenu);menu.appendChild(removalGroup);
+              }else removalActions.forEach((button)=>menu.appendChild(button));
+            }else overflow.forEach((button)=>menu.appendChild(button));
             more.append(summary,menu);cell.replaceChildren(primaryGroup,more);
           };
           const orderedRows = id === "currentBuses" ? [...rows].sort((a,b) => {
