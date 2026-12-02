@@ -6087,6 +6087,9 @@
       #adminPanel .admin-bus-form-heading h4 { margin:4px 0; color:#1f3b4d; font-size:20px; }
       #adminPanel .admin-bus-form-heading p,
       #adminPanel .admin-bus-seating-heading p { margin:0; color:#728494; font-size:12px; line-height:1.5; }
+      #adminPanel .admin-bus-steps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #adminPanel [data-bus-step] > h4 { margin:0 0 5px; color:#1f3b4d; font-size:16px; }
+      #adminPanel [data-bus-step] > p { margin:0 0 12px; color:#728494; font-size:12px; line-height:1.5; }
       #adminPanel .admin-bus-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
       #adminPanel .admin-bus-fields > label,
       #adminPanel .admin-bus-deck-layouts > label { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; gap:5px; margin:0; color:#3b5364; font-size:12px; font-weight:750; }
@@ -6102,6 +6105,8 @@
       #adminPanel .admin-bus-seating-heading { margin-bottom:12px; }
       #adminPanel .admin-bus-seating-heading h5 { margin:0 0 3px; color:#29475a; font-size:14px; }
       #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+      #adminPanel .admin-bus-deck-panel { grid-column:1/-1; }
+      #adminPanel .admin-bus-seat-summary { margin:10px 0 0; padding:9px 11px; border-radius:8px; background:#f1f6ff; color:#29476a; font-size:12px; font-weight:700; line-height:1.55; }
       #adminPanel .admin-bus-compliance { margin-top:12px; }
       #adminPanel .admin-bus-document-grid { display:grid; gap:6px; }
       #adminPanel .admin-bus-document-field { display:grid; grid-template-columns:minmax(120px,1.1fr) repeat(3,minmax(100px,1fr)) minmax(180px,1.5fr); align-items:center; gap:7px; min-width:0; margin:0; padding:7px 9px; border:1px solid #e0e8ed; border-radius:8px; background:#fff; color:#3b5364; font-size:11px; font-weight:750; }
@@ -7118,9 +7123,17 @@
               <form id="currentBusForm" class="admin-bus-form operator-onboarding-form">
                 <div class="admin-bus-form-heading">
                   <span>FLEET DETAILS</span>
-                  <h4 id="busFormTitle">Bus information</h4>
-                  <p>Assign an active operator and configure the bus seating before saving.</p>
+                  <h4 id="busFormTitle">Register a bus</h4>
+                  <p>Complete the bus details, seating setup and available documents.</p>
                 </div>
+                <ol class="operator-onboarding-steps admin-bus-steps" aria-label="Bus form steps">
+                  <li data-bus-step-indicator="1" aria-current="step"><span>1</span> Bus details</li>
+                  <li data-bus-step-indicator="2"><span>2</span> Seating</li>
+                  <li data-bus-step-indicator="3"><span>3</span> Documents</li>
+                </ol>
+                <section data-bus-step="1">
+                  <h4>Bus details</h4>
+                  <p>Choose the operator and enter the bus identity.</p>
                 <div class="admin-bus-fields">
                   <label for="currentBusOperator">Operator <em>Required</em>
                     <select id="currentBusOperator" required></select>
@@ -7134,45 +7147,65 @@
                   <label for="currentBusNumber">Registration number (RC) <em>Required</em>
                     <input id="currentBusNumber" required maxlength="20" placeholder="e.g. MP18TB0001" autocomplete="off" />
                   </label>
-                  <label for="currentBusType">Bus type <em>Required</em>
-                    <select id="currentBusType" required>
-                      <option>AC Seater</option>
-                      <option>Non AC Seater</option>
-                      <option>AC Sleeper</option>
-                      <option>Non AC Sleeper</option>
-                    </select>
-                  </label>
                 </div>
+                </section>
+                <section data-bus-step="2" hidden>
+                  <h4>Bus type &amp; seating</h4>
+                  <p>Choose AC, deck configuration, seat type and placement. Total capacity updates automatically.</p>
                 <div class="admin-bus-seating">
                   <div class="admin-bus-seating-heading">
                     <h5>Seating configuration</h5>
-                    <p>Seat layout options adjust automatically for sleeper buses.</p>
+                    <p>Set chair or sleeper layout and capacity for each deck.</p>
                   </div>
                   <div class="admin-bus-fields admin-bus-seat-fields">
+                    <label for="currentBusAcType">Air conditioning <em>Required</em>
+                      <select id="currentBusAcType"><option>AC</option><option>Non AC</option></select>
+                    </label>
                     <label for="currentBusLayout">Seat layout <em>Required</em>
-                      <select id="currentBusLayout" required></select>
+                      <select id="currentBusLayout"><option>Single decker</option><option>Double decker</option></select>
                     </label>
-                    <label for="currentBusSeats">Total seats <em>Required</em>
-                      <input id="currentBusSeats" type="number" min="1" max="100" value="40" required inputmode="numeric" />
-                    </label>
-                    <div id="currentBusDeckLayouts" class="admin-bus-deck-layouts" hidden>
-                      <label for="currentBusLowerLayout">Lower deck layout
-                        <select id="currentBusLowerLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                    <div id="currentBusSingleDeckPanel" class="admin-bus-fields admin-bus-deck-panel">
+                      <label for="currentBusSingleSeatType">Seat type <em>Required</em>
+                        <select id="currentBusSingleSeatType"><option>Chair seats</option><option>Sleeper berths</option></select>
                       </label>
-                      <label id="currentBusUpperLayoutLabel" for="currentBusUpperLayout">Upper deck layout
-                        <select id="currentBusUpperLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                      <label for="currentBusSingleLayout">Seat placement / layout <em>Required</em>
+                        <select id="currentBusSingleLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                      </label>
+                      <label for="currentBusSingleCount">Seats or berths <em>Required</em>
+                        <input id="currentBusSingleCount" type="number" min="1" max="100" value="40" inputmode="numeric" />
                       </label>
                     </div>
-                    <div id="currentBusDeckCounts" class="admin-bus-fields" hidden>
-                      <label for="currentBusLowerSeats">Lower deck seats <em>Required for double deck</em>
+                    <div id="currentBusDeckLayouts" class="admin-bus-deck-layouts" hidden>
+                      <label for="currentBusLowerSeatType">Lower deck seat type <em>Required</em>
+                        <select id="currentBusLowerSeatType"><option>Chair seats</option><option>Sleeper berths</option></select>
+                      </label>
+                      <label for="currentBusLowerLayout">Lower deck layout <em>Required</em>
+                        <select id="currentBusLowerLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
+                      </label>
+                      <label for="currentBusLowerSeats">Lower deck seats / berths <em>Required</em>
                         <input id="currentBusLowerSeats" type="number" min="1" max="100" value="20" inputmode="numeric" />
+                      </label>
+                      <label for="currentBusUpperSeatType">Upper deck seat type <em>Required</em>
+                        <select id="currentBusUpperSeatType"><option>Chair seats</option><option>Sleeper berths</option></select>
+                      </label>
+                      <label id="currentBusUpperLayoutLabel" for="currentBusUpperLayout">Upper deck layout <em>Required</em>
+                        <select id="currentBusUpperLayout"><option>2x2</option><option>2x3</option><option>3x3</option></select>
                       </label>
                       <label for="currentBusUpperBerths">Upper deck berths <em>Required for double deck</em>
                         <input id="currentBusUpperBerths" type="number" min="1" max="100" value="20" inputmode="numeric" />
                       </label>
                     </div>
+                    <label for="currentBusSeats">Total seats / berths · automatic <em>Auto</em>
+                      <input id="currentBusSeats" type="number" min="1" max="100" value="40" readonly />
+                    </label>
                   </div>
+                  <p id="currentBusSeatSummary" class="admin-bus-seat-summary" aria-live="polite"></p>
                 </div>
+                <input id="currentBusType" type="hidden" value="Non AC Seater" />
+                </section>
+                <section data-bus-step="3" hidden>
+                  <h4>Vehicle documents</h4>
+                  <p>These uploads are optional. Add the document number, validity and file if available.</p>
                 <div class="admin-bus-seating admin-bus-documents">
                   <div class="admin-bus-seating-heading">
                     <h5>Supporting vehicle documents · optional</h5>
@@ -7188,8 +7221,11 @@
                   </div>
                   <div id="currentBusDocuments" class="admin-bus-existing-documents" aria-live="polite"></div>
                 </div>
+                </section>
                 <div class="admin-bus-form-actions">
-                  <button type="submit" class="row-action is-positive">Add Bus</button>
+                  <button id="currentBusStepBack" type="button" class="row-action" hidden>Back</button>
+                  <button id="currentBusStepNext" type="button" class="row-action is-positive">Continue</button>
+                  <button id="currentBusStepSubmit" type="submit" class="row-action is-positive" hidden>Add Bus</button>
                   <button id="cancelCurrentBusForm" type="button" class="row-action">Cancel</button>
                 </div>
               </form>
@@ -12087,6 +12123,26 @@
           const screens = { landing:"busOnboardingLanding", form:"busOnboardingFormScreen", details:"busDetailsScreen" };
           Object.entries(screens).forEach(([name,id]) => { const screen=$a(id); if(screen) screen.hidden=name!==view; });
         }
+        function setAdminBusFormStep(step) {
+          const form=$a("currentBusForm");if(!form)return;
+          adminBusFormStep=Math.max(1,Math.min(3,step));
+          form.querySelectorAll("[data-bus-step]").forEach((panel)=>{panel.hidden=Number(panel.dataset.busStep)!==adminBusFormStep;});
+          form.querySelectorAll("[data-bus-step-indicator]").forEach((item)=>{if(Number(item.dataset.busStepIndicator)===adminBusFormStep)item.setAttribute("aria-current","step");else item.removeAttribute("aria-current");});
+          $a("currentBusStepBack").hidden=adminBusFormStep===1;
+          $a("currentBusStepNext").hidden=adminBusFormStep===3;
+          $a("currentBusStepSubmit").hidden=adminBusFormStep!==3;
+          form.querySelector(`[data-bus-step="${adminBusFormStep}"]`)?.scrollIntoView({behavior:"smooth",block:"nearest"});
+        }
+        function validateAdminBusFormStep() {
+          const panel=$a("currentBusForm")?.querySelector(`[data-bus-step="${adminBusFormStep}"]`);
+          if(!panel)return false;
+          for(const field of panel.querySelectorAll("input[required],select[required]"))if(!field.disabled&&!field.closest("[hidden]")&&!field.reportValidity())return false;
+          if(adminBusFormStep===2){
+            const total=Number($a("currentBusSeats").value);
+            if(!Number.isInteger(total)||total<1||total>100){msg("Enter a valid seat or berth count. Total capacity must be 1 to 100.",true);return false;}
+          }
+          return true;
+        }
         function closeBusOnboardingForm(reset=true) {
           const form=$a("currentBusForm");
           if(reset) form?.reset();
@@ -12095,14 +12151,18 @@
           if(form){form.querySelector('button[type="submit"]').textContent="Add Bus";form.querySelectorAll("[data-bus-document]").forEach((input)=>{input.value="";});}
           renderCurrentBusDocuments();
           updateAdminBusLayouts();
+          setAdminBusFormStep(1);
           setBusOnboardingView("landing");
         }
         $a("openCurrentBusForm")?.addEventListener("click",()=>{
           editingBusRecordId=null;currentBusSavedDocuments=[];currentBusOnboardingStatus="pending_review";$a("currentBusForm")?.reset();
           $a("busFormScreenTitle").textContent="Register Bus";
           $a("currentBusForm").querySelector('button[type="submit"]').textContent="Add Bus";
-          renderCurrentBusDocuments();updateAdminBusLayouts();setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
+          renderCurrentBusDocuments();updateAdminBusLayouts();setAdminBusFormStep(1);setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
         });
+        $a("currentBusStepBack")?.addEventListener("click",()=>setAdminBusFormStep(adminBusFormStep-1));
+        $a("currentBusStepNext")?.addEventListener("click",()=>{if(validateAdminBusFormStep())setAdminBusFormStep(adminBusFormStep+1);});
+        $a("currentBusForm")?.addEventListener("submit",(event)=>{if(adminBusFormStep<3){event.preventDefault();event.stopImmediatePropagation();if(validateAdminBusFormStep())setAdminBusFormStep(adminBusFormStep+1);}},true);
         $a("busOnboardingFormBack")?.addEventListener("click",()=>closeBusOnboardingForm(true));
         $a("cancelCurrentBusForm")?.addEventListener("click",()=>closeBusOnboardingForm(true));
         $a("busDetailsBack")?.addEventListener("click",closeBusOnboardingReview);
@@ -12389,18 +12449,21 @@
                 $a("currentBusName").value = x.bus_name || "";
                 $a("currentBusNumber").value = x.bus_number || "";
                 $a("currentBusRegisteredOwner").value = x.registered_owner_name || "";
-                $a("currentBusType").value = x.bus_type === "AC Seater + Sleeper" ? "AC Sleeper" : x.bus_type === "Non AC Seater + Sleeper" ? "Non AC Sleeper" : x.bus_type || "Non AC Seater";
+                const savedType=String(x.bus_type||"Non AC Seater"),savedSleeper=savedType.toLowerCase().includes("sleeper"),savedMixed=savedType.toLowerCase().includes("seater + sleeper");
+                $a("currentBusAcType").value=savedType.toLowerCase().startsWith("ac ")?"AC":"Non AC";
+                $a("currentBusSingleSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
+                $a("currentBusLowerSeatType").value=savedSleeper&&!savedMixed?"Sleeper berths":"Chair seats";
+                $a("currentBusUpperSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
                 $a("currentBusForm").querySelectorAll("[data-bus-document-row]").forEach((row) => { const type=row.dataset.busDocumentRow,doc=currentBusSavedDocuments.find((item)=>item.type===type); row.querySelector(`[data-bus-document-number="${type}"]`).value=doc?.document_number||""; row.querySelector(`[data-bus-valid-from="${type}"]`).value=doc?.valid_from||""; row.querySelector(`[data-bus-valid-to="${type}"]`).value=doc?.valid_to||""; });
                 $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input) => { input.value = ""; const fileName = $a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`); if (fileName) fileName.textContent = "No new file selected"; });
                 renderCurrentBusDocuments();
-                updateAdminBusLayouts();
                 const savedLayout=x.seat_layout||"2x2";
-                if(savedLayout.startsWith("single_deck:")){ $a("currentBusLayout").value="Single Deck"; $a("currentBusLowerLayout").value=savedLayout.split(":")[1]||"2x2"; }
-                else if(savedLayout.startsWith("double_deck:")){ const parts=savedLayout.split(":"); $a("currentBusLayout").value="Double Deck"; $a("currentBusLowerLayout").value=parts[1]||"2x2"; $a("currentBusUpperLayout").value=parts[2]||"2x2"; $a("currentBusLowerSeats").value=parts[3]||Math.ceil((x.total_seats||40)/2); $a("currentBusUpperBerths").value=parts[4]||Math.floor((x.total_seats||40)/2); }
-                else $a("currentBusLayout").value=savedLayout;
-                $a("currentBusSeats").value = x.total_seats || 40;
+                if(savedLayout.startsWith("single_deck:")){ $a("currentBusLayout").value="Single decker"; $a("currentBusSingleLayout").value=savedLayout.split(":")[1]||"2x2"; }
+                else if(savedLayout.startsWith("double_deck:")){ const parts=savedLayout.split(":"); $a("currentBusLayout").value="Double decker"; $a("currentBusLowerLayout").value=parts[1]||"2x2"; $a("currentBusUpperLayout").value=parts[2]||"2x2"; $a("currentBusLowerSeats").value=parts[3]||Math.ceil((x.total_seats||40)/2); $a("currentBusUpperBerths").value=parts[4]||Math.floor((x.total_seats||40)/2); }
+                else { $a("currentBusLayout").value="Single decker"; $a("currentBusSingleLayout").value=savedLayout; }
+                $a("currentBusSingleCount").value=x.total_seats||40;
                 updateAdminBusLayouts();
-                setBusOnboardingView("form");
+                updateAdminBusLayouts();setAdminBusFormStep(1);setBusOnboardingView("form");
                 $a("busOnboardingFormBack")?.focus();
               } else if (id === "currentRoutes") {
                 editingRouteId = x.id;
@@ -13719,20 +13782,20 @@ if (recentContainer) {
           } finally { submit.disabled = false; }
         });
         function updateAdminBusLayouts(){
-          const combo=$a("currentBusType").value.includes("Sleeper"), select=$a("currentBusLayout");
-          const values=combo?["Single Deck","Double Deck"]:["2x2","2x3"];
-          const current=select.value;
-          const sameOptions=select.options.length===values.length&&values.every((value,index)=>select.options[index].value===value);
-          if(!sameOptions){
-            select.replaceChildren(...values.map(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;return option;}));
-            select.value=values.includes(current)?current:values[0];
-          }
-          $a("currentBusDeckLayouts").hidden=!combo;
-          const showUpper=combo&&select.value==="Double Deck";$a("currentBusUpperLayoutLabel").hidden=!showUpper;$a("currentBusUpperLayout").hidden=!showUpper;
-          const lowerSeats=$a("currentBusLowerSeats"), upperBerths=$a("currentBusUpperBerths"), totalSeats=$a("currentBusSeats");
-          $a("currentBusDeckCounts").hidden=!showUpper; lowerSeats.required=showUpper; upperBerths.required=showUpper;
-          totalSeats.disabled=showUpper;
-          if(showUpper) totalSeats.value=String(Number(lowerSeats.value||0)+Number(upperBerths.value||0));
+          const dual=$a("currentBusLayout").value==="Double decker",singlePanel=$a("currentBusSingleDeckPanel"),doublePanel=$a("currentBusDeckLayouts");
+          singlePanel.hidden=dual;doublePanel.hidden=!dual;
+          $a("currentBusAcType").required=true;$a("currentBusLayout").required=true;
+          const activeCounts=dual?[$a("currentBusLowerSeats"),$a("currentBusUpperBerths")]:[$a("currentBusSingleCount")];
+          [$a("currentBusSingleCount"),$a("currentBusLowerSeats"),$a("currentBusUpperBerths")].forEach((field)=>{field.required=activeCounts.includes(field);});
+          [$a("currentBusSingleSeatType"),$a("currentBusSingleLayout")].forEach((field)=>{field.required=!dual;});
+          [$a("currentBusLowerSeatType"),$a("currentBusLowerLayout"),$a("currentBusUpperSeatType"),$a("currentBusUpperLayout")].forEach((field)=>{field.required=dual;});
+          const count=(field)=>Math.max(0,Number.parseInt(field.value,10)||0),lower=count($a("currentBusLowerSeats")),upper=count($a("currentBusUpperBerths")),single=count($a("currentBusSingleCount"));
+          const total=dual?lower+upper:single;$a("currentBusSeats").value=String(total);
+          const lowerSleeper=$a("currentBusLowerSeatType").value==="Sleeper berths",upperSleeper=$a("currentBusUpperSeatType").value==="Sleeper berths",singleSleeper=$a("currentBusSingleSeatType").value==="Sleeper berths";
+          const category=dual?(lowerSleeper===upperSleeper?(lowerSleeper?"Sleeper":"Seater"):"Seater + Sleeper"):(singleSleeper?"Sleeper":"Seater");
+          $a("currentBusType").value=$a("currentBusAcType").value+" "+category;
+          const details=dual?`Lower: ${$a("currentBusLowerSeatType").value} · ${$a("currentBusLowerLayout").value} · ${lower}  |  Upper: ${$a("currentBusUpperSeatType").value} · ${$a("currentBusUpperLayout").value} · ${upper}`:`${$a("currentBusSingleSeatType").value} · ${$a("currentBusSingleLayout").value} · ${single}`;
+          $a("currentBusSeatSummary").textContent=`${$a("currentBusAcType").value} · ${dual?"Double decker":"Single decker"}\n${details}\nTotal: ${total}`;
         }
         const currentBusDocumentLabels = {
           registration_certificate: "Registration certificate (RC)", permit: "Vehicle permit", road_tax: "Road tax receipt / certificate",
@@ -13766,9 +13829,11 @@ if (recentContainer) {
           const standardPlate = /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}$/.test(registration.value);
           const bharatPlate = /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(registration.value);
           if (!standardPlate && !bharatPlate) return "Enter a valid vehicle registration number (for example, MP18TB0001).";
-          if ($a("currentBusType").value.includes("Sleeper") && $a("currentBusLayout").value === "Double Deck") {
-            const lower=Number($a("currentBusLowerSeats").value), upper=Number($a("currentBusUpperBerths").value);
-            if (!Number.isInteger(lower)||!Number.isInteger(upper)||lower<1||upper<1||lower+upper>100) return "Enter lower deck seats and upper deck berths with a maximum total of 100.";
+          const total=Number($a("currentBusSeats").value);
+          if(!Number.isInteger(total)||total<1||total>100)return "Enter a valid seat or berth count. Total capacity must be 1 to 100.";
+          if($a("currentBusLayout").value==="Double decker"){
+            const lower=Number($a("currentBusLowerSeats").value),upper=Number($a("currentBusUpperBerths").value);
+            if(!Number.isInteger(lower)||!Number.isInteger(upper)||lower<1||upper<1||lower+upper!==total)return "Enter valid lower and upper deck counts. Total capacity must be 1 to 100.";
           }
           for (const input of $a("currentBusForm").querySelectorAll("[data-bus-document]")) {
             const file = input.files?.[0];
@@ -13805,8 +13870,8 @@ if (recentContainer) {
           renderCurrentBusDocuments();
         }));
         renderCurrentBusDocuments();
-        $a("currentBusType").addEventListener("change",updateAdminBusLayouts);$a("currentBusLayout").addEventListener("change",updateAdminBusLayouts);
-        [$a("currentBusLowerSeats"),$a("currentBusUpperBerths")].forEach((input)=>input.addEventListener("input",updateAdminBusLayouts)); updateAdminBusLayouts();
+        [$a("currentBusAcType"),$a("currentBusLayout"),$a("currentBusSingleSeatType"),$a("currentBusLowerSeatType"),$a("currentBusUpperSeatType"),$a("currentBusSingleLayout"),$a("currentBusLowerLayout"),$a("currentBusUpperLayout")].forEach((input)=>input.addEventListener("change",updateAdminBusLayouts));
+        [$a("currentBusSingleCount"),$a("currentBusLowerSeats"),$a("currentBusUpperBerths")].forEach((input)=>input.addEventListener("input",updateAdminBusLayouts)); updateAdminBusLayouts();setAdminBusFormStep(1);
         bind("currentBusForm", async () => {
           const validationError = validateCurrentBusForm();
           if (validationError) throw new Error(validationError);
@@ -13817,9 +13882,9 @@ if (recentContainer) {
             bus_type: $a("currentBusType").value,
             total_seats: Number($a("currentBusSeats").value),
             registered_owner_name: $a("currentBusRegisteredOwner").value.trim() || null,
-            seat_layout: $a("currentBusType").value.includes("Sleeper")
-              ? ($a("currentBusLayout").value === "Double Deck" ? `double_deck:${$a("currentBusLowerLayout").value}:${$a("currentBusUpperLayout").value}:${$a("currentBusLowerSeats").value}:${$a("currentBusUpperBerths").value}` : `single_deck:${$a("currentBusLowerLayout").value}`)
-              : $a("currentBusLayout").value,
+            seat_layout: $a("currentBusLayout").value === "Double decker"
+              ? `double_deck:${$a("currentBusLowerLayout").value}:${$a("currentBusUpperLayout").value}:${$a("currentBusLowerSeats").value}:${$a("currentBusUpperBerths").value}`
+              : `single_deck:${$a("currentBusSingleLayout").value}`,
           };
           let busId = editingBusRecordId;
           let createdBusId = null;
