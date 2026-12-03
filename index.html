@@ -5678,16 +5678,7 @@
       #adminPanel .shared-route-actions button:hover,
       #adminPanel .money-row-actions button:hover,
       #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
-      #adminPanel .data-table .admin-row-action-cell { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:120px; white-space:normal; }
-      #adminPanel .admin-row-primary-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:4px; }
-      #adminPanel .data-table .admin-row-action-cell > button,
-      #adminPanel .admin-row-primary-actions > button { min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:7px !important; font-size:10px !important; line-height:1.1; white-space:nowrap; }
-      #adminPanel .admin-section-view .data-table th:last-child { text-align:right; }
-      #adminPanel .admin-section-view .data-table .admin-row-action-cell { justify-content:flex-end; }
-      #adminPanel .data-table .admin-icon-action { display:inline-grid; place-items:center; width:30px; min-width:30px; height:28px; padding:4px !important; }
-      #adminPanel .admin-icon-action svg { width:15px; height:15px; display:block; }
-      #adminPanel .data-table .fleet-status-toggle,
-      #adminPanel .admin-row-primary-actions > .fleet-status-toggle { display:inline-flex; align-items:center; justify-content:flex-start; flex:0 0 38px; width:38px; min-width:38px; height:22px; min-height:22px !important; margin:0 !important; padding:0 !important; border:0; border-radius:999px; background:transparent !important; box-shadow:none; cursor:pointer; }
+      #adminPanel .data-table .fleet-status-toggle { display:inline-flex; align-items:center; justify-content:flex-start; flex:0 0 38px; width:38px; min-width:38px; height:22px; min-height:22px !important; margin:0 !important; padding:0 !important; border:0; border-radius:999px; background:transparent !important; box-shadow:none; cursor:pointer; }
       #adminPanel .fleet-status-toggle__track { position:relative; display:block; width:38px; height:22px; border-radius:999px; background:#bac6ce; transition:background .16s ease; }
       #adminPanel .fleet-status-toggle__thumb { position:absolute; top:3px; left:3px; display:block; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(20,35,45,.25); transition:transform .16s ease; }
       #adminPanel .fleet-status-toggle.is-active .fleet-status-toggle__track { background:#168451; }
@@ -5695,12 +5686,6 @@
       #adminPanel .fleet-status-toggle:hover:not(:disabled) .fleet-status-toggle__track { filter:brightness(.92); }
       #adminPanel .fleet-status-toggle:focus-visible { outline:3px solid rgba(22,140,150,.28); outline-offset:2px; }
       #adminPanel .fleet-status-toggle:disabled { opacity:.5; cursor:not-allowed; }
-      #adminPanel .admin-row-more { position:relative; flex:0 0 auto; }
-      #adminPanel .admin-row-more > summary { display:grid; place-items:center; width:28px; height:27px; box-sizing:border-box; border:1px solid #d7e1e8; border-radius:7px; background:#f7fafb; color:#476273; font-size:16px; font-weight:800; line-height:1; cursor:pointer; list-style:none; }
-      #adminPanel .admin-row-more > summary::-webkit-details-marker { display:none; }
-      #adminPanel .admin-row-more[open] > summary { border-color:#b9cbd5; background:#edf4f6; }
-      #adminPanel .admin-row-more__items { display:grid; gap:4px; width:max-content; min-width:150px; max-width:220px; margin-top:5px; padding:6px; border:1px solid #dce5eb; border-radius:8px; background:#fff; box-shadow:0 5px 16px rgba(25,49,65,.1); }
-      #adminPanel .admin-row-more__items > button { width:100%; min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:6px !important; font-size:10px !important; line-height:1.25; text-align:left; white-space:normal; }
       #adminPanel .admin-section-view.active .admin-card,
       #adminPanel .admin-section-view.active .operator-onboarding-card {
         border:0 !important;
@@ -5802,12 +5787,6 @@
       #adminPanel #adminBookings .data-table { min-width:1120px; }
       #adminPanel #adminBookings .data-table th { padding:10px 11px; background:#f4f7f9; color:#526879; font-size:11px; font-weight:800; letter-spacing:.025em; }
       #adminPanel #adminBookings .data-table td { padding:10px 11px; color:#30485a; font-size:12px; }
-      #adminPanel #adminBookings .data-table tbody tr:hover { background:#f8fbfc; }
-      #adminPanel #adminBookings .action-cell { min-width:150px; white-space:normal; }
-      #adminPanel .admin-section-view .data-table .action-cell { min-width:110px; padding:6px 8px; white-space:normal; }
-      #adminPanel .admin-section-view .data-table .action-cell > .row-action { min-height:27px !important; margin:0 3px 3px 0 !important; padding:5px 8px !important; border-radius:7px !important; font-size:10px !important; line-height:1.15; }
-      #adminPanel .admin-section-view .data-table .action-cell > .admin-booking-payment-select { max-width:110px; min-height:27px; margin:0 3px 3px 0; padding:4px 6px; border:1px solid #d7e1e8; border-radius:7px; background:#fff; color:#354e60; font-size:10px; }
-      #adminPanel .admin-booking-payment-select { min-height:28px; margin:2px; padding:4px 7px; border:1px solid #d7e0e8; border-radius:7px; background:#fff; color:#40576a; font-size:11px; }
       #adminPanel .admin-bookings-pagination { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px; }
       #adminPanel .admin-bookings-pagination .data-table-load-more { display:inline-flex; justify-content:center; align-items:center; min-width:0; margin:0; padding:7px 12px; border:1px solid #cbd8e8; border-radius:999px; background:#edf4ff; color:#24549a; font-size:11px; }
       #adminPanel .booking-status-pill.is-confirmed { border:1px solid #c8e6d2; background:#eff9f2; color:#237447; }
@@ -6270,14 +6249,19 @@
       #adminPanel .data-table-wrap,
       #adminPanel .money-center-table-wrap:has(> table) { overflow:auto; border:1px solid #dce5ed; border-radius:12px; background:#fff; box-shadow:0 5px 18px rgba(26,49,65,.06); }
       #adminPanel table { width:100%; border-collapse:separate; border-spacing:0; color:#30485a; font-size:12px; }
-      #adminPanel table thead th { position:sticky; top:0; z-index:2; padding:11px 12px; border-bottom:1px solid #66171d; background:linear-gradient(135deg,#7f1d1d,#c62828) !important; color:#fff !important; font-size:11px; font-weight:800; letter-spacing:.025em; text-align:left; white-space:nowrap; }
+      #adminPanel table thead th { position:sticky; top:0; z-index:2; padding:11px 12px; border-bottom:1px solid #66171d; background:linear-gradient(135deg,#7f1d1d,#c62828) !important; color:#fff !important; font-size:11px; font-weight:800; letter-spacing:.025em; text-align:center !important; white-space:nowrap; transition:background .16s ease,box-shadow .16s ease; }
       #adminPanel table tbody td { padding:10px 12px; border-bottom:1px solid #e6edf2; color:#30485a; font-size:12px; vertical-align:middle; }
       #adminPanel table tbody tr:nth-child(odd) { background:#fff; }
       #adminPanel table tbody tr:nth-child(even) { background:#f5f8fa; }
-      #adminPanel table tbody tr:hover td { background:#fff1ed; }
+      #adminPanel table tbody tr:hover td { background:#fff1f2; }
       #adminPanel table thead tr:hover th { background:linear-gradient(135deg,#4b1116,#861c23) !important; color:#fff !important; box-shadow:inset 0 -2px 0 #d9b45f; }
-      #adminPanel table th.admin-actions-heading { text-align:right; }
-      #adminPanel table td.admin-actions-cell { display:flex; align-items:center; justify-content:flex-end; flex-wrap:nowrap; gap:5px; min-width:0; padding:7px 8px !important; white-space:nowrap; }
+      #adminPanel table th.admin-actions-heading { text-align:center !important; }
+      #adminPanel table td.admin-actions-cell { min-width:0; padding:7px 8px !important; text-align:center; white-space:nowrap; }
+      #adminPanel .admin-actions-inline { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:5px; width:max-content; margin-inline:auto; }
+      #adminPanel .fleet-status-toggle,
+      #adminPanel .admin-section-view .data-table .action-cell > .fleet-status-toggle { appearance:none; -webkit-appearance:none; box-sizing:border-box; display:grid !important; place-items:center; flex:0 0 38px !important; width:38px !important; min-width:38px !important; max-width:38px !important; height:24px !important; min-height:24px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:999px !important; background:transparent !important; box-shadow:none !important; line-height:0 !important; vertical-align:middle; }
+      #adminPanel .fleet-status-toggle__track { box-sizing:border-box; width:38px; height:22px; overflow:hidden; }
+      #adminPanel .fleet-status-toggle__thumb { box-sizing:border-box; }
       #adminPanel .admin-icon-action { display:inline-grid; place-items:center; flex:0 0 32px; width:32px; min-width:32px; height:30px; min-height:30px !important; margin:0 !important; padding:5px !important; border:1px solid #d5e0e7 !important; border-radius:8px !important; background:#fff !important; color:#425c6e !important; box-shadow:none !important; line-height:1 !important; cursor:pointer; }
       #adminPanel .admin-icon-action svg { display:block; width:16px; height:16px; }
       #adminPanel .admin-icon-action.is-view { border-color:#c9dde6 !important; background:#f1f8fb !important; color:#24627a !important; }
@@ -6346,11 +6330,21 @@
             for(const {heading,index} of actionColumns){
               heading.classList.add("admin-actions-heading");
               const cells=[];
-              for(const body of table.tBodies){for(const tr of body.rows){if(tr.cells.length!==header.cells.length)continue;const cell=tr.cells[index];if(!cell||cell.colSpan>1)continue;cell.classList.add("action-cell","admin-actions-cell");cells.push(cell);for(const button of cell.querySelectorAll("button"))iconifyButton(button);}}
+              for(const body of table.tBodies){
+                for(const tr of body.rows){
+                  if(tr.cells.length!==header.cells.length)continue;
+                  const cell=tr.cells[index];if(!cell||cell.colSpan>1)continue;
+                  cell.classList.add("action-cell","admin-actions-cell");
+                  let actionRow=cell.querySelector(":scope > .admin-actions-inline");
+                  if(!actionRow){actionRow=document.createElement("div");actionRow.className="admin-actions-inline";while(cell.firstChild)actionRow.appendChild(cell.firstChild);cell.appendChild(actionRow);}
+                  else for(const child of [...cell.childNodes])if(child!==actionRow)actionRow.appendChild(child);
+                  cells.push(cell);for(const button of actionRow.querySelectorAll("button"))iconifyButton(button);
+                }
+              }
               let width=52;
               for(const cell of cells){
-                const controls=[...cell.querySelectorAll("button,select,input,summary")].filter((control)=>!control.closest(".admin-row-more__items"));
-                const controlWidth=(control)=>control.matches("select,input")?Number.parseFloat(getComputedStyle(control).width)||112:control.matches("summary")?28:control.classList.contains("fleet-status-toggle")?38:32;
+                const controls=[...cell.querySelectorAll("button,select,input")];
+                const controlWidth=(control)=>control.matches("select,input")?Number.parseFloat(getComputedStyle(control).width)||112:control.classList.contains("fleet-status-toggle")?38:32;
                 const needed=16+controls.reduce((total,control)=>total+controlWidth(control),0)+Math.max(0,controls.length-1)*5;
                 width=Math.max(width,needed);
               }
@@ -10402,75 +10396,6 @@
               printButton.textContent = "Print";
               printButton.onclick = () => openAdminTicket(booking, true);
               action.appendChild(printButton);
-              const paymentSelect = document.createElement("select");
-              paymentSelect.className = "admin-booking-payment-select";
-              paymentSelect.setAttribute(
-                "aria-label",
-                "Payment status for " + booking.id,
-              );
-              [
-                ["pending", "Pending"],
-                ["paid", "Paid"],
-                ["refunded", "Refunded"],
-              ].forEach(([v, l]) => {
-                const o = document.createElement("option");
-                o.value = v;
-                o.textContent = l;
-                paymentSelect.appendChild(o);
-              });
-              paymentSelect.value = row.payment_status || "pending";
-              const refundOpt = Array.from(paymentSelect.options).find(
-                (o) => o.value === "refunded",
-              );
-              const canRefund =
-                String(row.status).toLowerCase() === "cancelled" &&
-                String(row.payment_status).toLowerCase() === "paid";
-              if (refundOpt) refundOpt.disabled = !canRefund;
-              if (paymentSelect.value === "refunded")
-                paymentSelect.disabled = true;
-              const updatePay = document.createElement("button");
-              updatePay.type = "button";
-              updatePay.className = "row-action is-positive";
-              updatePay.textContent = "Save Payment";
-              updatePay.disabled = paymentSelect.disabled;
-              updatePay.onclick = async () => {
-                if (
-                  paymentSelect.value === "refunded" &&
-                  !(
-                    String(row.status).toLowerCase() === "cancelled" &&
-                    String(row.payment_status).toLowerCase() === "paid"
-                  )
-                ) {
-                  alert(
-                    "Refunds are available only for cancelled and paid bookings.",
-                  );
-                  return;
-                }
-                updatePay.disabled = true;
-                try {
-                  const updated = await adminBusRequest(
-                    "/rest/v1/app_bookings?pnr=eq." +
-                      encodeURIComponent(booking.id) +
-                      "&select=id,pnr,payment_status",
-                    {
-                      method: "PATCH",
-                      headers: { Prefer: "return=representation" },
-                      body: JSON.stringify({
-                        payment_status: paymentSelect.value,
-                      }),
-                    },
-                  );
-                  if (!Array.isArray(updated) || updated.length !== 1)
-                    throw new Error("Could not update the booking payment status.");
-                  alert("Payment status saved.");
-                  renderAdmin();
-                } catch (e) {
-                  alert("Payment update error: " + e.message);
-                  updatePay.disabled = false;
-                }
-              };
-              action.appendChild(paymentSelect);
-              action.appendChild(updatePay);
               tr.appendChild(action);
               tbody.appendChild(tr);
               Array.from(tbody.rows)
@@ -12304,25 +12229,6 @@
           thead.appendChild(hr);
           table.appendChild(thead);
           const tbody = document.createElement("tbody");
-          const compactAdminRowActions = (cell) => {
-            const buttons=[...cell.querySelectorAll(":scope > button")];
-            cell.classList.add("admin-row-action-cell");
-            if(buttons.length<3)return;
-            const primary=[];
-            const first=buttons.find((button)=>button.classList.contains("is-view"));if(first)primary.push(first);
-            const edit=buttons.find((button)=>button.classList.contains("is-edit"));
-            if(cell.dataset.fleetRow==="true") { if(edit&&!primary.includes(edit))primary.push(edit);const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle); }
-            else { const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle);if(edit&&!primary.includes(edit)&&primary.length<2)primary.push(edit); }
-            if(!primary.length){const safe=buttons.find((button)=>!button.classList.contains("danger")&&!button.classList.contains("is-danger")&&!button.classList.contains("is-warning"));if(safe)primary.push(safe);else primary.push(buttons[0]);}
-            const overflow=buttons.filter((button)=>!primary.includes(button));
-            if(!overflow.length)return;
-            const primaryGroup=document.createElement("div");primaryGroup.className="admin-row-primary-actions";primary.forEach((button)=>primaryGroup.appendChild(button));
-            const more=document.createElement("details");more.className="admin-row-more";
-            const summary=document.createElement("summary");summary.setAttribute("aria-label","More row actions");summary.title="More actions";summary.textContent="···";
-            const menu=document.createElement("div");menu.className="admin-row-more__items";
-            overflow.forEach((button)=>menu.appendChild(button));
-            more.append(summary,menu);cell.replaceChildren(primaryGroup,more);
-          };
           const orderedRows = ["currentBuses","currentConductors"].includes(id) ? [...rows].sort((a,b) => {
             const priority = (bus) => bus.onboarding_status === "pending_review" ? 0 : bus.onboarding_status === "needs_changes" ? 1 : 2;
             return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||a.crew_name||"").localeCompare(String(b.bus_name||b.crew_name||""));
@@ -12400,7 +12306,6 @@
             });
             const td = document.createElement("td");
             td.className = "action-cell";
-            if (["currentOperators","currentBuses","currentConductors"].includes(id)) td.dataset.fleetRow="true";
             if (id === "currentOperators") {
               const view = makeFleetRowAction("view","View operator details");
               view.onclick = async () => {
@@ -12655,7 +12560,6 @@
               del.onclick=async()=>{if(!confirm("Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this record and its linked records.')!=="DELETE")return;del.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:tableName,p_row_id:x.id})});msg("Record and its linked records were permanently deleted.");await loadAll();}catch(error){msg("Could not delete: "+error.message,true);del.disabled=false;}};
               td.appendChild(del);
             }
-            compactAdminRowActions(td);
             tr.appendChild(td);
             tbody.appendChild(tr);
           });
