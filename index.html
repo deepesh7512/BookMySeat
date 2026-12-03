@@ -12964,6 +12964,7 @@ if (recentContainer) {
         if (column.key) {
           const sortButton = document.createElement("button");
           sortButton.type = "button";
+          sortButton.dataset.sortLabel = column.label;
           sortButton.textContent = column.label;
 
           sortButton.style.cursor = "pointer";
@@ -12985,7 +12986,10 @@ if (recentContainer) {
               sortDirection = column.key === "created_at" ? "desc" : "asc";
             }
 
-            sortButton.textContent = column.label;
+            headerRow.querySelectorAll("button").forEach((button) => {
+              button.textContent = button.dataset.sortLabel || button.textContent.replace(/[▲▼]/g, "").trim();
+            });
+            sortButton.textContent = column.label + (sortDirection === "asc" ? " ▲" : " ▼");
 
             renderRecentRows();
           };
@@ -15433,12 +15437,10 @@ if (recentContainer) {
             const old = head.querySelector(".sort-indicator"); if (old) old.remove();
           });
           th.dataset.sortDirection = direction;
-          if (!th.closest("#adminPanel")) {
-            const marker = document.createElement("span");
-            marker.className = "sort-indicator";
-            marker.textContent = direction === "asc" ? "▲" : "▼";
-            th.appendChild(marker);
-          }
+          const marker = document.createElement("span");
+          marker.className = "sort-indicator";
+          marker.textContent = direction === "asc" ? "▲" : "▼";
+          th.appendChild(marker);
           Array.from(tbody.rows).sort((ra, rb) => {
             const result = compare(cellValue(ra.cells[column]), cellValue(rb.cells[column]));
             return direction === "asc" ? result : -result;
