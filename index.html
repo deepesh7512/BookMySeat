@@ -5657,6 +5657,12 @@
       #adminPanel .row-action.is-active-toggle.is-active { border-color:#b8e3ca !important; background:#eaf8ef !important; color:#187344 !important; }
       #adminPanel .row-action.is-active-toggle.is-inactive { border-color:#d7e1e8 !important; background:#f5f8fa !important; color:#526879 !important; }
       #adminPanel .row-action.is-active-toggle:disabled { opacity:.55; cursor:not-allowed; }
+      #adminPanel .admin-section-view[data-admin-view="operators"] .data-table thead tr:hover th,
+      #adminPanel .admin-section-view[data-admin-view="conductors"] .data-table thead tr:hover th,
+      #adminPanel .admin-section-view[data-admin-view="buses"] .data-table thead tr:hover th { background:linear-gradient(135deg,#4b1116,#861c23) !important; color:#fff !important; box-shadow:inset 0 -2px 0 #d9b45f; }
+      #adminPanel .admin-section-view[data-admin-view="operators"] .data-table thead th,
+      #adminPanel .admin-section-view[data-admin-view="conductors"] .data-table thead th,
+      #adminPanel .admin-section-view[data-admin-view="buses"] .data-table thead th { transition:background .16s ease,box-shadow .16s ease; }
       #adminPanel .row-action.is-warning,
       #adminPanel .shared-route-actions button.is-warning {
         border-color:#f0d49c !important; background:#fff7e6 !important; color:#946200 !important;
@@ -5680,6 +5686,15 @@
       #adminPanel .admin-section-view .data-table .admin-row-action-cell { justify-content:flex-end; }
       #adminPanel .data-table .admin-icon-action { display:inline-grid; place-items:center; width:30px; min-width:30px; height:28px; padding:4px !important; }
       #adminPanel .admin-icon-action svg { width:15px; height:15px; display:block; }
+      #adminPanel .data-table .fleet-status-toggle,
+      #adminPanel .admin-row-primary-actions > .fleet-status-toggle { display:inline-flex; align-items:center; justify-content:flex-start; flex:0 0 38px; width:38px; min-width:38px; height:22px; min-height:22px !important; margin:0 !important; padding:0 !important; border:0; border-radius:999px; background:transparent !important; box-shadow:none; cursor:pointer; }
+      #adminPanel .fleet-status-toggle__track { position:relative; display:block; width:38px; height:22px; border-radius:999px; background:#bac6ce; transition:background .16s ease; }
+      #adminPanel .fleet-status-toggle__thumb { position:absolute; top:3px; left:3px; display:block; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(20,35,45,.25); transition:transform .16s ease; }
+      #adminPanel .fleet-status-toggle.is-active .fleet-status-toggle__track { background:#168451; }
+      #adminPanel .fleet-status-toggle.is-active .fleet-status-toggle__thumb { transform:translateX(16px); }
+      #adminPanel .fleet-status-toggle:hover:not(:disabled) .fleet-status-toggle__track { filter:brightness(.92); }
+      #adminPanel .fleet-status-toggle:focus-visible { outline:3px solid rgba(22,140,150,.28); outline-offset:2px; }
+      #adminPanel .fleet-status-toggle:disabled { opacity:.5; cursor:not-allowed; }
       #adminPanel .admin-row-more { position:relative; flex:0 0 auto; }
       #adminPanel .admin-row-more > summary { display:grid; place-items:center; width:28px; height:27px; box-sizing:border-box; border:1px solid #d7e1e8; border-radius:7px; background:#f7fafb; color:#476273; font-size:16px; font-weight:800; line-height:1; cursor:pointer; list-style:none; }
       #adminPanel .admin-row-more > summary::-webkit-details-marker { display:none; }
@@ -12131,6 +12146,13 @@
           svg.innerHTML=kind==="view"?'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>';
           button.appendChild(svg);return button;
         };
+        const makeFleetStatusToggle = (active,label,disabled=false,disabledTitle="") => {
+          const toggle=document.createElement("button");toggle.type="button";toggle.className="fleet-status-toggle is-active-toggle "+(active?"is-active":"is-inactive");toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(active)));toggle.setAttribute("aria-label",(active?"Deactivate ":"Activate ")+label);toggle.disabled=disabled;toggle.title=disabledTitle||(active?"Deactivate "+label:"Activate "+label);
+          const track=document.createElement("span");track.className="fleet-status-toggle__track";track.setAttribute("aria-hidden","true");const thumb=document.createElement("span");thumb.className="fleet-status-toggle__thumb";thumb.setAttribute("aria-hidden","true");track.appendChild(thumb);toggle.appendChild(track);return toggle;
+        };
+        const setFleetStatusToggle = (toggle,active,label) => {
+          toggle.classList.toggle("is-active",Boolean(active));toggle.classList.toggle("is-inactive",!active);toggle.setAttribute("aria-checked",String(Boolean(active)));toggle.setAttribute("aria-label",(active?"Deactivate ":"Activate ")+label);toggle.title=active?"Deactivate "+label:"Activate "+label;
+        };
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
@@ -12183,7 +12205,7 @@
             const primary=[];
             const first=buttons.find((button)=>button.classList.contains("is-view"));if(first)primary.push(first);
             const edit=buttons.find((button)=>button.classList.contains("is-edit"));
-            if(cell.dataset.fleetRow==="true") { if(edit&&!primary.includes(edit))primary.push(edit); }
+            if(cell.dataset.fleetRow==="true") { if(edit&&!primary.includes(edit))primary.push(edit);const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle); }
             else { const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle);if(edit&&!primary.includes(edit)&&primary.length<2)primary.push(edit); }
             if(!primary.length){const safe=buttons.find((button)=>!button.classList.contains("danger")&&!button.classList.contains("is-danger")&&!button.classList.contains("is-warning"));if(safe)primary.push(safe);else primary.push(buttons[0]);}
             const overflow=buttons.filter((button)=>!primary.includes(button));
@@ -12500,24 +12522,25 @@
             };
             if (isFleetEdit || (id !== "currentBuses" && id !== "currentOperators" && !busNeedsReview)) td.appendChild(edit);
             if(id==="currentOperators"){
-              const toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.operator_name||"operator"));
+              const subject=x.operator_name||"operator",toggle=makeFleetStatusToggle(Boolean(x.active),subject);
               toggle.onclick=async()=>{
                 const nextActive=!Boolean(x.active);
-                if(nextActive){try{const onboarding=await req("app_operator_onboarding?select=status&operator_id=eq."+enc(x.id));if(!Array.isArray(onboarding)||onboarding[0]?.status!=="verified"){msg("Review and mark the operator's KYC verified before activation.",true);return;}}catch(error){msg("Could not verify onboarding status: "+error.message,true);return;}}
-                toggle.disabled=true;toggle.textContent="Saving…";
+                toggle.disabled=true;toggle.title=nextActive?"Checking operator verification…":"Saving status…";
+                if(nextActive){try{const onboarding=await req("app_operator_onboarding?select=status&operator_id=eq."+enc(x.id));if(!Array.isArray(onboarding)||onboarding[0]?.status!=="verified"){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=false;msg("Review and mark the operator's KYC verified before activation.",true);return;}}catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=false;msg("Could not verify onboarding status: "+error.message,true);return;}}
+                setFleetStatusToggle(toggle,nextActive,subject);toggle.disabled=true;toggle.title="Saving status…";toggle.setAttribute("aria-busy","true");
                 try{await req("app_operators?id=eq."+enc(x.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:nextActive})});msg(nextActive?"Operator access activated. A matching Auth account is required for sign-in.":"Operator deactivated. Operator login is now disabled.");await loadAll();}
-                catch(error){msg("Could not change operator access: "+error.message,true);toggle.disabled=false;toggle.textContent=x.active?"Active":"Inactive";}
+                catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=false;toggle.removeAttribute("aria-busy");msg("Could not change operator access: "+error.message,true);}
               };
               td.appendChild(toggle);
             }
             if(id==="currentBuses"){
-              const verified=x.onboarding_status==="approved",toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.bus_name||"bus"));toggle.disabled=!verified&&!x.active;toggle.title=toggle.disabled?"Verify the bus before activation":x.active?"Deactivate bus":"Activate bus";
-              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;toggle.textContent="Saving…";try{await req("rpc/app_admin_set_bus_active",{method:"POST",body:JSON.stringify({p_bus_id:x.id,p_active:nextActive})});msg(nextActive?"Bus is active in the Operator App.":"Bus is inactive in the Operator App.");await loadAll();}catch(error){msg("Could not change bus status: "+error.message,true);toggle.disabled=!verified&&!x.active;toggle.textContent=x.active?"Active":"Inactive";}};
+              const subject=x.bus_name||"bus",verified=x.onboarding_status==="approved",toggle=makeFleetStatusToggle(Boolean(x.active),subject,!verified&&!x.active,!verified&&!x.active?"Verify the bus before activation":"");
+              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;setFleetStatusToggle(toggle,nextActive,subject);toggle.disabled=true;toggle.title="Saving status…";toggle.setAttribute("aria-busy","true");try{await req("rpc/app_admin_set_bus_active",{method:"POST",body:JSON.stringify({p_bus_id:x.id,p_active:nextActive})});msg(nextActive?"Bus is active in the Operator App.":"Bus is inactive in the Operator App.");await loadAll();}catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=!verified&&!x.active;if(toggle.disabled)toggle.title="Verify the bus before activation";toggle.removeAttribute("aria-busy");msg("Could not change bus status: "+error.message,true);}};
               td.appendChild(toggle);
             }
             if(id==="currentConductors"){
-              const verified=x.onboarding_status==="approved",toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.crew_name||"conductor"));toggle.disabled=!verified&&!x.active;toggle.title=toggle.disabled?"Verify the conductor before activation":x.active?"Deactivate conductor":"Activate conductor";
-              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;toggle.textContent="Saving…";try{await req("rpc/app_admin_set_conductor_active",{method:"POST",body:JSON.stringify({p_crew_id:x.id,p_active:nextActive})});msg(nextActive?"Conductor access is active in the Operator App.":"Conductor access is inactive in the Operator App.");await loadAll();}catch(error){msg("Could not change conductor status: "+error.message,true);toggle.disabled=!verified&&!x.active;toggle.textContent=x.active?"Active":"Inactive";}};
+              const subject=x.crew_name||"conductor",verified=x.onboarding_status==="approved",toggle=makeFleetStatusToggle(Boolean(x.active),subject,!verified&&!x.active,!verified&&!x.active?"Verify the conductor before activation":"");
+              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;setFleetStatusToggle(toggle,nextActive,subject);toggle.disabled=true;toggle.title="Saving status…";toggle.setAttribute("aria-busy","true");try{await req("rpc/app_admin_set_conductor_active",{method:"POST",body:JSON.stringify({p_crew_id:x.id,p_active:nextActive})});msg(nextActive?"Conductor access is active in the Operator App.":"Conductor access is inactive in the Operator App.");await loadAll();}catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=!verified&&!x.active;if(toggle.disabled)toggle.title="Verify the conductor before activation";toggle.removeAttribute("aria-busy");msg("Could not change conductor status: "+error.message,true);}};
               td.appendChild(toggle);
             }
             if(!["currentOperators","currentBuses","currentConductors"].includes(id)){
