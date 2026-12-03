@@ -228,9 +228,6 @@
       #passengers .passenger {
         background: #f8fafc;
       }
-      #bookingSummary {
-        line-height: 1.8;
-      }
       @media (max-width: 480px) {
         #busList {
           grid-template-columns: 1fr;
@@ -749,59 +746,6 @@
         margin-bottom: 20px;
         line-height: 1.9;
       }
-      .my-booking-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 18px;
-        margin: 14px 0;
-        background: #fff;
-        overflow-wrap: anywhere;
-      }
-      .my-booking-card h3 {
-        color: #b91c1c;
-        margin-top: 0;
-      }
-      .my-booking-card p {
-        margin: 7px 0;
-      }
-      .booking-status {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-        background: #dcfce7;
-        color: #166534;
-      }
-      .booking-status.cancelled {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-      .booking-status.completed {
-        background: #f1f5f9;
-        color: #64748b;
-      }
-      .booking-status.pending {
-        background: #fef3c7;
-        color: #a16207;
-      }
-      #myBookingsList .booking-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 14px;
-      }
-      #myBookingsList .booking-actions button {
-        margin: 0;
-      }
-      @media (max-width: 480px) {
-        .my-booking-card {
-          padding: 14px;
-        }
-        #myBookingsList .booking-actions button {
-          flex: 1 1 100%;
-        }
-      }
 
       /* Step 10A: Login and Registration UI */
       #authPanel,
@@ -863,28 +807,24 @@
         margin-top: 24px;
         color: #7f1d1d;
       }
-      .admin-stats,
-      .admin-stats-grid {
+      .admin-stats-grid{
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
         gap: 14px;
         margin: 20px 0;
       }
-      .admin-stat,
-      .admin-stat-card {
+      .admin-stat-card{
         padding: 18px;
         border: 1px solid #fecaca;
         border-radius: 12px;
         background: #fff7f7;
       }
-      .admin-stat strong,
-      .admin-stat-card strong {
+      .admin-stat-card strong{
         display: block;
         color: #991b1b;
         font-size: 26px;
       }
-      .admin-stat span,
-      .admin-stat-card span {
+      .admin-stat-card span{
         color: #475569;
         font-size: 13px;
       }
@@ -892,8 +832,7 @@
         background: #7f1d1d;
       }
       @media (max-width: 480px) {
-        .admin-stats,
-        .admin-stats-grid {
+        .admin-stats-grid{
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
@@ -1178,12 +1117,6 @@
         color: #8b2020;
         padding-bottom: 8px;
         border-bottom: 1px solid #f1dada;
-      }
-      .admin-stat {
-        border: 1px solid #f4d1d1;
-        border-radius: 16px;
-        background: linear-gradient(145deg, #fff, #fff7f7);
-        box-shadow: 0 6px 16px rgba(127, 29, 29, 0.045);
       }
       #authMessage,
       #adminLoginMessage {
@@ -1735,7 +1668,6 @@
       .operator-onboarding-detail-group h4 { margin:0 0 6px; color:#23446f; font-size:15px; }
       .operator-onboarding-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:26px; }
       .operator-onboarding-detail-item { display:grid; grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr); align-items:start; gap:10px; min-width:0; padding:8px 0; border:0; border-bottom:1px solid #edf0f5; border-radius:0; background:transparent; overflow-wrap:anywhere; }
-      .operator-onboarding-modal-doc { min-width:0; padding:9px 0; border:0; border-bottom:1px solid #edf0f5; border-radius:0; background:transparent; overflow-wrap:anywhere; }
       .operator-onboarding-detail-item dt { color:#718096; font-size:11px; font-weight:700; }
       .operator-onboarding-detail-item dd { margin:0; color:#1e2a3d; font-size:12px; font-weight:700; overflow-wrap:anywhere; white-space:pre-wrap; }
       .operator-onboarding-detail-item dd.is-missing { color:#94a3b8; font-weight:500; font-style:italic; }
@@ -2056,11 +1988,6 @@
       .admin-recent-bookings th {
         background: #f8fafc;
         color: #475569;
-      }
-
-      .admin-recent-bookings .recent-status {
-        font-weight: 700;
-        text-transform: capitalize;
       }
 
       @media (max-width: 760px) {
@@ -3124,8 +3051,6 @@
         line-height: 1.55;
       }
       .bus-identity-fact { display: grid; gap: 2px; min-width: 0; }
-      .bus-identity-label { color: #8a555a; font-size: 10px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
-      .bus-identity-value { color: #4a1d22; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
       #currentStopControls {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3291,29 +3216,6 @@
         font-size: 14px;
         line-height: 1.6;
       }
-      #passengers .passenger .passenger-disability-label {
-        grid-column: 1 / -1;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 3px 0 0;
-        padding: 12px 13px;
-        border: 1px solid #e6ebf2;
-        border-radius: 12px;
-        background: #f8fafc;
-        color: #344256;
-        font-size: 14px;
-        line-height: 1.4;
-        cursor: pointer;
-      }
-      #passengers .passenger .passenger-disability-label input[type="checkbox"] {
-        flex: 0 0 18px;
-        width: 18px;
-        min-height: 18px;
-        height: 18px;
-        margin: 0;
-        accent-color: #2563eb;
-      }
       #passengers .passenger .passenger-gender {
         display: flex;
         flex-direction: column;
@@ -3452,17 +3354,6 @@
         #passengers .passenger { grid-template-columns: minmax(0, 1fr); }
         #passengers .passenger h3 { grid-column: auto; }
       }
-      #bookingSummary {
-        margin: 18px 0;
-        padding: 15px 17px;
-        border: 1px solid #f0d5d7;
-        border-radius: 13px;
-        background: #fff7f7;
-        color: #78232a;
-        font-size: 14px;
-        line-height: 1.65;
-        overflow-wrap: anywhere;
-      }
       #passengerForm > label {
         color: #475569;
         font-size: 12px;
@@ -3553,20 +3444,6 @@
         background: #f8fafc;
       }
       .bus-card-fact { display: grid; gap: 2px; min-width: 0; }
-      .bus-card-fact-label {
-        color: #64748b;
-        font-size: 10px;
-        font-weight: 750;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-      }
-      .bus-card-fact-value {
-        color: #253247;
-        font-size: 12px;
-        font-weight: 650;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-      }
       #busList > .bus-result-card > .bus-card-route {
         grid-column: 1 / -1;
         display: flex;
@@ -4497,14 +4374,6 @@
         font-weight: 800;
         letter-spacing: .15em;
       }
-      .admin-overview-section-title h3 {
-        margin: 0 !important;
-        padding: 0;
-        border: 0;
-        color: #253044;
-        font-size: 20px;
-        letter-spacing: -.02em;
-      }
       .admin-overview-live {
         display: inline-flex;
         align-items: center;
@@ -4879,34 +4748,6 @@
       }
       #adminNotifications .booking > p { margin: 4px 0; }
       #adminNotifications .booking > small { display: inline-block; margin-top: 3px; }
-      #adminNotifications .notification-read-icon {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        display: grid;
-        place-items: center;
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
-        min-height: 32px !important;
-        margin: 0;
-        padding: 0 !important;
-        border: 1px solid #dff1e5;
-        border-radius: 50% !important;
-        background: #f3fbf5;
-        color: #21834a;
-      }
-      #adminNotifications .notification-read-icon svg {
-        width: 20px;
-        height: 20px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      #adminNotifications .notification-read-icon:hover { background: #e6f6eb; }
-      #adminNotifications .notification-read-icon:disabled { cursor: wait; opacity: .6; }
       @media (max-width: 600px) {
         .admin-overview { gap: 13px; }
         .admin-overview-heading { align-items: flex-start; padding: 18px; }
@@ -5056,20 +4897,6 @@
         background: linear-gradient(120deg, #7f1d1d, #a5262d);
         color: #fff;
       }
-      header.site-header nav .site-legal-link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 10px 17px;
-        border: 1px solid #ffffff55;
-        border-radius: 13px;
-        color: #fff;
-        font-size: 13px;
-        font-weight: 750;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      header.site-header nav .site-legal-link:hover { background: #ffffff18; }
       .site-footer {
         position: relative;
         isolation: isolate;
@@ -5138,21 +4965,12 @@
           padding: 9px 6px;
           font-size: 12px;
         }
-        header.site-header nav .site-legal-link {
-          justify-content: center;
-          width: 100%;
-          min-height: 42px;
-          padding: 9px 6px;
-          font-size: 12px;
-          text-align: center;
-        }
       }
       @media (max-width: 380px) {
         header.site-header { padding-right: 11px; padding-left: 11px; }
         .site-header-inner { gap: 10px; }
         header.site-header nav { gap: 5px; }
         header.site-header nav button { grid-column: auto; font-size: 11px; }
-        header.site-header nav .site-legal-link { font-size: 11px; }
       }
       @media (prefers-reduced-motion: reduce) {
         header.site-header::before,
@@ -5163,8 +4981,7 @@
       /* Portal refresh: compact spacing and remove redundant nested card shells. */
       header.site-header { min-height: 58px; }
       header.site-header nav { gap: 7px; }
-      header.site-header nav button,
-      header.site-header nav .site-legal-link { min-height: 38px; padding: 8px 13px; border-radius: 10px; font-size: 12px; }
+      header.site-header nav button{ min-height: 38px; padding: 8px 13px; border-radius: 10px; font-size: 12px; }
       header.site-header nav button:hover { transform: translateY(-1px); }
       main { width: min(100% - 28px, 1320px); margin-inline: auto; }
 
@@ -5255,8 +5072,6 @@
       #reviewPanel .review-payment-card { margin-top: 8px; padding: 12px 0 0; border: 0; border-top: 1px solid #e5eaf0; border-radius: 0; background: transparent; }
       #reviewPanel .review-payment-card button { min-height: 44px; border-radius: 10px !important; }
       #paymentStatus { padding: 10px 12px; margin: 9px 0; border-radius: 9px; }
-      .my-booking-card { padding: 12px; border-radius: 10px; box-shadow: none; }
-      .my-booking-card h3 { margin: 0 0 6px; font-size: 15px; }
       #dashboardPanel { padding: 16px; border-top-width: 2px; border-radius: 12px; box-shadow: none; }
       #pnrPanel { gap: 12px 20px; margin: 14px auto 20px; padding: 16px; border-left-width: 3px; border-radius: 13px; background: #fff; box-shadow: 0 5px 16px rgba(15,23,42,.045); }
       .pnr-heading-icon { flex-basis: 40px; width: 40px; height: 40px; border-radius: 10px; box-shadow: none; }
@@ -5370,12 +5185,6 @@
         background:#0c7184;
         color:#fff;
         box-shadow:0 5px 13px rgba(12,113,132,.18);
-      }
-      header.site-header nav .site-legal-link {
-        min-height:42px;
-        border-color:#d8e3e9;
-        border-radius:11px;
-        color:#385266;
       }
       main {
         width:calc(100% - 40px);
@@ -5560,7 +5369,7 @@
       .admin-section-view table th { background:#f1f6f8; color:#345165; font-weight:750; }
       .admin-section-view table th,.admin-section-view table td { padding:11px 12px; border-bottom:1px solid #e8eef2; }
       .admin-section-view table tr:last-child td { border-bottom:0; }
-      .operator-onboarding-card,.admin-overview .admin-stat-card,.money-center-card { border-color:#dce6ec; border-radius:13px; box-shadow:none; }
+      .operator-onboarding-card,.admin-overview .admin-stat-card { border-color:#dce6ec; border-radius:13px; box-shadow:none; }
       .admin-section-view button.danger,.admin-section-view .danger { border-color:#f1c9c8 !important; background:#fff5f4 !important; color:#9f302d !important; }
       .admin-section-view button.danger:hover,.admin-section-view .danger:hover { background:#ffebea !important; }
 
@@ -5597,7 +5406,7 @@
       /* Navigation and title-bar alignment fixes */
       header.site-header { min-height:68px; }
       .site-header-inner { min-height:44px; }
-      header.site-header nav button,header.site-header nav .site-legal-link {
+      header.site-header nav button{
         display:inline-flex;
         align-items:center;
         justify-content:center;
@@ -5754,7 +5563,7 @@
           border-radius:13px;
           background:#f3f7f9;
         }
-        header.site-header nav button,header.site-header nav .site-legal-link {
+        header.site-header nav button{
           width:100%;
           min-width:0;
           min-height:42px !important;
@@ -5806,9 +5615,8 @@
         header.site-header nav { flex:1 0 100%; justify-content:flex-end; }
       }
       header.site-header nav button:focus-visible,
-      header.site-header nav .site-legal-link:focus-visible,
       #adminPanel .admin-nav-group > summary:focus-visible,
-      #adminPanel .admin-nav-btn:focus-visible {
+      #adminPanel .admin-nav-btn:focus-visible{
         outline:3px solid #47b5c0;
         outline-offset:2px;
       }
@@ -5964,9 +5772,6 @@
       #adminBookingReports .report-metric::after { display:none; content:none; }
       #adminBookingReports .report-metric span { color:#718293; font-size:11px; font-weight:750; letter-spacing:.015em; }
       #adminBookingReports .report-metric strong { margin-top:7px; color:#263f51; font-size:clamp(18px,2vw,24px); font-weight:800; line-height:1.2; }
-      #adminBookingReports .report-metric--positive strong { color:#217448; }
-      #adminBookingReports .report-metric--danger strong { color:#b42332; }
-      #adminBookingReports .report-metric--warning strong { color:#a16513; }
       #adminBookingReports .admin-report-note { grid-column:1/-1; margin:0; padding:11px 14px; color:#728293; background:#f7fafb; font-size:11px; line-height:1.45; }
       #adminPanel .admin-bookings-summary { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; margin:12px 0 10px; color:#718293; font-size:12px; }
       #adminPanel .admin-bookings-summary strong { color:#263f51; font-size:13px; }
@@ -6123,7 +5928,6 @@
       #adminPanel .admin-bus-deck-layouts:not([hidden]) { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
       #adminPanel .admin-bus-deck-panel { grid-column:1/-1; }
       #adminPanel .admin-bus-seat-summary { margin:10px 0 0; padding:9px 11px; border-radius:8px; background:#f1f6ff; color:#29476a; font-size:12px; font-weight:700; line-height:1.55; }
-      #adminPanel .admin-bus-compliance { margin-top:12px; }
       #adminPanel .admin-bus-document-grid { display:grid; gap:6px; }
       #adminPanel .admin-bus-document-field { display:grid; grid-template-columns:minmax(120px,1.1fr) repeat(3,minmax(100px,1fr)) minmax(180px,1.5fr); align-items:center; gap:7px; min-width:0; margin:0; padding:7px 9px; border:1px solid #e0e8ed; border-radius:8px; background:#fff; color:#3b5364; font-size:11px; font-weight:750; }
       #adminPanel [data-admin-view="buses"] .admin-bus-document-field { padding:9px 2px; border:0; border-bottom:1px solid #e5eaf1; border-radius:0; background:transparent; }
@@ -6148,10 +5952,6 @@
       #adminPanel .admin-bus-document-field small { grid-column:1/-1; min-width:0; color:#8393a0; font-size:10px; font-weight:500; overflow-wrap:anywhere; }
       #adminPanel .admin-bus-existing-documents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin-top:10px; }
       #adminPanel .admin-bus-existing-documents:empty { display:none; }
-      #adminPanel .admin-bus-existing-document { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:7px 0; border-bottom:1px solid #e6ecef; color:#627889; font-size:11px; }
-      #adminPanel .admin-bus-existing-document button { flex:0 0 auto; padding:4px 9px; border:1px solid #d4e1e6; border-radius:999px; background:#f3f8fa; color:#176875; font-size:10px; font-weight:750; cursor:pointer; }
-      #adminPanel .admin-bus-existing-document button:hover { background:#e8f4f5; }
-      #adminPanel .admin-bus-existing-document span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       #adminPanel .admin-bus-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid #e8eef1; }
       #adminPanel .admin-bus-form-actions .row-action { min-height:36px !important; padding:8px 15px !important; border-radius:999px !important; font-size:12px !important; }
       @media(max-width:680px) {
@@ -6395,8 +6195,6 @@
       #busList > .bus-result-card > .bus-card-route::before { margin-right:7px; padding-right:7px; border-color:#dce8eb; font-size:8px; }
       #busList > .bus-result-card > .bus-card-facts { grid-area:facts; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 8px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
       #busList .bus-card-fact { min-width:0; gap:1px; }
-      #busList .bus-card-fact-label { color:#738491; font-size:9px; line-height:1.2; letter-spacing:.015em; }
-      #busList .bus-card-fact-value { color:#294253; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
       #busList > .bus-result-card > .bus-card-fare { grid-area:fare; align-self:center; justify-self:start; margin:0; color:#117252; font-size:16px; line-height:1.25; }
       #busList > .bus-result-card > .bus-card-select { grid-area:action; align-self:center; justify-content:center; width:100%; min-width:0; min-height:38px; margin:0; padding:7px 9px !important; border-radius:9px !important; box-shadow:none !important; font-size:13px !important; }
       #busList > .bus-result-card > .bus-card-select::after { display:none; }
@@ -6423,7 +6221,6 @@
       #passengers .passenger .passenger-gender { gap:4px; }
       #passengers .passenger-gender-options { min-height:38px; gap:4px; }
       #passengers .passenger-gender-option { min-height:36px; padding:0 5px; border-radius:8px; font-size:11px; }
-      #passengers .passenger .passenger-disability-label { grid-column:1/-1; margin:0; padding:8px 10px; border-radius:8px; font-size:12px; }
       @media (max-width:1000px) {
         #busList > .bus-result-card {
           grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(110px,.75fr);
@@ -6445,8 +6242,6 @@
         #busList > .bus-result-card > .bus-card-title { font-size:13px; }
         #busList > .bus-result-card > .bus-card-route { padding:5px 0 5px 8px; }
         #busList > .bus-result-card > .bus-card-facts { grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:6px; }
-        #busList .bus-card-fact-label { font-size:8px; }
-        #busList .bus-card-fact-value { font-size:10px; }
         #busList > .bus-result-card > .bus-card-select { min-width:108px; min-height:34px; }
         #passengers .passenger { grid-template-columns:minmax(0,1fr) minmax(70px,.4fr); gap:8px 10px; padding:10px 1px; }
         #passengers .passenger .passenger-field-name,#passengers .passenger .passenger-gender { grid-column:1/-1; }
@@ -8620,19 +8415,6 @@
         if (raw === "completed" || (journey && journey < today)) return "completed";
         if (raw === "pending") return "pending";
         return "confirmed";
-      }
-      function getBooking(pnr) {
-        return bookings.find(
-          (b) => String(b.id).toUpperCase() === pnr.trim().toUpperCase(),
-        );
-      }
-      function activeBookings() {
-        return bookings.filter((b) => statusOf(b) !== "cancelled" && statusOf(b) !== "completed");
-      }
-      function bookedSeats(busId, date) {
-        return activeBookings()
-          .filter((b) => String(b.busId) === String(busId) && b.date === date)
-          .flatMap((b) => b.seats || []);
       }
       function findBus(id) {
         return buses.find((b) => String(b.id) === String(id));
@@ -14373,11 +14155,6 @@ if (recentContainer) {
           currentFare = 0,
           reviewFare = 0;
         const q = $;
-        function restrictMobile(input) {
-          input.addEventListener("input", function () {
-            this.value = this.value.replace(/\D/g, "").slice(0, 10);
-          });
-        }
         async function rest(path) {
           const r = await fetch(API + path, { headers });
           const t = await r.text();

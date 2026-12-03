@@ -27,6 +27,7 @@ Deno.serve(async (request) => {
     const payments = await responseJson(cashfreeResponse);
     const attempts = Array.isArray(payments) ? payments as Record<string, unknown>[] : [];
     const success = attempts.find((payment) => String(payment.payment_status ?? "").toUpperCase() === "SUCCESS");
+    const paymentGroup = success ? (String(success.payment_group ?? "").trim().toLowerCase() || "cashfree") : null;
     if (success && (Math.abs(Number(success.payment_amount) - Number(saved.amount)) >= 0.01 || String(success.payment_currency ?? "INR") !== String(saved.currency ?? "INR"))) {
       return json({ error: "Cashfree payment amount did not match the saved order" }, 409);
     }
@@ -43,6 +44,7 @@ Deno.serve(async (request) => {
       body: JSON.stringify({
         payment_status: gatewayStatus,
         order_status: gatewayStatus === "SUCCESS" ? "PAID" : gatewayStatus,
+        ...(gatewayStatus === "SUCCESS" ? { payment_group: paymentGroup } : {}),
         updated_at: new Date().toISOString(),
       }),
     });
@@ -59,6 +61,7 @@ Deno.serve(async (request) => {
       booking_pnr: booking.booking_pnr,
       total_fare: booking.total_fare,
       payment_status: booking.payment_status,
+      payment_method: booking.payment_method || paymentGroup || "cashfree",
     });
   } catch (error) {
     console.error("Cashfree payment verification failed", errorMessage(error));

@@ -76,12 +76,10 @@ Deno.serve(async (request) => {
     payload.p_customer_name = customerName;
     payload.p_customer_phone = phone;
     payload.p_customer_email = email;
-    payload.p_payment_method = "upi";
+    payload.p_payment_method = "cashfree";
 
     const orderId = `BT_${crypto.randomUUID().replaceAll("-", "")}`;
     const orderMeta: Record<string, unknown> = {
-      payment_methods: "upi",
-      upi_app_priority: ["gpay", "phonepe", "paytm", "cred", "amazonpay", "bhim", "navi", "mobikwik", "airtel", "popclub", "kiwi", "supermoney"],
       notify_url: "https://yqqkikkeimqykxkkssov.supabase.co/functions/v1/cashfree-webhook",
     };
     if (input.client_platform === "web") {
@@ -123,6 +121,7 @@ Deno.serve(async (request) => {
         currency: "INR",
         order_status: "ACTIVE",
         payment_status: "NOT_ATTEMPTED",
+        payment_group: null,
         booking_payload: payload,
       }),
     });

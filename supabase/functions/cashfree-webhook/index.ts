@@ -43,7 +43,12 @@ Deno.serve(async (request) => {
     const update = await adminRest(`/app_payment_orders?id=eq.${encodeURIComponent(String(savedRows[0].id))}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ payment_status: "SUCCESS", order_status: "PAID", updated_at: new Date().toISOString() }),
+      body: JSON.stringify({
+        payment_status: "SUCCESS",
+        order_status: "PAID",
+        payment_group: String(paidAttempt.payment_group ?? "").trim().toLowerCase() || "cashfree",
+        updated_at: new Date().toISOString(),
+      }),
     });
     if (!update.ok) throw new Error("Could not record verified payment");
     await adminRpc("app_customer_finalize_cashfree_booking", { p_order_id: orderId });

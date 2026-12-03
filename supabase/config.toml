@@ -1,0 +1,4 @@
+project_id = "ddz-bus-booking"
+
+[functions.cashfree-webhook]
+verify_jwt = false
