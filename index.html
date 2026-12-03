@@ -12964,11 +12964,7 @@ if (recentContainer) {
         if (column.key) {
           const sortButton = document.createElement("button");
           sortButton.type = "button";
-          sortButton.textContent =
-            column.label +
-            (sortKey === column.key
-              ? sortDirection === "asc" ? " ▲" : " ▼"
-              : " ↕");
+          sortButton.textContent = column.label;
 
           sortButton.style.cursor = "pointer";
           sortButton.style.border = "0";
@@ -12980,7 +12976,8 @@ if (recentContainer) {
           sortButton.style.width = "100%";
           sortButton.style.textAlign = "inherit";
 
-          sortButton.onclick = () => {
+          sortButton.onclick = (event) => {
+            event.stopPropagation();
             if (sortKey === column.key) {
               sortDirection = sortDirection === "asc" ? "desc" : "asc";
             } else {
@@ -12988,14 +12985,7 @@ if (recentContainer) {
               sortDirection = column.key === "created_at" ? "desc" : "asc";
             }
 
-            headerRow.querySelectorAll("button").forEach((button) => {
-              button.textContent = button.textContent
-                .replace(/[▲▼↕]/g, "")
-                .trim() + " ↕";
-            });
-
-            sortButton.textContent =
-              column.label + (sortDirection === "asc" ? " ▲" : " ▼");
+            sortButton.textContent = column.label;
 
             renderRecentRows();
           };
@@ -15443,9 +15433,12 @@ if (recentContainer) {
             const old = head.querySelector(".sort-indicator"); if (old) old.remove();
           });
           th.dataset.sortDirection = direction;
-          const marker = document.createElement("span");
-          marker.className = "sort-indicator"; marker.textContent = direction === "asc" ? "▲" : "▼";
-          th.appendChild(marker);
+          if (!th.closest("#adminPanel")) {
+            const marker = document.createElement("span");
+            marker.className = "sort-indicator";
+            marker.textContent = direction === "asc" ? "▲" : "▼";
+            th.appendChild(marker);
+          }
           Array.from(tbody.rows).sort((ra, rb) => {
             const result = compare(cellValue(ra.cells[column]), cellValue(rb.cells[column]));
             return direction === "asc" ? result : -result;
