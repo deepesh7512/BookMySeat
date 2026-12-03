@@ -6248,6 +6248,18 @@
       /* Shared presentation for every table rendered inside the Admin Panel. */
       #adminPanel .data-table-wrap,
       #adminPanel .money-center-table-wrap:has(> table) { overflow:auto; border:1px solid #dce5ed; border-radius:12px; background:#fff; box-shadow:0 5px 18px rgba(26,49,65,.06); }
+      #adminPanel .admin-data-search-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+      #adminPanel .admin-data-search { width:min(420px,100%); min-height:38px; margin:0; padding:8px 12px; border:1px solid #d8e2e8; border-radius:9px; background:#fff; box-shadow:none; }
+      #adminPanel .admin-data-search-info { color:#788797; font-size:11px; }
+      #adminPanel .admin-trip-table-section { margin-top:16px; }
+      #adminPanel .admin-trip-table-section:first-of-type { margin-top:0; }
+      #adminPanel .admin-trip-table-section__heading { margin:0 0 8px; color:#263f51; font-size:14px; font-weight:800; }
+      #adminPanel .admin-trip-table-empty { margin:0; padding:18px 10px; border-top:1px solid #e8edf1; text-align:center; }
+      @media(max-width:620px) {
+        #adminPanel .admin-data-search-toolbar { align-items:stretch; flex-direction:column; }
+        #adminPanel .admin-data-search { width:100%; }
+        #adminPanel .admin-data-search-info { text-align:left; }
+      }
       #adminPanel table { width:100%; border-collapse:separate; border-spacing:0; color:#30485a; font-size:12px; }
       #adminPanel table thead th { position:sticky; top:0; z-index:2; padding:11px 12px; border-bottom:1px solid #66171d; background:linear-gradient(135deg,#7f1d1d,#c62828) !important; color:#fff !important; font-size:11px; font-weight:800; letter-spacing:.025em; text-align:center !important; white-space:nowrap; transition:background .16s ease,box-shadow .16s ease; }
       #adminPanel table tbody td { padding:10px 12px; border-bottom:1px solid #e6edf2; color:#30485a; font-size:12px; vertical-align:middle; }
@@ -7190,8 +7202,10 @@
                 <section class="operator-onboarding-card">
                   <form id="conductorEditForm" class="operator-onboarding-form">
                     <label for="conductorEditName">Conductor name <em>Required</em><input id="conductorEditName" required maxlength="120" /></label>
+                    <label for="conductorEditStaffCode">Operator-issued Staff ID <em>Optional</em><input id="conductorEditStaffCode" type="text" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,31}" autocomplete="off" spellcheck="false" placeholder="Example: CT-014" title="Use 1–32 letters, numbers, hyphens or underscores" /></label>
                     <label for="conductorEditEmail">Conductor email <em>Required</em><input id="conductorEditEmail" type="email" required maxlength="254" /></label>
                     <label for="conductorEditPhone">Phone number <em>Optional</em><input id="conductorEditPhone" type="tel" maxlength="40" /></label>
+                    <p class="operator-onboarding-help">This form stores work contact details for account access, admin review and bus assignment. Use an operator-issued Staff ID only; never enter Aadhaar, PAN, bank, medical or home-address details.</p>
                     <div class="operator-onboarding-actions"><button type="submit" class="row-action is-positive">Save and send for review</button></div>
                   </form>
                 </section>
@@ -12019,11 +12033,11 @@
           const statusTop=document.createElement("div");statusTop.className="operator-onboarding-review-status__top";
           const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Changes requested":state==="pending_review"?"Pending review":conductor.active?"Verified · Active":"Verified · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";statusTop.appendChild(pill);
           const changed=document.createElement("time"),changedAt=conductor.reviewed_at||conductor.submitted_at;if(changedAt)changed.textContent=(conductor.reviewed_at?"Last reviewed ":"Submitted ")+new Date(changedAt).toLocaleString();statusTop.appendChild(changed);statusCard.appendChild(statusTop);
-          if(review.note||review.fields.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span"),labels={crew_name:"Conductor name",email:"Email",phone:"Phone number"};remark.className="operator-review-remark";label.textContent=review.fields.length?"Requested corrections":"Admin remark";note.textContent=[review.fields.map((key)=>labels[key]||key).join(", "),review.note].filter(Boolean).join(" · ");remark.append(label,note);statusCard.appendChild(remark);}
+          if(review.note||review.fields.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span"),labels={crew_name:"Conductor name",email:"Email",phone:"Phone number",staff_code:"Staff ID"};remark.className="operator-review-remark";label.textContent=review.fields.length?"Requested corrections":"Admin remark";note.textContent=[review.fields.map((key)=>labels[key]||key).join(", "),review.note].filter(Boolean).join(" · ");remark.append(label,note);statusCard.appendChild(remark);}
           content.appendChild(statusCard);
           const group=document.createElement("section");group.className="operator-onboarding-detail-group";const heading=document.createElement("h4");heading.textContent="Conductor profile";group.appendChild(heading);
           const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";
-          [["Conductor name",conductor.crew_name],["Email",conductor.email],["Phone",conductor.phone],["Operator",conductor.operator_name],["Assigned bus",conductor.bus_name?conductor.bus_name+(conductor.bus_number?" · "+conductor.bus_number:""):"Unassigned"],["Access",conductor.active?"Active":"Inactive"]].forEach(([label,value])=>{const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;const shown=value==null?"":String(value).trim();dd.textContent=shown||"Not provided";if(!shown)dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);});
+          [["Conductor name",conductor.crew_name],["Staff ID",conductor.staff_code],["Email",conductor.email],["Phone",conductor.phone],["Operator",conductor.operator_name],["Assigned bus",conductor.bus_name?conductor.bus_name+(conductor.bus_number?" · "+conductor.bus_number:""):"Unassigned"],["Access",conductor.active?"Active":"Inactive"]].forEach(([label,value])=>{const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;const shown=value==null?"":String(value).trim();dd.textContent=shown||"Not provided";if(!shown)dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);});
           group.appendChild(grid);content.appendChild(group);
           const actions=document.createElement("div");actions.className="operator-onboarding-actions";
           const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit conductor";edit.onclick=()=>openConductorEdit(conductor);actions.appendChild(edit);
@@ -12033,7 +12047,7 @@
             const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review conductor details";reviewPanel.appendChild(reviewHeading);
             const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";reviewPanel.appendChild(help);
             const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";
-            for(const [key,label] of [["crew_name","Conductor name"],["email","Email"],["phone","Phone number"]]){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=review.fields.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
+            for(const [key,label] of [["crew_name","Conductor name"],["staff_code","Staff ID"],["email","Email"],["phone","Phone number"]]){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=review.fields.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
             const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=review.note;reviewPanel.appendChild(note);
             const request=document.createElement("button");request.type="button";request.className="row-action danger is-danger";request.textContent="Request changes";request.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}request.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeConductorReview();msg("Conductor correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request conductor changes: "+error.message,true);request.disabled=false;}};
             const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="row-action is-view";reviewButton.textContent="Review";reviewButton.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;reviewButton.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
@@ -12045,6 +12059,7 @@
         function openConductorEdit(conductor) {
           editingConductorId=conductor.id;
           $a("conductorEditName").value=conductor.crew_name||"";
+          $a("conductorEditStaffCode").value=conductor.staff_code||"";
           $a("conductorEditEmail").value=conductor.email||"";
           $a("conductorEditPhone").value=conductor.phone||"";
           setConductorView("edit");
@@ -12057,7 +12072,7 @@
           const button=$a("conductorEditForm").querySelector("button[type=submit]");
           if(!editingConductorId||!$a("conductorEditForm").reportValidity())return;
           button.disabled=true;
-          try{await req("rpc/app_admin_update_conductor",{method:"POST",body:JSON.stringify({p_crew_id:editingConductorId,p_crew_name:$a("conductorEditName").value.trim(),p_email:$a("conductorEditEmail").value.trim(),p_phone:$a("conductorEditPhone").value.trim()||null})});msg("Conductor details saved and returned to pending review.");editingConductorId=null;setConductorView("landing");await loadAll();}
+          try{await req("rpc/app_admin_update_conductor",{method:"POST",body:JSON.stringify({p_crew_id:editingConductorId,p_crew_name:$a("conductorEditName").value.trim(),p_email:$a("conductorEditEmail").value.trim(),p_phone:$a("conductorEditPhone").value.trim()||null,p_staff_code:$a("conductorEditStaffCode").value.trim()||null})});msg("Conductor details saved and returned to pending review.");editingConductorId=null;setConductorView("landing");await loadAll();}
           catch(error){msg("Could not update conductor: "+error.message,true);}
           finally{button.disabled=false;}
         });
@@ -12184,9 +12199,25 @@
         const setFleetStatusToggle = (toggle,active,label) => {
           toggle.classList.toggle("is-active",Boolean(active));toggle.classList.toggle("is-inactive",!active);toggle.setAttribute("aria-checked",String(Boolean(active)));toggle.setAttribute("aria-label",(active?"Deactivate ":"Activate ")+label);toggle.title=active?"Deactivate "+label:"Activate "+label;
         };
+        const adminTableSearchTerms = new Map();
+        const adminTodayDate = () => {
+          const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          }).formatToParts(new Date());
+          const value = (type) => parts.find((part) => part.type === type)?.value || "";
+          return value("year") + "-" + value("month") + "-" + value("day");
+        };
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
+          const priorSearch = el.querySelector(".admin-data-search");
+          const restoreSearchFocus = priorSearch === document.activeElement;
+          const restoreSelection = restoreSearchFocus
+            ? [priorSearch.selectionStart, priorSearch.selectionEnd]
+            : null;
           el.replaceChildren();
           if (!rows.length) {
             el.textContent = "No records yet.";
@@ -12203,7 +12234,7 @@
             id === "currentOperators"
               ? ["Operator", "Phone", "Email", "Status", "Review Status", "Actions"]
               : id === "currentConductors"
-                ? ["Conductor", "Email", "Phone", "Operator", "Bus", "Access", "Review status", "Actions"]
+                ? ["Conductor", "Staff ID", "Email", "Phone", "Operator", "Bus", "Access", "Review status", "Actions"]
               : id === "currentBuses"
                 ? ["Bus", "Registration number", "Type", "Operator", "Status", "Review status", "Actions"]
                 : id === "currentRoutes"
@@ -12232,6 +12263,13 @@
           const orderedRows = ["currentBuses","currentConductors"].includes(id) ? [...rows].sort((a,b) => {
             const priority = (bus) => bus.onboarding_status === "pending_review" ? 0 : bus.onboarding_status === "needs_changes" ? 1 : 2;
             return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||a.crew_name||"").localeCompare(String(b.bus_name||b.crew_name||""));
+          }) : id === "currentTripsAdmin" ? [...rows].sort((a,b) => {
+            const today = adminTodayDate();
+            const aDate = String(a.journey_date || ""), bDate = String(b.journey_date || "");
+            const aPast = aDate < today, bPast = bDate < today;
+            if (aPast !== bPast) return aPast ? 1 : -1;
+            const dateOrder = aPast ? bDate.localeCompare(aDate) : aDate.localeCompare(bDate);
+            return dateOrder || String(a.id || "").localeCompare(String(b.id || ""));
           }) : rows;
           orderedRows.forEach((x) => {
             const tr = document.createElement("tr");
@@ -12259,6 +12297,7 @@
             else if (id === "currentConductors")
               cells = [
                 x.crew_name,
+                x.staff_code || "—",
                 x.email || "—",
                 x.phone || "—",
                 x.operator_name || "—",
@@ -12561,18 +12600,129 @@
               td.appendChild(del);
             }
             tr.appendChild(td);
+            tr.dataset.adminSearch = [...tr.querySelectorAll(":scope > td:not(.action-cell)")]
+              .map((cell) => cell.textContent || "")
+              .join(" ")
+              .toLocaleLowerCase();
+            if (id === "currentTripsAdmin") tr.dataset.tripDate = String(x.journey_date || "");
             tbody.appendChild(tr);
           });
-          table.appendChild(tbody);
-          wrap.appendChild(table);
+          const searchableTables = ["currentOperators", "currentConductors", "currentBuses", "currentTripsAdmin"];
+          let searchInput = null;
+          let searchInfo = null;
+          let searchLoadInProgress = false;
+          let loadAllRowsForSearch = null;
+          if (searchableTables.includes(id)) {
+            const searchToolbar = document.createElement("div");
+            searchToolbar.className = "admin-data-search-toolbar";
+            searchInput = document.createElement("input");
+            searchInput.type = "search";
+            searchInput.className = "admin-data-search";
+            searchInput.placeholder = ({
+              currentOperators: "Search operator, email or phone",
+              currentConductors: "Search conductor, staff ID, email, phone or bus",
+              currentBuses: "Search bus, registration or operator",
+              currentTripsAdmin: "Search route, bus, date or status",
+            })[id];
+            searchInput.setAttribute("aria-label", searchInput.placeholder);
+            searchInput.value = adminTableSearchTerms.get(id) || "";
+            searchInfo = document.createElement("small");
+            searchInfo.className = "admin-data-search-info";
+            searchToolbar.append(searchInput, searchInfo);
+            wrap.appendChild(searchToolbar);
+          }
+
+          if (id === "currentTripsAdmin") {
+            const tripRows = [...tbody.querySelectorAll("tr")];
+            const today = adminTodayDate();
+            const upcomingRows = tripRows.filter((row) => row.dataset.tripDate >= today);
+            const pastRows = tripRows.filter((row) => row.dataset.tripDate < today);
+            const appendTripSection = (title, sectionRows) => {
+              const section = document.createElement("section");
+              section.className = "admin-trip-table-section";
+              section.dataset.tripLabel = title;
+              const heading = document.createElement("h4");
+              heading.className = "admin-trip-table-section__heading";
+              heading.textContent = `${title} (${sectionRows.length})`;
+              section.appendChild(heading);
+              if (sectionRows.length) {
+                const sectionTable = document.createElement("table");
+                sectionTable.className = "data-table";
+                sectionTable.appendChild(thead.cloneNode(true));
+                const sectionBody = document.createElement("tbody");
+                sectionRows.forEach((row) => sectionBody.appendChild(row));
+                sectionTable.appendChild(sectionBody);
+                section.appendChild(sectionTable);
+              }
+              const empty = document.createElement("p");
+              empty.className = "admin-trip-table-empty muted";
+              empty.hidden = sectionRows.length > 0;
+              empty.textContent = `No ${title.toLowerCase()} found.`;
+              section.appendChild(empty);
+              wrap.appendChild(section);
+            };
+            appendTripSection("Upcoming trips", upcomingRows);
+            appendTripSection("Past trips", pastRows);
+          } else {
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+          }
+
+          const applyTableSearch = () => {
+            const query = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
+            let visible = 0;
+            wrap.querySelectorAll("tbody tr[data-admin-search]").forEach((row) => {
+              const matches = !query || row.dataset.adminSearch.includes(query);
+              row.hidden = !matches;
+              if (matches) visible++;
+            });
+            if (id === "currentTripsAdmin") {
+              wrap.querySelectorAll(".admin-trip-table-section").forEach((section) => {
+                const sectionRows = [...section.querySelectorAll("tbody tr[data-admin-search]")];
+                const count = sectionRows.filter((row) => !row.hidden).length;
+                const label = section.dataset.tripLabel || "Trips";
+                const heading = section.querySelector(".admin-trip-table-section__heading");
+                if (heading) heading.textContent = `${label} (${count})`;
+                const empty = section.querySelector(".admin-trip-table-empty");
+                if (empty) {
+                  empty.hidden = count > 0;
+                  empty.textContent = query ? `No ${label.toLowerCase()} match this search.` : `No ${label.toLowerCase()} found.`;
+                }
+              });
+            }
+            if (searchInfo) {
+              searchInfo.textContent = query
+                ? `${visible} matching ${id === "currentTripsAdmin" ? "trip(s)" : "record(s)"} found.`
+                : `${rows.length} record(s) loaded.`;
+            }
+          };
+          if (searchInput) {
+            searchInput.addEventListener("input", () => {
+              const query = searchInput.value.trim().toLocaleLowerCase();
+              adminTableSearchTerms.set(id, query);
+              applyTableSearch();
+              if (query && loadAllRowsForSearch && !searchLoadInProgress) {
+                searchLoadInProgress = true;
+                if (searchInfo) searchInfo.textContent = "Loading all records for search…";
+                loadAllRowsForSearch()
+                  .catch((error) => msg("Could not load all rows for search: " + error.message, true))
+                  .finally(() => { searchLoadInProgress = false; });
+              }
+            });
+          }
+          applyTableSearch();
           el.appendChild(wrap);
+          if (searchInput && restoreSearchFocus) {
+            searchInput.focus({ preventScroll: true });
+            if (restoreSelection) searchInput.setSelectionRange(restoreSelection[0], restoreSelection[1]);
+          }
           const queryFor = () => {
             const queries = {
               currentOperators: "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name",
               currentBuses: "app_buses?select=id,operator_id,bus_name,bus_number,bus_type,seat_layout,total_seats,manufacturer,model,manufacture_year,registered_owner_name,permit_number,permit_valid_until,road_tax_valid_until,insurance_policy_number,insurance_valid_until,fitness_certificate_number,fitness_valid_until,puc_certificate_number,puc_valid_until,app_bus_documents(id,bus_id,operator_id,doc_type,document_number,valid_from,valid_to,file_name,content_type,size,path,uploaded_at),active,onboarding_status,review_note,submitted_at,reviewed_at&order=onboarding_status.desc.nullslast,submitted_at.asc.nullslast,bus_name.asc",
               currentRoutes: "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name",
               currentRouteStops: "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order",
-              currentTripsAdmin: "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.desc",
+              currentTripsAdmin: "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.asc",
             };
             if (id === "currentTripFares") {
               const tripId = $a("currentFareTrip")?.value;
@@ -12590,35 +12740,78 @@
             else if (id === "currentTripsAdmin") trips = nextRows;
             else if (id === "currentTripFares") tripFares = nextRows;
           };
-          if (id !== "currentConductors" && rows.length >= 10 && !exhaustedAdminTablePages.has(id)) {
+          const hasMoreRows = id === "currentTripsAdmin"
+            ? !(upcomingTripsExhausted && pastTripsExhausted)
+            : !exhaustedAdminTablePages.has(id);
+          if (id !== "currentConductors" && rows.length >= 10 && hasMoreRows) {
             const controls = document.createElement("div");
             controls.className = "admin-table-pagination";
             controls.style.cssText = "display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px";
             const loadPage = async (loadAll) => {
-              const path = queryFor();
-              if (!path) return;
-              for (let offset = rows.length; ; ) {
-                const batchSize = loadAll ? 1000 : 10;
-                let nextRows;
-                try { nextRows = await req(path + "&limit=" + batchSize + "&offset=" + offset); }
-                catch (error) {
-                  if (id !== "currentBuses") throw error;
-                  const fallbackPath = path.replace("document_number,valid_from,valid_to,", "");
-                  nextRows = await req(fallbackPath + "&limit=" + batchSize + "&offset=" + offset);
+              if (id === "currentTripsAdmin") {
+                const loadTripGroup = async (isPast) => {
+                  let groupRows = isPast ? pastTrips : upcomingTrips;
+                  let groupExhausted = isPast ? pastTripsExhausted : upcomingTripsExhausted;
+                  if (groupExhausted) return;
+                  let offset = groupRows.length;
+                  const batchSize = loadAll ? 1000 : 10;
+                  for (;;) {
+                    const filter = isPast ? "lt" : "gte";
+                    const order = isPast ? "desc" : "asc";
+                    const path = "app_trips?select=id,route_id,bus_id,journey_date,status&journey_date=" + filter + "." + adminTodayDate() + "&order=journey_date." + order;
+                    const nextRows = await req(path + "&limit=" + batchSize + "&offset=" + offset);
+                    if (!Array.isArray(nextRows) || !nextRows.length) {
+                      groupExhausted = true;
+                      break;
+                    }
+                    groupRows.push(...nextRows);
+                    trips.push(...nextRows);
+                    offset += nextRows.length;
+                    if (nextRows.length < batchSize) {
+                      groupExhausted = true;
+                      break;
+                    }
+                    if (!loadAll) break;
+                  }
+                  if (isPast) {
+                    pastTrips = groupRows;
+                    pastTripsExhausted = groupExhausted;
+                  } else {
+                    upcomingTrips = groupRows;
+                    upcomingTripsExhausted = groupExhausted;
+                  }
+                };
+                await Promise.all([
+                  loadTripGroup(false),
+                  loadTripGroup(true),
+                ]);
+                setRows(trips);
+              } else {
+                const path = queryFor();
+                if (!path) return;
+                for (let offset = rows.length; ; ) {
+                  const batchSize = loadAll ? 1000 : 10;
+                  let nextRows;
+                  try { nextRows = await req(path + "&limit=" + batchSize + "&offset=" + offset); }
+                  catch (error) {
+                    if (id !== "currentBuses") throw error;
+                    const fallbackPath = path.replace("document_number,valid_from,valid_to,", "");
+                    nextRows = await req(fallbackPath + "&limit=" + batchSize + "&offset=" + offset);
+                  }
+                  if (!Array.isArray(nextRows) || !nextRows.length) {
+                    exhaustedAdminTablePages.add(id);
+                    break;
+                  }
+                  rows.push(...nextRows);
+                  offset += nextRows.length;
+                  if (nextRows.length < batchSize) {
+                    exhaustedAdminTablePages.add(id);
+                    break;
+                  }
+                  if (!loadAll) break;
                 }
-                if (!Array.isArray(nextRows) || !nextRows.length) {
-                  exhaustedAdminTablePages.add(id);
-                  break;
-                }
-                rows.push(...nextRows);
-                offset += nextRows.length;
-                if (nextRows.length < batchSize) {
-                  exhaustedAdminTablePages.add(id);
-                  break;
-                }
-                if (!loadAll) break;
+                setRows(rows);
               }
-              setRows(rows);
               if (id === "currentOperators") {
                 fill("currentBusOperator", operators.filter((item) => item.active), "id", (item) => item.operator_name);
               } else if (id === "currentBuses") {
@@ -12629,8 +12822,9 @@
               } else if (id === "currentTripsAdmin") {
                 fill("currentFareTrip", trips, "id", (item) => item.journey_date + " | " + (routes.find((route) => route.id === item.route_id)?.route_name || item.id));
               }
-              list(id, rows, render);
+              list(id, id === "currentTripsAdmin" ? trips : rows, render);
             };
+            loadAllRowsForSearch = () => loadPage(true);
             const loadMore = document.createElement("button");
             loadMore.type = "button";
             loadMore.className = "data-table-load-more";
@@ -12657,8 +12851,12 @@
           routes = [],
           routeStops = [],
           trips = [],
+          upcomingTrips = [],
+          pastTrips = [],
           tripStops = [],
           tripFares = [];
+        let upcomingTripsExhausted = false;
+        let pastTripsExhausted = false;
         let editingOperatorId = null,
           editingBusRecordId = null,
           editingConductorId = null,
@@ -12667,6 +12865,20 @@
         let currentBusSavedDocuments = [];
         let currentBusOnboardingStatus = "pending_review";
         let adminLoadPromise = null;
+        async function loadAdminTrips() {
+          const today = adminTodayDate();
+          const tripFields = "app_trips?select=id,route_id,bus_id,journey_date,status";
+          const [upcomingRows, pastRows] = await Promise.all([
+            req(tripFields + "&journey_date=gte." + today + "&order=journey_date.asc&limit=10"),
+            req(tripFields + "&journey_date=lt." + today + "&order=journey_date.desc&limit=10"),
+          ]);
+          upcomingTrips = Array.isArray(upcomingRows) ? upcomingRows : [];
+          pastTrips = Array.isArray(pastRows) ? pastRows : [];
+          upcomingTripsExhausted = upcomingTrips.length < 10;
+          pastTripsExhausted = pastTrips.length < 10;
+          trips = [...upcomingTrips, ...pastTrips];
+          return trips;
+        }
         function loadAll() {
           if (adminLoadPromise) return adminLoadPromise;
           adminLoadPromise = loadAllData().finally(() => {
@@ -12699,9 +12911,7 @@
               req(
                 "app_route_stops?select=id,route_id,shared_stop_id,stop_order,stop_name,arrival_time,departure_time,distance_km,segment_minutes&order=stop_order&limit=10",
               ),
-              req(
-                "app_trips?select=id,route_id,bus_id,journey_date,status&order=journey_date.desc&limit=10",
-              ),
+              loadAdminTrips(),
             ]);
             // UPDATE OVERVIEW STATISTICS
             const setOverviewStat = (id, value) => {
