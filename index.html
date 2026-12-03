@@ -5673,9 +5673,13 @@
       #adminPanel .money-row-actions button:hover,
       #adminPanel .money-vendor-actions button:hover { filter:brightness(.97); }
       #adminPanel .data-table .admin-row-action-cell { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:120px; white-space:normal; }
-      #adminPanel .admin-row-primary-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+      #adminPanel .admin-row-primary-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:4px; }
       #adminPanel .data-table .admin-row-action-cell > button,
       #adminPanel .admin-row-primary-actions > button { min-height:27px !important; margin:0 !important; padding:5px 8px !important; border-radius:7px !important; font-size:10px !important; line-height:1.1; white-space:nowrap; }
+      #adminPanel .admin-section-view .data-table th:last-child { text-align:right; }
+      #adminPanel .admin-section-view .data-table .admin-row-action-cell { justify-content:flex-end; }
+      #adminPanel .data-table .admin-icon-action { display:inline-grid; place-items:center; width:30px; min-width:30px; height:28px; padding:4px !important; }
+      #adminPanel .admin-icon-action svg { width:15px; height:15px; display:block; }
       #adminPanel .admin-row-more { position:relative; flex:0 0 auto; }
       #adminPanel .admin-row-more > summary { display:grid; place-items:center; width:28px; height:27px; box-sizing:border-box; border:1px solid #d7e1e8; border-radius:7px; background:#f7fafb; color:#476273; font-size:16px; font-weight:800; line-height:1; cursor:pointer; list-style:none; }
       #adminPanel .admin-row-more > summary::-webkit-details-marker { display:none; }
@@ -6651,6 +6655,7 @@
               <summary>Fleet management</summary>
               <div class="admin-nav-group-items">
                 <button type="button" class="admin-nav-btn" data-admin-target="operators">👥 Operator</button>
+                <button type="button" class="admin-nav-btn" data-admin-target="conductors">🧑‍✈️ Conductor</button>
                 <button type="button" class="admin-nav-btn" data-admin-target="buses">🚌 Buses</button>
               </div>
             </details>
@@ -7046,6 +7051,35 @@
                 <button type="button" id="busDetailsBack" class="row-action" style="margin:0 0 16px">← Back to buses</button>
                 <div class="operator-onboarding-heading"><div><h3 id="busDetailsTitle">Bus details</h3><p>Review bus information and uploaded supporting documents.</p></div><span class="operator-onboarding-tag">BUS REVIEW</span></div>
                 <section class="operator-onboarding-card"><div id="busDetailsContent"></div></section>
+              </div>
+            </div>
+
+            <div class="admin-section-view" data-admin-view="conductors">
+              <section id="conductorOnboardingLanding">
+                <div class="operator-onboarding-heading">
+                  <div><h3>Conductors</h3><p>Review conductor profiles submitted by operators. Verified profiles remain inactive until access is enabled.</p></div>
+                  <span class="operator-onboarding-tag">FLEET MANAGEMENT</span>
+                </div>
+                <h4>Conductor records</h4>
+                <p class="operator-onboarding-intro">Requests awaiting review appear first. Open a profile to verify it or request corrections.</p>
+                <div id="currentConductors"></div>
+              </section>
+              <div id="conductorDetailsScreen" hidden>
+                <button type="button" id="conductorDetailsBack" class="row-action" style="margin:0 0 16px">← Back to conductors</button>
+                <div class="operator-onboarding-heading"><div><h3 id="conductorDetailsTitle">Conductor details</h3><p>Review the operator-submitted contact details and verification status.</p></div><span class="operator-onboarding-tag">CONDUCTOR REVIEW</span></div>
+                <section class="operator-onboarding-card"><div id="conductorDetailsContent"></div></section>
+              </div>
+              <div id="conductorEditScreen" hidden>
+                <button type="button" id="conductorEditBack" class="row-action" style="margin:0 0 16px">← Back to conductors</button>
+                <div class="operator-onboarding-heading"><div><h3>Edit conductor</h3><p>Saving updated details sends the profile back to pending review.</p></div><span class="operator-onboarding-tag">FLEET DETAILS</span></div>
+                <section class="operator-onboarding-card">
+                  <form id="conductorEditForm" class="operator-onboarding-form">
+                    <label for="conductorEditName">Conductor name <em>Required</em><input id="conductorEditName" required maxlength="120" /></label>
+                    <label for="conductorEditEmail">Conductor email <em>Required</em><input id="conductorEditEmail" type="email" required maxlength="254" /></label>
+                    <label for="conductorEditPhone">Phone number <em>Optional</em><input id="conductorEditPhone" type="tel" maxlength="40" /></label>
+                    <div class="operator-onboarding-actions"><button type="submit" class="row-action is-positive">Save and send for review</button></div>
+                  </form>
+                </section>
               </div>
             </div>
 
@@ -11916,6 +11950,71 @@
           const screens = { landing:"busOnboardingLanding", form:"busOnboardingFormScreen", details:"busDetailsScreen" };
           Object.entries(screens).forEach(([name,id]) => { const screen=$a(id); if(screen) screen.hidden=name!==view; });
         }
+        function setConductorView(view) {
+          const screens = { landing:"conductorOnboardingLanding", details:"conductorDetailsScreen", edit:"conductorEditScreen" };
+          Object.entries(screens).forEach(([name,id]) => { const screen=$a(id); if(screen) screen.hidden=name!==view; });
+        }
+        function parseConductorReviewNote(value) {
+          const raw=String(value||"");
+          if(!raw.startsWith("BT_REVIEW_V1:"))return {fields:[],note:raw};
+          try { const parsed=JSON.parse(raw.slice("BT_REVIEW_V1:".length));return {fields:Array.isArray(parsed.fields)?parsed.fields:[],note:String(parsed.note||"")}; }
+          catch { return {fields:[],note:raw}; }
+        }
+        function closeConductorReview() {
+          setConductorView("landing");
+          $a("conductorDetailsContent")?.replaceChildren();
+        }
+        function openConductorReview(conductor) {
+          setConductorView("details");
+          $a("conductorDetailsTitle").textContent=(conductor.crew_name||"Conductor")+" · Details";
+          const content=$a("conductorDetailsContent");content.replaceChildren();
+          const state=conductor.onboarding_status||"approved",review=parseConductorReviewNote(conductor.review_note);
+          const statusCard=document.createElement("div");statusCard.className="operator-onboarding-review-status";
+          const statusTop=document.createElement("div");statusTop.className="operator-onboarding-review-status__top";
+          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Changes requested":state==="pending_review"?"Pending review":conductor.active?"Verified · Active":"Verified · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";statusTop.appendChild(pill);
+          const changed=document.createElement("time"),changedAt=conductor.reviewed_at||conductor.submitted_at;if(changedAt)changed.textContent=(conductor.reviewed_at?"Last reviewed ":"Submitted ")+new Date(changedAt).toLocaleString();statusTop.appendChild(changed);statusCard.appendChild(statusTop);
+          if(review.note||review.fields.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span"),labels={crew_name:"Conductor name",email:"Email",phone:"Phone number"};remark.className="operator-review-remark";label.textContent=review.fields.length?"Requested corrections":"Admin remark";note.textContent=[review.fields.map((key)=>labels[key]||key).join(", "),review.note].filter(Boolean).join(" · ");remark.append(label,note);statusCard.appendChild(remark);}
+          content.appendChild(statusCard);
+          const group=document.createElement("section");group.className="operator-onboarding-detail-group";const heading=document.createElement("h4");heading.textContent="Conductor profile";group.appendChild(heading);
+          const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";
+          [["Conductor name",conductor.crew_name],["Email",conductor.email],["Phone",conductor.phone],["Operator",conductor.operator_name],["Assigned bus",conductor.bus_name?conductor.bus_name+(conductor.bus_number?" · "+conductor.bus_number:""):"Unassigned"],["Access",conductor.active?"Active":"Inactive"]].forEach(([label,value])=>{const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;const shown=value==null?"":String(value).trim();dd.textContent=shown||"Not provided";if(!shown)dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);});
+          group.appendChild(grid);content.appendChild(group);
+          const actions=document.createElement("div");actions.className="operator-onboarding-actions";
+          const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit conductor";edit.onclick=()=>openConductorEdit(conductor);actions.appendChild(edit);
+          const canReview=["pending_review","needs_changes"].includes(state);let reviewPanel=null;
+          if(canReview){
+            reviewPanel=document.createElement("section");reviewPanel.className="operator-onboarding-detail-group";reviewPanel.hidden=true;
+            const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review conductor details";reviewPanel.appendChild(reviewHeading);
+            const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";reviewPanel.appendChild(help);
+            const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";
+            for(const [key,label] of [["crew_name","Conductor name"],["email","Email"],["phone","Phone number"]]){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=review.fields.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
+            const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=review.note;reviewPanel.appendChild(note);
+            const request=document.createElement("button");request.type="button";request.className="row-action danger is-danger";request.textContent="Request changes";request.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}request.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeConductorReview();msg("Conductor correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request conductor changes: "+error.message,true);request.disabled=false;}};
+            const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="row-action is-view";reviewButton.textContent="Review";reviewButton.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;reviewButton.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
+            const verify=document.createElement("button");verify.type="button";verify.className="row-action is-positive";verify.textContent="Verify conductor";verify.onclick=async()=>{if(!confirm("Verify this conductor? The profile will remain inactive until access is enabled."))return;verify.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"approved",p_review_note:null})});closeConductorReview();msg("Conductor verified. Enable its Active toggle when it is ready for duty.");await loadAll();}catch(error){msg("Could not verify conductor: "+error.message,true);verify.disabled=false;}};
+            actions.append(reviewButton,verify);reviewPanel.appendChild(request);
+          }
+          content.appendChild(actions);if(reviewPanel)content.appendChild(reviewPanel);
+        }
+        function openConductorEdit(conductor) {
+          editingConductorId=conductor.id;
+          $a("conductorEditName").value=conductor.crew_name||"";
+          $a("conductorEditEmail").value=conductor.email||"";
+          $a("conductorEditPhone").value=conductor.phone||"";
+          setConductorView("edit");
+          $a("conductorEditName")?.focus();
+        }
+        $a("conductorDetailsBack")?.addEventListener("click",closeConductorReview);
+        $a("conductorEditBack")?.addEventListener("click",()=>setConductorView("landing"));
+        $a("conductorEditForm")?.addEventListener("submit",async(event)=>{
+          event.preventDefault();
+          const button=$a("conductorEditForm").querySelector("button[type=submit]");
+          if(!editingConductorId||!$a("conductorEditForm").reportValidity())return;
+          button.disabled=true;
+          try{await req("rpc/app_admin_update_conductor",{method:"POST",body:JSON.stringify({p_crew_id:editingConductorId,p_crew_name:$a("conductorEditName").value.trim(),p_email:$a("conductorEditEmail").value.trim(),p_phone:$a("conductorEditPhone").value.trim()||null})});msg("Conductor details saved and returned to pending review.");editingConductorId=null;setConductorView("landing");await loadAll();}
+          catch(error){msg("Could not update conductor: "+error.message,true);}
+          finally{button.disabled=false;}
+        });
         function setAdminBusFormStep(step) {
           const form=$a("currentBusForm");if(!form)return;
           adminBusFormStep=Math.max(1,Math.min(3,step));
@@ -12026,6 +12125,12 @@
           const corrections=document.createElement("button");corrections.type="button";corrections.className="row-action danger is-danger";corrections.textContent="Request changes";corrections.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
           reviewPanel.appendChild(corrections);if(canReview)content.appendChild(reviewPanel);
         }
+        const makeFleetRowAction = (kind,label) => {
+          const button=document.createElement("button");button.type="button";button.className="row-action admin-icon-action "+(kind==="view"?"is-view":"is-edit");button.title=label;button.setAttribute("aria-label",label);
+          const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+          svg.innerHTML=kind==="view"?'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>';
+          button.appendChild(svg);return button;
+        };
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
@@ -12043,9 +12148,11 @@
           const isFare = id === "currentTripFares";
           const labels =
             id === "currentOperators"
-              ? ["Operator", "Phone", "Email", "Status", "Review Status", "Action"]
+              ? ["Operator", "Phone", "Email", "Status", "Review Status", "Actions"]
+              : id === "currentConductors"
+                ? ["Conductor", "Email", "Phone", "Operator", "Bus", "Access", "Review status", "Actions"]
               : id === "currentBuses"
-                ? ["Bus", "Registration number", "Type", "Operator", "Status", "Review status", "Action"]
+                ? ["Bus", "Registration number", "Type", "Operator", "Status", "Review status", "Actions"]
                 : id === "currentRoutes"
                   ? ["Route", "Bus", "Fare Type", "Status", "Action"]
                   : id === "currentRouteStops"
@@ -12075,8 +12182,9 @@
             if(buttons.length<3)return;
             const primary=[];
             const first=buttons.find((button)=>button.classList.contains("is-view"));if(first)primary.push(first);
-            const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle);
-            const edit=buttons.find((button)=>button.classList.contains("is-edit"));if(edit&&!primary.includes(edit)&&primary.length<2)primary.push(edit);
+            const edit=buttons.find((button)=>button.classList.contains("is-edit"));
+            if(cell.dataset.fleetRow==="true") { if(edit&&!primary.includes(edit))primary.push(edit); }
+            else { const toggle=buttons.find((button)=>button.classList.contains("is-active-toggle"));if(toggle&&!primary.includes(toggle))primary.push(toggle);if(edit&&!primary.includes(edit)&&primary.length<2)primary.push(edit); }
             if(!primary.length){const safe=buttons.find((button)=>!button.classList.contains("danger")&&!button.classList.contains("is-danger")&&!button.classList.contains("is-warning"));if(safe)primary.push(safe);else primary.push(buttons[0]);}
             const overflow=buttons.filter((button)=>!primary.includes(button));
             if(!overflow.length)return;
@@ -12087,9 +12195,9 @@
             overflow.forEach((button)=>menu.appendChild(button));
             more.append(summary,menu);cell.replaceChildren(primaryGroup,more);
           };
-          const orderedRows = id === "currentBuses" ? [...rows].sort((a,b) => {
+          const orderedRows = ["currentBuses","currentConductors"].includes(id) ? [...rows].sort((a,b) => {
             const priority = (bus) => bus.onboarding_status === "pending_review" ? 0 : bus.onboarding_status === "needs_changes" ? 1 : 2;
-            return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||"").localeCompare(String(b.bus_name||""));
+            return priority(a)-priority(b) || String(a.submitted_at||"").localeCompare(String(b.submitted_at||"")) || String(a.bus_name||a.crew_name||"").localeCompare(String(b.bus_name||b.crew_name||""));
           }) : rows;
           orderedRows.forEach((x) => {
             const tr = document.createElement("tr");
@@ -12113,6 +12221,16 @@
                   "—",
                 x.active ? "Active" : "Inactive",
                 ({pending_review:"Pending review",needs_changes:"Changes requested",approved:"Approved"}[x.onboarding_status] || "Approved"),
+              ];
+            else if (id === "currentConductors")
+              cells = [
+                x.crew_name,
+                x.email || "—",
+                x.phone || "—",
+                x.operator_name || "—",
+                x.bus_name ? x.bus_name + (x.bus_number ? " · " + x.bus_number : "") : "Unassigned",
+                x.active ? "Active" : "Inactive",
+                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:"Verified"}[x.onboarding_status] || "Verified"),
               ];
             else if (id === "currentRoutes")
               cells = [
@@ -12154,11 +12272,9 @@
             });
             const td = document.createElement("td");
             td.className = "action-cell";
+            if (["currentOperators","currentBuses","currentConductors"].includes(id)) td.dataset.fleetRow="true";
             if (id === "currentOperators") {
-              const view = document.createElement("button");
-              view.type = "button";
-              view.className = "row-action is-view";
-              view.textContent = "View";
+              const view = makeFleetRowAction("view","View operator details");
               view.onclick = async () => {
                 try {
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
@@ -12264,13 +12380,13 @@
               td.appendChild(view);
             }
             if (id === "currentBuses") {
-              const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent="View";review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
+              const review=makeFleetRowAction("view","View bus details and review status");review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
             }
-            const edit = document.createElement("button");
+            if (id === "currentConductors") { const view=makeFleetRowAction("view","View conductor details and review status");view.onclick=()=>openConductorReview(x);td.appendChild(view); }
+            const isFleetEdit=["currentOperators","currentBuses","currentConductors"].includes(id);
+            const edit = isFleetEdit ? makeFleetRowAction("edit",id==="currentOperators"?"Edit operator profile":id==="currentBuses"?"Edit bus details":"Edit conductor details") : document.createElement("button");
             edit.type = "button";
-            edit.className = "row-action";
-            edit.classList.add(id === "currentTripsAdmin" ? "is-view" : "is-edit");
-            edit.textContent = id === "currentTripsAdmin" ? "Details" : id === "currentOperators" ? "Edit profile" : id === "currentBuses" ? "Edit bus" : "Edit";
+            if(!isFleetEdit){edit.className = "row-action";edit.classList.add(id === "currentTripsAdmin" ? "is-view" : "is-edit");edit.textContent = id === "currentTripsAdmin" ? "Details" : "Edit";}
             edit.onclick = async () => {
               if (id === "currentOperators") {
                 let onboarding = null;
@@ -12326,6 +12442,8 @@
                 updateAdminBusLayouts();
                 updateAdminBusLayouts();setAdminBusFormStep(1);setBusOnboardingView("form");
                 $a("busOnboardingFormBack")?.focus();
+              } else if (id === "currentConductors") {
+                openConductorEdit(x);
               } else if (id === "currentRoutes") {
                 editingRouteId = x.id;
                 $a("currentRouteForm").querySelector(
@@ -12380,7 +12498,7 @@
                 });
               }
             };
-            if (id !== "currentBuses" && id !== "currentOperators" && !busNeedsReview) td.appendChild(edit);
+            if (isFleetEdit || (id !== "currentBuses" && id !== "currentOperators" && !busNeedsReview)) td.appendChild(edit);
             if(id==="currentOperators"){
               const toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.operator_name||"operator"));
               toggle.onclick=async()=>{
@@ -12397,7 +12515,12 @@
               toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;toggle.textContent="Saving…";try{await req("rpc/app_admin_set_bus_active",{method:"POST",body:JSON.stringify({p_bus_id:x.id,p_active:nextActive})});msg(nextActive?"Bus is active in the Operator App.":"Bus is inactive in the Operator App.");await loadAll();}catch(error){msg("Could not change bus status: "+error.message,true);toggle.disabled=!verified&&!x.active;toggle.textContent=x.active?"Active":"Inactive";}};
               td.appendChild(toggle);
             }
-            if(!["currentOperators","currentBuses"].includes(id)){
+            if(id==="currentConductors"){
+              const verified=x.onboarding_status==="approved",toggle=document.createElement("button");toggle.type="button";toggle.className="row-action is-active-toggle "+(x.active?"is-active":"is-inactive");toggle.textContent=x.active?"Active":"Inactive";toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(x.active)));toggle.setAttribute("aria-label",(x.active?"Deactivate ":"Activate ")+(x.crew_name||"conductor"));toggle.disabled=!verified&&!x.active;toggle.title=toggle.disabled?"Verify the conductor before activation":x.active?"Deactivate conductor":"Activate conductor";
+              toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;toggle.textContent="Saving…";try{await req("rpc/app_admin_set_conductor_active",{method:"POST",body:JSON.stringify({p_crew_id:x.id,p_active:nextActive})});msg(nextActive?"Conductor access is active in the Operator App.":"Conductor access is inactive in the Operator App.");await loadAll();}catch(error){msg("Could not change conductor status: "+error.message,true);toggle.disabled=!verified&&!x.active;toggle.textContent=x.active?"Active":"Inactive";}};
+              td.appendChild(toggle);
+            }
+            if(!["currentOperators","currentBuses","currentConductors"].includes(id)){
               const tableName={currentRoutes:"app_routes",currentRouteStops:"app_route_stops",currentTripsAdmin:"app_trips",currentTripFares:"app_trip_fares"}[id];
               const del=document.createElement("button");del.type="button";del.className="row-action danger is-danger";del.textContent="Permanently delete";
               del.onclick=async()=>{if(!confirm("Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this record and its linked records.')!=="DELETE")return;del.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:tableName,p_row_id:x.id})});msg("Record and its linked records were permanently deleted.");await loadAll();}catch(error){msg("Could not delete: "+error.message,true);del.disabled=false;}};
@@ -12434,7 +12557,7 @@
             else if (id === "currentTripsAdmin") trips = nextRows;
             else if (id === "currentTripFares") tripFares = nextRows;
           };
-          if (rows.length >= 10 && !exhaustedAdminTablePages.has(id)) {
+          if (id !== "currentConductors" && rows.length >= 10 && !exhaustedAdminTablePages.has(id)) {
             const controls = document.createElement("div");
             controls.className = "admin-table-pagination";
             controls.style.cssText = "display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px";
@@ -12497,6 +12620,7 @@
         };
         let operators = [],
           buses = [],
+          conductors = [],
           routes = [],
           routeStops = [],
           trips = [],
@@ -12504,6 +12628,7 @@
           tripFares = [];
         let editingOperatorId = null,
           editingBusRecordId = null,
+          editingConductorId = null,
           editingRouteId = null,
           editingStopId = null;
         let currentBusSavedDocuments = [];
@@ -12518,8 +12643,8 @@
         }
         async function loadAllData() {
           try {
-            ["currentOperators", "currentBuses", "currentRoutes", "currentRouteStops", "currentTripsAdmin", "currentTripFares"].forEach((id) => exhaustedAdminTablePages.delete(id));
-            [operators, buses, routes, routeStops, trips] = await Promise.all([
+            ["currentOperators", "currentBuses", "currentConductors", "currentRoutes", "currentRouteStops", "currentTripsAdmin", "currentTripFares"].forEach((id) => exhaustedAdminTablePages.delete(id));
+            [operators, buses, conductors, routes, routeStops, trips] = await Promise.all([
               req(
                 "app_operators?select=id,operator_name,phone,email,active,app_operator_onboarding(status,review_note)&order=operator_name&limit=10",
               ),
@@ -12534,6 +12659,7 @@
                   return await req("app_buses?select=" + busFields + "," + docsWithoutMetadata + order);
                 }
               })(),
+              req("rpc/app_admin_list_conductors", { method: "POST", body: "{}" }),
               req(
                 "app_routes?select=id,bus_id,route_name,fare_type,active&order=route_name&limit=10",
               ),
@@ -12923,6 +13049,9 @@ if (recentContainer) {
                 (x.phone || "") +
                 " | " +
                 (x.active ? "Active" : "Inactive"),
+            );
+            list("currentConductors", Array.isArray(conductors) ? conductors : [], (x) =>
+              x.crew_name + " | " + (x.email || "") + " | " + (x.operator_name || "") + " | " + (x.onboarding_status || "approved").replaceAll("_", " "),
             );
             list(
               "currentBuses",
