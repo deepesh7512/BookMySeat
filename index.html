@@ -12117,12 +12117,12 @@
         }
         function createInlineReviewChecklist(fields,target) {
           const rows=[...(target?.querySelectorAll("[data-review-key]")||[])];
-          const populated=(fields||[]).filter((field)=>isReviewFieldFilled(field.value)).map((field)=>({...field,row:rows.find((row)=>row.dataset.reviewKey===field.key)})).filter((field)=>field.row);
-          const decisions=new Map(populated.map((field)=>[field.key,null]));
-          const progress=document.createElement("small");progress.className="admin-review-field-progress";progress.textContent="0 of "+populated.length+" fields reviewed";progress.title="Mark every filled field as correct or flag it for an objection.";
+          const reviewable=(fields||[]).map((field)=>({...field,row:rows.find((row)=>row.dataset.reviewKey===field.key)})).filter((field)=>field.row);
+          const decisions=new Map(reviewable.map((field)=>[field.key,null]));
+          const progress=document.createElement("small");progress.className="admin-review-field-progress";progress.textContent="0 of "+reviewable.length+" fields reviewed";progress.title="Mark every provided or missing field as correct or flag it for an objection.";
           let changeHandler=()=>{};
-          const snapshot=()=>{const changes=populated.filter((field)=>decisions.get(field.key)==="objection").map((field)=>field.key),reviewed=populated.filter((field)=>decisions.get(field.key)!==null).length;return {complete:populated.length>0&&reviewed===populated.length,allVerified:populated.length>0&&populated.every((field)=>decisions.get(field.key)==="verified"),changes,reviewed,total:populated.length};};
-          for(const field of populated){
+          const snapshot=()=>{const changes=reviewable.filter((field)=>decisions.get(field.key)==="objection").map((field)=>field.key),reviewed=reviewable.filter((field)=>decisions.get(field.key)!==null).length;return {complete:reviewable.length>0&&reviewed===reviewable.length,allVerified:reviewable.length>0&&reviewable.every((field)=>decisions.get(field.key)==="verified"),changes,reviewed,total:reviewable.length};};
+          for(const field of reviewable){
             const row=field.row;row.classList.add("admin-review-inline-field");
             const actions=document.createElement("div");actions.className="admin-review-field-actions admin-review-field-actions--inline";
             const status=document.createElement("small");status.className="admin-review-field-state";status.textContent="Response needed";
@@ -12586,10 +12586,11 @@
                   });
                   const docsHeading = document.createElement("h4"); docsHeading.textContent = "Verification documents"; docsHeading.className = "operator-onboarding-detail-group"; content.appendChild(docsHeading);
                   const docsGrid = document.createElement("div"); docsGrid.className = "document-preview-gallery";
-                  for (const doc of (record.documents || [])) {
-                    const item=document.createElement("div");item.className="admin-bus-review-document";item.dataset.reviewKey="document:"+doc.type;item.appendChild(createDocumentPreviewCard(doc));const state=document.createElement("span");state.className="admin-bus-document-review-state "+(rawStatus==="verified"?"is-approved":"is-uploaded");state.textContent=rawStatus==="verified"?"✓ Approved":"✓ Uploaded · awaiting verification";item.appendChild(state);docsGrid.appendChild(item);
+                  for (const [key,label] of operatorReviewFields.filter(([key])=>key.startsWith("document:"))) {
+                    const type=key.slice("document:".length),doc=(record.documents||[]).find((item)=>item.type===type),item=document.createElement("div");item.className="admin-bus-review-document";item.dataset.reviewKey=key;
+                    if(doc)item.appendChild(createDocumentPreviewCard(doc));else{const title=document.createElement("strong");title.textContent=label;item.appendChild(title);}
+                    const state=document.createElement("span");state.className="admin-bus-document-review-state "+(doc?(rawStatus==="verified"?"is-approved":"is-uploaded"):"is-missing");state.textContent=doc?(rawStatus==="verified"?"✓ Approved":"✓ Uploaded · awaiting verification"):"Not provided";item.appendChild(state);docsGrid.appendChild(item);
                   }
-                  if (!(record.documents || []).length) { const empty = document.createElement("p"); empty.textContent = "No documents uploaded."; docsGrid.appendChild(empty); }
                   content.appendChild(docsGrid);
                   const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
                   if (rawStatus === "verified") {
