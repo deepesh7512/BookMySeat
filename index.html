@@ -5800,15 +5800,27 @@
       #adminPanel .admin-bookings-summary { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; margin:12px 0 10px; color:#718293; font-size:12px; }
       #adminPanel .admin-bookings-summary strong { color:#263f51; font-size:13px; }
       #adminPanel .admin-bookings-summary span { padding-left:13px; border-left:1px solid #dce5eb; }
-      #adminPanel .admin-bookings-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
-      #adminPanel .admin-bookings-search { width:min(360px,100%); min-height:38px; margin:0; padding:8px 12px; border:1px solid #d8e2e8; border-radius:9px; background:#fff; box-shadow:none; }
-      #adminPanel .admin-bookings-search-info { color:#788797; font-size:11px; }
-      #adminPanel #adminBookings .data-table-wrap { border:1px solid #e1e8ed; border-radius:10px; background:#fff; }
+      #adminPanel .admin-bookings-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px; }
+      #adminPanel #adminBookings .data-table-wrap { border:0; border-radius:0; background:transparent; box-shadow:none; }
       #adminPanel #adminBookings .data-table { min-width:1120px; }
       #adminPanel #adminBookings .data-table th { padding:10px 11px; background:#f4f7f9; color:#526879; font-size:11px; font-weight:800; letter-spacing:.025em; }
       #adminPanel #adminBookings .data-table td { padding:10px 11px; color:#30485a; font-size:12px; }
-      #adminPanel .admin-bookings-pagination { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px; }
-      #adminPanel .admin-bookings-pagination .data-table-load-more { display:inline-flex; justify-content:center; align-items:center; min-width:0; margin:0; padding:7px 12px; border:1px solid #cbd8e8; border-radius:999px; background:#edf4ff; color:#24549a; font-size:11px; }
+      #adminPanel .admin-table-pagination { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:12px; color:#788797; font-size:11px; }
+      #adminPanel .admin-table-pagination button { min-height:32px; padding:6px 12px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; color:#345165; font-size:11px; }
+      #adminPanel .admin-table-pagination button:disabled { cursor:not-allowed; opacity:.48; }
+      #adminPanel .admin-table-pagination__size { display:inline-flex; align-items:center; gap:6px; color:#718293; font-size:11px; white-space:nowrap; }
+      #adminPanel .admin-table-pagination__size select,
+      #adminPanel .admin-data-page-size { min-height:32px; padding:5px 26px 5px 10px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; color:#345165; font-size:11px; }
+      #adminPanel .admin-data-search-toolbar { justify-content:flex-start; }
+      #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:auto; }
+      #adminPanel .admin-data-search { width:min(300px,100%); min-height:34px; padding:6px 14px; border-radius:999px; }
+      #adminPanel .admin-data-search:focus { width:min(380px,100%); }
+      #adminPanel .admin-data-search-toolbar .admin-bookings-search { box-sizing:border-box; width:min(300px,100%); min-height:34px; margin:0; padding:6px 14px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(25,45,60,.04); transition:width .2s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease; }
+      #adminPanel .admin-data-search-toolbar .admin-bookings-search:focus { width:min(380px,100%); border-color:#8eb3c0; background:#fff; box-shadow:0 0 0 3px rgba(45,118,139,.12); outline:none; }
+      #adminPanel .admin-section-view.active[data-admin-view="trips"],
+      #adminPanel .admin-section-view.active[data-admin-view="bookings"] { min-width:0; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+      #adminPanel [data-admin-view="trips"] .data-table-wrap,
+      #adminPanel [data-admin-view="bookings"] .data-table-wrap { border:0; border-radius:0; background:transparent; box-shadow:none; }
       #adminPanel .booking-status-pill.is-confirmed { border:1px solid #c8e6d2; background:#eff9f2; color:#237447; }
       #adminPanel .booking-status-pill.is-cancelled { border:1px solid #f0c9cd; background:#fff1f2; color:#b42332; }
       #adminPanel .booking-status-pill.is-pending { border:1px solid #f1dfb4; background:#fff8e8; color:#93630e; }
@@ -5826,8 +5838,9 @@
         #adminPanel .admin-report-controls label { flex:1; }
         #adminPanel .admin-report-controls select { width:100%; min-width:0; }
         #adminPanel .admin-bookings-toolbar { align-items:stretch; flex-direction:column; }
-        #adminPanel .admin-bookings-search { width:100%; }
-        #adminPanel .admin-bookings-search-info { text-align:left; }
+        #adminPanel .admin-data-search-toolbar .admin-bookings-search { width:100%; }
+        #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:0; text-align:left; }
+        #adminPanel .admin-table-pagination { justify-content:flex-start; }
       }
       #adminPanel .admin-section-view.active.admin-editor-screen form.admin-focused-form {
         max-width:none;
@@ -6279,6 +6292,9 @@
       #adminPanel .admin-data-search-toolbar + .data-table-wrap { margin-top:0; }
       #adminPanel .admin-data-search { box-sizing:border-box; width:min(300px,100%); min-height:34px; margin:0; padding:6px 14px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(25,45,60,.04); transition:width .2s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease; }
       #adminPanel .admin-data-search:focus { width:min(380px,100%); border-color:#8eb3c0; background:#fff; box-shadow:0 0 0 3px rgba(45,118,139,.12); outline:none; }
+      #adminPanel .admin-data-search-toolbar { justify-content:flex-start; }
+      #adminPanel .admin-data-page-size { flex:0 0 auto; min-height:34px; }
+      #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:auto; text-align:right; }
       #adminPanel .admin-data-search-info { color:#788797; font-size:11px; transition:color .18s ease,opacity .18s ease; }
       #adminPanel .admin-trip-table-section { margin-top:16px; }
       #adminPanel .admin-trip-table-section:first-of-type { margin-top:0; }
@@ -6287,7 +6303,8 @@
       @media(max-width:620px) {
         #adminPanel .admin-data-search-toolbar { align-items:stretch; flex-direction:column; }
         #adminPanel .admin-data-search { width:100%; }
-        #adminPanel .admin-data-search-info { text-align:left; }
+        #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:0; text-align:left; }
+        #adminPanel .admin-table-pagination { justify-content:flex-start; }
       }
       #adminPanel table { width:100%; border-collapse:separate; border-spacing:0; color:#30485a; font-size:12px; }
       #adminPanel table thead th { position:sticky; top:0; z-index:2; padding:11px 12px; border-bottom:1px solid #66171d; background:linear-gradient(135deg,#7f1d1d,#c62828) !important; color:#fff !important; font-size:11px; font-weight:800; letter-spacing:.025em; text-align:center !important; white-space:nowrap; transition:background .16s ease,box-shadow .16s ease; }
@@ -7450,7 +7467,7 @@
               <div class="money-center-toolbar">
                 <label>From <input id="moneyDateFrom" type="date" /></label>
                 <label>To <input id="moneyDateTo" type="date" /></label>
-                <label>Search <input id="moneySearch" type="search" placeholder="Order ID, PNR or operator" /></label>
+                <label>Search <input id="moneySearch" class="admin-data-search" type="search" placeholder="Order ID, PNR or operator" /></label>
                 <span id="moneyCommissionSummary" class="money-center-commission">Platform fee 7% · Operator share 93%</span>
               </div>
               <div class="money-center-tabs" role="tablist" aria-label="Payments and settlements sections">
@@ -10240,6 +10257,12 @@
       let latestAdminReportRows = [];
       let allAdminReportRows = null;
       let adminBookingDisplayLimit = 10;
+      let adminBookingsTotalCount = null;
+      let adminBookingsPageSize = 10;
+      let adminBookingsPageIndex = 0;
+      let adminBookingsSearchTerm = "";
+      let adminBookingsAllLoaded = false;
+      let adminBookingsSearchLoadPending = false;
       async function loadAdminReportRows() {
         return adminBusRequest(
           "/rest/v1/app_bookings?select=id,status,payment_status,created_at,fare,seats&order=created_at.desc",
@@ -10383,21 +10406,30 @@
             }
 
             const searchWrap = document.createElement("div");
-            searchWrap.className = "admin-bookings-toolbar";
+            searchWrap.className = "admin-data-search-toolbar admin-bookings-toolbar";
 
             const bookingSearch = document.createElement("input");
             bookingSearch.type = "search";
             bookingSearch.placeholder = "Search PNR, customer, mobile or route";
-            bookingSearch.className = "admin-bookings-search";
+            bookingSearch.className = "admin-data-search admin-bookings-search";
             bookingSearch.setAttribute("aria-label", "Search bookings by PNR, customer, bus or route");
+            bookingSearch.value = adminBookingsSearchTerm;
+
+            const bookingPageSize = document.createElement("select");
+            bookingPageSize.className = "admin-data-page-size";
+            bookingPageSize.setAttribute("aria-label", "Bookings per page");
+            [10, 25, 50, 100].forEach((size) => {
+              const option = document.createElement("option");
+              option.value = String(size);
+              option.textContent = size + " rows";
+              bookingPageSize.appendChild(option);
+            });
+            bookingPageSize.value = String(adminBookingsPageSize);
 
             const searchInfo = document.createElement("small");
-            searchInfo.textContent =
-              "Showing the latest " + adminBookingDisplayLimit + " bookings. Use the controls below to load more records.";
             searchInfo.className = "admin-bookings-search-info";
 
-            searchWrap.appendChild(bookingSearch);
-            searchWrap.appendChild(searchInfo);
+            searchWrap.append(bookingSearch, bookingPageSize, searchInfo);
             bookingContainer.appendChild(searchWrap);
 
             const tableWrap = document.createElement("div");
@@ -10494,67 +10526,93 @@
                 )
                 .forEach((sortedRow) => tbody.appendChild(sortedRow));
             });
-            bookingSearch.addEventListener("input", function () {
+            const controls = document.createElement("div");
+            controls.className = "admin-table-pagination admin-bookings-pagination";
+            const previousPage = document.createElement("button");
+            previousPage.type = "button";
+            previousPage.textContent = "Previous";
+            const pageInfo = document.createElement("span");
+            const nextPage = document.createElement("button");
+            nextPage.type = "button";
+            nextPage.textContent = "Next";
+            controls.append(previousPage, pageInfo, nextPage);
+            const applyBookingPage = () => {
               const query = bookingSearch.value.trim().toLowerCase();
-              let visible = 0;
-
-              tbody.querySelectorAll("tr").forEach(function (tr) {
-                const match = tr.dataset.search.includes(query);
-                tr.hidden = !match;
-                if (match) visible++;
-              });
-
-              searchInfo.textContent = query
-                ? visible + " matching booking(s) found."
-                : "Search by PNR, customer, mobile, bus number, route or journey date.";
+              const allRows = [...tbody.querySelectorAll("tr")];
+              const matches = allRows.filter((tr) => !query || tr.dataset.search.includes(query));
+              const availableCount = !adminBookingsSearchTerm && Number.isFinite(adminBookingsTotalCount)
+                ? adminBookingsTotalCount
+                : matches.length;
+              const pageCount = Math.max(1, Math.ceil(availableCount / adminBookingsPageSize));
+              adminBookingsPageIndex = Math.min(adminBookingsPageIndex, pageCount - 1);
+              const start = adminBookingsPageIndex * adminBookingsPageSize;
+              const pageRows = new Set(matches.slice(start, start + adminBookingsPageSize));
+              allRows.forEach((tr) => { tr.hidden = !pageRows.has(tr); });
+              const end = Math.min(start + adminBookingsPageSize, availableCount);
+              searchInfo.textContent = availableCount
+                ? `Showing ${start + 1}–${end} of ${availableCount}${adminBookingsAllLoaded || adminBookingsSearchTerm ? "" : " total"} booking(s).`
+                : query ? "No bookings match this search." : "No bookings to show.";
+              pageInfo.textContent = `Page ${adminBookingsPageIndex + 1} of ${pageCount}`;
+              previousPage.disabled = adminBookingsPageIndex === 0;
+              const hasMoreBookings = !adminBookingsAllLoaded && (
+                Number.isFinite(adminBookingsTotalCount)
+                  ? remoteBookings.length < adminBookingsTotalCount
+                  : remoteBookings.length >= adminBookingDisplayLimit
+              );
+              nextPage.disabled = start + adminBookingsPageSize >= matches.length && !hasMoreBookings;
+            };
+            bookingSearch.addEventListener("input", function () {
+              adminBookingsSearchTerm = bookingSearch.value.trim();
+              adminBookingsPageIndex = 0;
+              applyBookingPage();
+              if (adminBookingsSearchTerm && !adminBookingsAllLoaded && !adminBookingsSearchLoadPending) {
+                adminBookingsSearchLoadPending = true;
+                searchInfo.textContent = "Loading all bookings for search…";
+                adminBusRequest("/rest/v1/app_bookings?select=id", {
+                  method: "HEAD",
+                  includeHeaders: true,
+                  headers: { Prefer: "count=exact", Range: "0-0", "Range-Unit": "items" },
+                }).then((result) => {
+                  const count = Number(result.headers.get("content-range")?.split("/").pop());
+                  if (!Number.isFinite(count)) throw new Error("Could not determine the total booking count.");
+                  adminBookingsTotalCount = count;
+                  adminBookingsAllLoaded = true;
+                  if (count > adminBookingDisplayLimit) {
+                    adminBookingDisplayLimit = count;
+                    renderAdmin();
+                  } else {
+                    applyBookingPage();
+                  }
+                }).catch((error) => {
+                  searchInfo.textContent = "Could not load all bookings for search: " + error.message;
+                }).finally(() => { adminBookingsSearchLoadPending = false; });
+              }
+            });
+            bookingPageSize.addEventListener("change", () => {
+              adminBookingsPageSize = Number(bookingPageSize.value) || 10;
+              adminBookingsPageIndex = 0;
+              if (remoteBookings.length >= adminBookingDisplayLimit && adminBookingDisplayLimit < adminBookingsPageSize) {
+                adminBookingDisplayLimit = adminBookingsPageSize;
+                renderAdmin();
+              } else applyBookingPage();
+            });
+            previousPage.addEventListener("click", () => {
+              adminBookingsPageIndex = Math.max(0, adminBookingsPageIndex - 1);
+              applyBookingPage();
+            });
+            nextPage.addEventListener("click", () => {
+              adminBookingsPageIndex += 1;
+              const needed = (adminBookingsPageIndex + 1) * adminBookingsPageSize;
+              if (needed > remoteBookings.length && remoteBookings.length >= adminBookingDisplayLimit) {
+                adminBookingDisplayLimit = needed;
+                renderAdmin();
+              } else applyBookingPage();
             });
             table.appendChild(tbody);
             tableWrap.appendChild(table);
             bookingContainer.appendChild(tableWrap);
-            if (remoteBookings.length >= adminBookingDisplayLimit) {
-              const controls = document.createElement("div");
-              controls.className = "admin-bookings-pagination";
-              const loadMore = document.createElement("button");
-              loadMore.type = "button";
-              loadMore.className = "data-table-load-more";
-              loadMore.textContent = "Load More";
-              loadMore.onclick = () => {
-                loadMore.disabled = true;
-                adminBookingDisplayLimit += 10;
-                renderAdmin();
-              };
-              const loadAll = document.createElement("button");
-              loadAll.type = "button";
-              loadAll.className = "data-table-load-more";
-              loadAll.textContent = "Load All";
-              loadAll.onclick = async () => {
-                loadAll.disabled = true;
-                try {
-                  const countResult = await adminBusRequest(
-                    "/rest/v1/app_bookings?select=id",
-                    {
-                      method: "HEAD",
-                      includeHeaders: true,
-                      headers: {
-                        Prefer: "count=exact",
-                        Range: "0-0",
-                        "Range-Unit": "items",
-                      },
-                    },
-                  );
-                  const countText = countResult.headers.get("content-range")?.split("/").pop();
-                  const count = Number(countText);
-                  if (!Number.isFinite(count)) throw new Error("Could not determine the total booking count.");
-                  adminBookingDisplayLimit = count;
-                  renderAdmin();
-                } catch (error) {
-                  alert("Could not load all bookings: " + error.message);
-                  loadAll.disabled = false;
-                }
-              };
-              controls.append(loadMore, loadAll);
-              bookingContainer.appendChild(controls);
-            }
+            applyBookingPage();
+            bookingContainer.appendChild(controls);
           })
           .catch(function (error) {
             bookingContainer.replaceChildren();
@@ -12397,6 +12455,8 @@
           toggle.classList.toggle("is-active",Boolean(active));toggle.classList.toggle("is-inactive",!active);toggle.setAttribute("aria-checked",String(Boolean(active)));toggle.setAttribute("aria-label",(active?"Deactivate ":"Activate ")+label);toggle.title=active?"Deactivate "+label:"Activate "+label;
         };
         const adminTableSearchTerms = new Map();
+        const adminTablePageSizes = new Map();
+        const adminTablePageIndexes = new Map();
         const adminTodayDate = () => {
           const parts = new Intl.DateTimeFormat("en-GB", {
             timeZone: "Asia/Kolkata",
@@ -12418,6 +12478,8 @@
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
+          let pageSize = adminTablePageSizes.get(id) || 10;
+          let pageIndex = adminTablePageIndexes.get(id) || 0;
           const priorSearch = el.querySelector(".admin-data-search");
           const restoreSearchFocus = priorSearch === document.activeElement;
           const restoreSelection = restoreSearchFocus
@@ -12790,10 +12852,15 @@
             if (id === "currentTripsAdmin") tr.dataset.tripDate = String(x.journey_date || "");
             tbody.appendChild(tr);
           });
-          const searchableTables = ["currentOperators", "currentConductors", "currentBuses", "currentTripsAdmin"];
+          const searchableTables = ["currentOperators", "currentConductors", "currentBuses", "currentRoutes", "currentRouteStops", "currentTripsAdmin", "currentTripFares"];
           let searchInput = null;
           let searchInfo = null;
           let searchToolbar = null;
+          let pageSizeSelect = null;
+          let paginationInfo = null;
+          let previousPage = null;
+          let nextPage = null;
+          let ensureRowsForPage = null;
           let searchLoadInProgress = false;
           let loadAllRowsForSearch = null;
           if (searchableTables.includes(id)) {
@@ -12806,13 +12873,26 @@
               currentOperators: "Search operator, email or phone",
               currentConductors: "Search conductor, staff ID, email, phone or bus",
               currentBuses: "Search bus, registration or operator",
+              currentRoutes: "Search route, bus or fare type",
+              currentRouteStops: "Search route, stop or time",
               currentTripsAdmin: "Search route, bus, date or status",
+              currentTripFares: "Search boarding, dropping or fare",
             })[id];
             searchInput.setAttribute("aria-label", searchInput.placeholder);
             searchInput.value = adminTableSearchTerms.get(id) || "";
+            pageSizeSelect = document.createElement("select");
+            pageSizeSelect.className = "admin-data-page-size";
+            pageSizeSelect.setAttribute("aria-label", "Rows per page");
+            [10, 25, 50, 100].forEach((size) => {
+              const option = document.createElement("option");
+              option.value = String(size);
+              option.textContent = size + " rows";
+              pageSizeSelect.appendChild(option);
+            });
+            pageSizeSelect.value = String(pageSize);
             searchInfo = document.createElement("small");
             searchInfo.className = "admin-data-search-info";
-            searchToolbar.append(searchInput, searchInfo);
+            searchToolbar.append(searchInput, pageSizeSelect, searchInfo);
           }
 
           if (id === "currentTripsAdmin") {
@@ -12853,36 +12933,47 @@
 
           const applyTableSearch = () => {
             const query = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
-            let visible = 0;
-            wrap.querySelectorAll("tbody tr[data-admin-search]").forEach((row) => {
-              const matches = !query || row.dataset.adminSearch.includes(query);
-              row.hidden = !matches;
-              if (matches) visible++;
-            });
+            const allRows = [...wrap.querySelectorAll("tbody tr[data-admin-search]")];
+            const matches = allRows.filter((row) => !query || row.dataset.adminSearch.includes(query));
+            const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+            pageIndex = Math.min(pageIndex, pageCount - 1);
+            adminTablePageIndexes.set(id, pageIndex);
+            const start = pageIndex * pageSize;
+            const pageRows = new Set(matches.slice(start, start + pageSize));
+            allRows.forEach((row) => { row.hidden = !pageRows.has(row); });
             if (id === "currentTripsAdmin") {
               wrap.querySelectorAll(".admin-trip-table-section").forEach((section) => {
                 const sectionRows = [...section.querySelectorAll("tbody tr[data-admin-search]")];
-                const count = sectionRows.filter((row) => !row.hidden).length;
+                const visibleCount = sectionRows.filter((row) => !row.hidden).length;
+                const totalCount = sectionRows.filter((row) => !query || row.dataset.adminSearch.includes(query)).length;
                 const label = section.dataset.tripLabel || "Trips";
                 const heading = section.querySelector(".admin-trip-table-section__heading");
-                if (heading) heading.textContent = `${label} (${count})`;
+                if (heading) heading.textContent = `${label} (${totalCount})`;
                 const empty = section.querySelector(".admin-trip-table-empty");
                 if (empty) {
-                  empty.hidden = count > 0;
+                  empty.hidden = totalCount > 0;
                   empty.textContent = query ? `No ${label.toLowerCase()} match this search.` : `No ${label.toLowerCase()} found.`;
                 }
+                section.hidden = visibleCount === 0 && totalCount > 0;
               });
             }
             if (searchInfo) {
-              searchInfo.textContent = query
-                ? `${visible} matching ${id === "currentTripsAdmin" ? "trip(s)" : "record(s)"} found.`
-                : `${rows.length} record(s) loaded.`;
+              searchInfo.textContent = matches.length
+                ? `Showing ${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length} ${id === "currentTripsAdmin" ? "trip(s)" : "record(s)"}.`
+                : query ? `No matching ${id === "currentTripsAdmin" ? "trips" : "records"}.` : "No records to show.";
             }
+            if (paginationInfo) paginationInfo.textContent = hasMoreRows() && pageIndex + 1 >= pageCount
+              ? `Page ${pageIndex + 1} · more rows`
+              : `Page ${pageIndex + 1} of ${pageCount}`;
+            if (previousPage) previousPage.disabled = pageIndex === 0;
+            if (nextPage) nextPage.disabled = start + pageSize >= matches.length && !hasMoreRows();
           };
           if (searchInput) {
             searchInput.addEventListener("input", () => {
               const query = searchInput.value.trim().toLocaleLowerCase();
               adminTableSearchTerms.set(id, query);
+              pageIndex = 0;
+              adminTablePageIndexes.set(id, pageIndex);
               applyTableSearch();
               if (query && loadAllRowsForSearch && !searchLoadInProgress) {
                 searchLoadInProgress = true;
@@ -12890,6 +12981,18 @@
                 loadAllRowsForSearch()
                   .catch((error) => msg("Could not load all rows for search: " + error.message, true))
                   .finally(() => { searchLoadInProgress = false; });
+              }
+            });
+            pageSizeSelect.addEventListener("change", async () => {
+              pageSize = Number(pageSizeSelect.value) || 10;
+              pageIndex = 0;
+              adminTablePageSizes.set(id, pageSize);
+              adminTablePageIndexes.set(id, pageIndex);
+              try {
+                if (ensureRowsForPage) await ensureRowsForPage(pageSize);
+                else applyTableSearch();
+              } catch (error) {
+                msg("Could not load the selected table page: " + error.message, true);
               }
             });
           }
@@ -12924,13 +13027,19 @@
             else if (id === "currentTripsAdmin") trips = nextRows;
             else if (id === "currentTripFares") tripFares = nextRows;
           };
-          const hasMoreRows = id === "currentTripsAdmin"
+          const hasMoreRows = () => id === "currentTripsAdmin"
             ? !(upcomingTripsExhausted && pastTripsExhausted)
-            : !exhaustedAdminTablePages.has(id);
-          if (id !== "currentConductors" && rows.length >= 10 && hasMoreRows) {
-            const controls = document.createElement("div");
-            controls.className = "admin-table-pagination";
-            controls.style.cssText = "display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px";
+            : id !== "currentConductors" && rows.length >= 10 && !exhaustedAdminTablePages.has(id);
+          const controls = document.createElement("div");
+          controls.className = "admin-table-pagination";
+          previousPage = document.createElement("button");
+          previousPage.type = "button";
+          previousPage.textContent = "Previous";
+          paginationInfo = document.createElement("span");
+          nextPage = document.createElement("button");
+          nextPage.type = "button";
+          nextPage.textContent = "Next";
+          controls.append(previousPage, paginationInfo, nextPage);
             const loadPage = async (loadAll) => {
               if (id === "currentTripsAdmin") {
                 const loadTripGroup = async (isPast) => {
@@ -13009,25 +13118,26 @@
               list(id, id === "currentTripsAdmin" ? trips : rows, render);
             };
             loadAllRowsForSearch = () => loadPage(true);
-            const loadMore = document.createElement("button");
-            loadMore.type = "button";
-            loadMore.className = "data-table-load-more";
-            loadMore.textContent = "Load More";
-            loadMore.onclick = async () => {
-              loadMore.disabled = true;
-              try { await loadPage(false); } catch (error) { msg("Could not load more rows: " + error.message, true); loadMore.disabled = false; }
-            };
-            const loadAll = document.createElement("button");
-            loadAll.type = "button";
-            loadAll.className = "data-table-load-more";
-            loadAll.textContent = "Load All";
-            loadAll.onclick = async () => {
-              loadAll.disabled = true;
-              try { await loadPage(true); } catch (error) { msg("Could not load all rows: " + error.message, true); loadAll.disabled = false; }
-            };
-            controls.append(loadMore, loadAll);
-            el.appendChild(controls);
-          }
+          ensureRowsForPage = async (neededRows) => {
+            while (rows.length < neededRows && hasMoreRows()) await loadPage(false);
+          };
+          previousPage.onclick = () => {
+            pageIndex = Math.max(0, pageIndex - 1);
+            adminTablePageIndexes.set(id, pageIndex);
+            applyTableSearch();
+          };
+          nextPage.onclick = async () => {
+            pageIndex += 1;
+            adminTablePageIndexes.set(id, pageIndex);
+            try {
+              await ensureRowsForPage((pageIndex + 1) * pageSize);
+              applyTableSearch();
+            } catch (error) {
+              msg("Could not load the next table page: " + error.message, true);
+            }
+          };
+          el.appendChild(controls);
+          applyTableSearch();
         };
         let operators = [],
           buses = [],
@@ -13177,6 +13287,7 @@
               const countRange = bookingCountResult?.headers?.get("content-range") || "";
               const countText = countRange.split("/").pop();
               const totalBookingCount = countText && countText !== "*" ? Number(countText) : NaN;
+              if (Number.isFinite(totalBookingCount)) adminBookingsTotalCount = totalBookingCount;
               setOverviewStat(
                 "overviewBookings",
                 Number.isFinite(totalBookingCount) ? totalBookingCount : "—",
@@ -13214,14 +13325,16 @@
 
 
 
-// LOAD RECENT 5 BOOKINGS - PROFESSIONAL SORTABLE TABLE
+// LOAD RECENT BOOKINGS - PROFESSIONAL SORTABLE TABLE
 const recentContainer = $a("overviewRecentBookings");
 
 if (recentContainer) {
   try {
-    const recentRows = await req(
-      "app_bookings?select=pnr,trip_id,customer_name,customer_phone,customer_email,boarding_name_snapshot,dropping_name_snapshot,seats,fare,status,payment_method,payment_status,passenger_details,created_at,cancelled_at&order=created_at.desc&limit=5",
-    );
+    const recentBookingsQuery = "app_bookings?select=pnr,trip_id,customer_name,customer_phone,customer_email,boarding_name_snapshot,dropping_name_snapshot,seats,fare,status,payment_method,payment_status,passenger_details,created_at,cancelled_at&order=created_at.desc";
+    const recentRows = await req(recentBookingsQuery + "&limit=10");
+    let recentRowsExhausted = recentRows.length < 10;
+    let recentPageSize = 10;
+    let recentPageIndex = 0;
 
     recentContainer.replaceChildren();
 
@@ -13229,6 +13342,27 @@ if (recentContainer) {
       recentContainer.textContent =
         "No bookings are available yet.";
     } else {
+      const recentToolbar = document.createElement("div");
+      recentToolbar.className = "admin-data-search-toolbar";
+      const recentSearch = document.createElement("input");
+      recentSearch.type = "search";
+      recentSearch.className = "admin-data-search";
+      recentSearch.placeholder = "Search PNR, customer, phone or route";
+      recentSearch.setAttribute("aria-label", recentSearch.placeholder);
+      const recentPageSizeSelect = document.createElement("select");
+      recentPageSizeSelect.className = "admin-data-page-size";
+      recentPageSizeSelect.setAttribute("aria-label", "Rows per page");
+      [10, 25, 50, 100].forEach((size) => {
+        const option = document.createElement("option");
+        option.value = String(size);
+        option.textContent = size + " rows";
+        recentPageSizeSelect.appendChild(option);
+      });
+      const recentSearchInfo = document.createElement("small");
+      recentSearchInfo.className = "admin-data-search-info";
+      recentToolbar.append(recentSearch, recentPageSizeSelect, recentSearchInfo);
+      recentContainer.appendChild(recentToolbar);
+
       const tableWrap = document.createElement("div");
       tableWrap.className = "data-table-wrap";
 
@@ -13251,6 +13385,29 @@ if (recentContainer) {
       const thead = document.createElement("thead");
       const tbody = document.createElement("tbody");
       const headerRow = document.createElement("tr");
+      const recentPagination = document.createElement("div");
+      recentPagination.className = "admin-table-pagination";
+      const recentPrevious = document.createElement("button");
+      recentPrevious.type = "button";
+      recentPrevious.textContent = "Previous";
+      const recentPageInfo = document.createElement("span");
+      const recentNext = document.createElement("button");
+      recentNext.type = "button";
+      recentNext.textContent = "Next";
+      recentPagination.append(recentPrevious, recentPageInfo, recentNext);
+
+      async function ensureRecentRows(requiredRows) {
+        while (recentRows.length < requiredRows && !recentRowsExhausted) {
+          const batchSize = Math.min(1000, Math.max(10, requiredRows - recentRows.length));
+          const nextRows = await req(recentBookingsQuery + "&limit=" + batchSize + "&offset=" + recentRows.length);
+          if (!Array.isArray(nextRows) || !nextRows.length) {
+            recentRowsExhausted = true;
+            break;
+          }
+          recentRows.push(...nextRows);
+          if (nextRows.length < batchSize) recentRowsExhausted = true;
+        }
+      }
 
       function getSortValue(booking, key) {
         if (key === "route") {
@@ -13284,9 +13441,15 @@ if (recentContainer) {
           return 0;
         });
 
-        sortedRows.forEach((booking, index) => {
+        const query = recentSearch.value.trim().toLowerCase();
+        const matchingRows = sortedRows.filter((booking) => !query || [booking.pnr, booking.customer_name, booking.customer_phone, booking.boarding_name_snapshot, booking.dropping_name_snapshot, booking.status].some((value) => String(value || "").toLowerCase().includes(query)));
+        const pageCount = Math.max(1, Math.ceil(matchingRows.length / recentPageSize));
+        recentPageIndex = Math.min(recentPageIndex, pageCount - 1);
+        const pageStart = recentPageIndex * recentPageSize;
+        matchingRows.slice(pageStart, pageStart + recentPageSize).forEach((booking, index) => {
           const row = document.createElement("tr");
           row.className = index % 2 === 0 ? "table-row-even" : "table-row-odd";
+          row.dataset.search = [booking.pnr, booking.customer_name, booking.customer_phone, booking.boarding_name_snapshot, booking.dropping_name_snapshot, booking.status].join(" ").toLowerCase();
 
           const values = [
             booking.created_at
@@ -13355,6 +13518,14 @@ if (recentContainer) {
           row.appendChild(actionCell);
           tbody.appendChild(row);
         });
+        recentSearchInfo.textContent = matchingRows.length
+          ? `Showing ${pageStart + 1}–${Math.min(pageStart + recentPageSize, matchingRows.length)} of ${matchingRows.length}${recentRowsExhausted ? "" : " loaded"} booking(s).`
+          : query ? "No bookings match this search." : "No bookings to show.";
+        recentPageInfo.textContent = !recentRowsExhausted && recentPageIndex + 1 >= pageCount
+          ? `Page ${recentPageIndex + 1} · more rows`
+          : `Page ${recentPageIndex + 1} of ${pageCount}`;
+        recentPrevious.disabled = recentPageIndex === 0;
+        recentNext.disabled = pageStart + recentPageSize >= matchingRows.length && recentRowsExhausted;
       }
 
       columns.forEach((column) => {
@@ -13407,6 +13578,43 @@ if (recentContainer) {
 
       tableWrap.appendChild(table);
       recentContainer.appendChild(tableWrap);
+      recentContainer.appendChild(recentPagination);
+      recentSearch.addEventListener("input", async () => {
+        recentPageIndex = 0;
+        renderRecentRows();
+        if (recentSearch.value.trim() && !recentRowsExhausted) {
+          recentSearchInfo.textContent = "Loading all bookings for search…";
+          try {
+            await ensureRecentRows(Number.MAX_SAFE_INTEGER);
+            renderRecentRows();
+          } catch (error) {
+            recentSearchInfo.textContent = "Could not load all bookings for search: " + error.message;
+          }
+        }
+      });
+      recentPageSizeSelect.addEventListener("change", async () => {
+        recentPageSize = Number(recentPageSizeSelect.value) || 10;
+        recentPageIndex = 0;
+        try {
+          await ensureRecentRows(recentPageSize);
+          renderRecentRows();
+        } catch (error) {
+          recentSearchInfo.textContent = "Could not load the selected table page: " + error.message;
+        }
+      });
+      recentPrevious.addEventListener("click", () => {
+        recentPageIndex = Math.max(0, recentPageIndex - 1);
+        renderRecentRows();
+      });
+      recentNext.addEventListener("click", async () => {
+        recentPageIndex += 1;
+        try {
+          await ensureRecentRows((recentPageIndex + 1) * recentPageSize);
+          renderRecentRows();
+        } catch (error) {
+          recentSearchInfo.textContent = "Could not load the next table page: " + error.message;
+        }
+      });
       renderRecentRows();
     }
   } catch (error) {
@@ -14508,11 +14716,32 @@ if (recentContainer) {
             return true;
           });
         }
-        function renderMoneyRows(target, rows, limit = 500) {
+        const moneyTablePageSizes = new Map();
+        const moneyTablePageIndexes = new Map();
+        function renderMoneyRows(target, rows) {
           if (!target) return;
           target.replaceChildren();
+          const pageKey = target.id || "money-table";
+          const pageSize = moneyTablePageSizes.get(pageKey) || 10;
+          const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+          const pageIndex = Math.min(moneyTablePageIndexes.get(pageKey) || 0, pageCount - 1);
+          moneyTablePageIndexes.set(pageKey, pageIndex);
+          const start = pageIndex * pageSize;
+          const pageRows = rows.slice(start, start + pageSize);
           const wrap = document.createElement("div"), table = document.createElement("table"), thead = document.createElement("thead"), head = document.createElement("tr"), body = document.createElement("tbody");
           wrap.className = "money-center-table-wrap"; table.className = "money-center-table";
+          const controls = document.createElement("div"); controls.className = "admin-table-pagination money-table-pagination";
+          const sizeLabel = document.createElement("label"); sizeLabel.className = "admin-table-pagination__size"; sizeLabel.textContent = "Rows";
+          const sizeSelect = document.createElement("select"); sizeSelect.className = "admin-data-page-size"; sizeSelect.setAttribute("aria-label", "Rows per page");
+          [10, 25, 50, 100].forEach((size) => { const option = document.createElement("option"); option.value = String(size); option.textContent = String(size); sizeSelect.appendChild(option); });
+          sizeSelect.value = String(pageSize); sizeLabel.appendChild(sizeSelect);
+          const previous = document.createElement("button"); previous.type = "button"; previous.textContent = "Previous"; previous.disabled = pageIndex === 0;
+          const pageInfo = document.createElement("span"); pageInfo.textContent = `Page ${pageIndex + 1} of ${pageCount}`;
+          const next = document.createElement("button"); next.type = "button"; next.textContent = "Next"; next.disabled = start + pageSize >= rows.length;
+          controls.append(sizeLabel, previous, pageInfo, next); wrap.appendChild(controls);
+          sizeSelect.addEventListener("change", () => { moneyTablePageSizes.set(pageKey, Number(sizeSelect.value) || 10); moneyTablePageIndexes.set(pageKey, 0); renderMoneyCenter(); });
+          previous.addEventListener("click", () => { moneyTablePageIndexes.set(pageKey, Math.max(0, pageIndex - 1)); renderMoneyCenter(); });
+          next.addEventListener("click", () => { moneyTablePageIndexes.set(pageKey, pageIndex + 1); renderMoneyCenter(); });
           ["Date", "Order / PNR", "Operator", "Payment", "Fare", "Platform fee", "Operator share", "Settlement", "Settlement ref / UTR", "Actions"].forEach((label) => { const th=document.createElement("th"); th.textContent=label; head.appendChild(th); });
           thead.appendChild(head); table.append(thead,body);
           const actionsFor = (row) => {
@@ -14523,7 +14752,7 @@ if (recentContainer) {
             }
             return box;
           };
-          rows.slice(0,limit).forEach((row)=>{
+          pageRows.forEach((row)=>{
             const tr=document.createElement("tr"), date=new Date(row.created_at).toLocaleString();
             const settlementReference=[row.cashfree_settlement_id ? "ID "+row.cashfree_settlement_id : "",row.settlement_utr ? "UTR "+row.settlement_utr : ""].filter(Boolean).join(" · ") || "Pending reconciliation";
             const values=[date,`${row.order_id || "—"}${row.pnr ? " · PNR "+row.pnr : ""}`,row.operator_name || "Not linked",String(row.payment_status || "—").toUpperCase(),moneyCurrency(row.amount),moneyCurrency(row.platform_commission_amount),moneyCurrency(row.operator_amount),moneySettlementLabel(row.settlement_status),settlementReference];
@@ -14536,8 +14765,10 @@ if (recentContainer) {
         function renderMoneyVendors() {
           const target=$a("moneyVendorsTable"); if(!target)return; target.replaceChildren();
           const wrap=document.createElement("div"),table=document.createElement("table"),head=document.createElement("thead"),header=document.createElement("tr"),body=document.createElement("tbody");wrap.className="money-center-table-wrap";table.className="money-center-table";
+          const vendorRows=moneyCenterData?.vendors||[],pageKey=target.id||"money-vendors",pageSize=moneyTablePageSizes.get(pageKey)||10,pageCount=Math.max(1,Math.ceil(vendorRows.length/pageSize)),pageIndex=Math.min(moneyTablePageIndexes.get(pageKey)||0,pageCount-1),start=pageIndex*pageSize,pageRows=vendorRows.slice(start,start+pageSize);moneyTablePageIndexes.set(pageKey,pageIndex);
+          const controls=document.createElement("div");controls.className="admin-table-pagination money-table-pagination";const sizeLabel=document.createElement("label");sizeLabel.className="admin-table-pagination__size";sizeLabel.textContent="Rows";const sizeSelect=document.createElement("select");sizeSelect.className="admin-data-page-size";sizeSelect.setAttribute("aria-label","Rows per page");[10,25,50,100].forEach(size=>{const option=document.createElement("option");option.value=String(size);option.textContent=String(size);sizeSelect.appendChild(option);});sizeSelect.value=String(pageSize);sizeLabel.appendChild(sizeSelect);const previous=document.createElement("button");previous.type="button";previous.textContent="Previous";previous.disabled=pageIndex===0;const pageInfo=document.createElement("span");pageInfo.textContent=`Page ${pageIndex+1} of ${pageCount}`;const next=document.createElement("button");next.type="button";next.textContent="Next";next.disabled=start+pageSize>=vendorRows.length;controls.append(sizeLabel,previous,pageInfo,next);wrap.appendChild(controls);sizeSelect.addEventListener("change",()=>{moneyTablePageSizes.set(pageKey,Number(sizeSelect.value)||10);moneyTablePageIndexes.set(pageKey,0);renderMoneyCenter();});previous.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,Math.max(0,pageIndex-1));renderMoneyCenter();});next.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,pageIndex+1);renderMoneyCenter();});
           ["Operator","Onboarding","Cashfree vendor","Cashfree status","Settlement frequency","Actions"].forEach(label=>{const th=document.createElement("th");th.textContent=label;header.appendChild(th);});head.appendChild(header);table.append(head,body);
-          (moneyCenterData?.vendors||[]).forEach((vendor)=>{
+          pageRows.forEach((vendor)=>{
             const tr=document.createElement("tr");
             [vendor.operator_name,vendor.onboarding_status,vendor.cashfree_vendor_id||"Not registered",vendor.cashfree_vendor_status||"Not registered"].forEach((value,index)=>{const td=document.createElement("td");td.textContent=String(value||"—");if(index===3){const pill=document.createElement("span");pill.className="money-status-pill "+moneyStatusClass(value||"");pill.textContent=String(value||"Not registered");td.replaceChildren(pill);}tr.appendChild(td);});
             const scheduleCell=document.createElement("td"),select=document.createElement("select");select.className="money-vendor-schedule";select.setAttribute("aria-label","Settlement schedule for "+vendor.operator_name);
@@ -14547,7 +14778,7 @@ if (recentContainer) {
             const save=document.createElement("button");save.type="button";save.className="row-action is-positive";save.textContent="Save schedule";save.disabled=!vendor.cashfree_vendor_id||String(vendor.cashfree_vendor_status).toUpperCase()!=="ACTIVE";save.onclick=async()=>{save.disabled=true;try{await moneyCenterCall("set_schedule",{operator_id:vendor.operator_id,schedule_option:Number(select.value)});moneyCenterMessage("Cashfree settlement frequency updated for "+vendor.operator_name+".","success");await loadMoneyCenter(false);}catch(error){moneyCenterMessage("Schedule update failed: "+error.message,"error");save.disabled=false;}};
             actions.append(register,save);actionsCell.appendChild(actions);tr.appendChild(actionsCell);body.appendChild(tr);
           });
-          if(!(moneyCenterData?.vendors||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No operator onboarding profiles found.";tr.appendChild(td);body.appendChild(tr);}
+          if(!vendorRows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No operator onboarding profiles found.";tr.appendChild(td);body.appendChild(tr);}
           wrap.appendChild(table);target.appendChild(wrap);
         }
         function renderMoneyCenter() {
@@ -14561,7 +14792,7 @@ if (recentContainer) {
           $a("moneyPendingCount").textContent=String(pending.length);$a("moneyPendingAmount").textContent=moneyCurrency(sum(pending,"operator_amount"))+" operator share";
           $a("moneySubmittedCount").textContent=String(submitted.length);$a("moneySubmittedAmount").textContent=moneyCurrency(sum(submitted,"operator_amount"))+" operator share";
           $a("moneySettledCount").textContent=`${settled.length} / ${attention.length}`;$a("moneySettledAmount").textContent=moneyCurrency(sum(settled,"operator_amount"))+" settled";
-          renderMoneyRows($a("moneyOverviewTable"),rows.slice(0,8),8);renderMoneyRows($a("moneyPaymentsTable"),rows);renderMoneyRows($a("moneyReportsTable"),rows);renderMoneyVendors();
+          renderMoneyRows($a("moneyOverviewTable"),rows);renderMoneyRows($a("moneyPaymentsTable"),rows);renderMoneyRows($a("moneyReportsTable"),rows);renderMoneyVendors();
           $a("moneyReportsSummary").replaceChildren(...[
             `${rows.length} orders`,`${paid.length} paid`,`${moneyCurrency(sum(paid,"amount"))} collected`,`${moneyCurrency(sum(paid,"platform_commission_amount"))} platform commission`,`${moneyCurrency(sum(paid,"operator_amount"))} operator share`,`${settled.length} settled`,`${attention.length} need attention`
           ].map(value=>{const item=document.createElement("span");item.textContent=value;return item;}));
