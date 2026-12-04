@@ -5811,6 +5811,8 @@
       #adminPanel .admin-table-pagination__size { display:inline-flex; align-items:center; gap:6px; color:#718293; font-size:11px; white-space:nowrap; }
       #adminPanel .admin-table-pagination__size select,
       #adminPanel .admin-data-page-size { min-height:32px; padding:5px 26px 5px 10px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; color:#345165; font-size:11px; }
+      #adminPanel .money-table-pagination .admin-table-pagination__size { align-items:flex-start; flex-direction:column; gap:3px; }
+      #adminPanel .money-table-pagination .admin-data-search-info { margin:0; white-space:nowrap; }
       #adminPanel .admin-data-search-toolbar { justify-content:flex-start; }
       #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:auto; }
       #adminPanel .admin-data-search { width:min(300px,100%); min-height:34px; padding:6px 14px; border-radius:999px; }
@@ -6293,8 +6295,12 @@
       #adminPanel .admin-data-search { box-sizing:border-box; width:min(300px,100%); min-height:34px; margin:0; padding:6px 14px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(25,45,60,.04); transition:width .2s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease; }
       #adminPanel .admin-data-search:focus { width:min(380px,100%); border-color:#8eb3c0; background:#fff; box-shadow:0 0 0 3px rgba(45,118,139,.12); outline:none; }
       #adminPanel .admin-data-search-toolbar { justify-content:flex-start; }
-      #adminPanel .admin-data-page-size { flex:0 0 auto; min-height:34px; }
-      #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:auto; text-align:right; }
+      #adminPanel .admin-data-search-toolbar { align-items:flex-end; flex-wrap:wrap; gap:12px 18px; }
+      #adminPanel .admin-data-search { flex:0 1 300px; min-width:220px; }
+      #adminPanel .admin-data-search:focus { flex-basis:380px; }
+      #adminPanel .admin-data-page-control-group { display:flex; flex:0 0 auto; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; margin-left:auto; }
+      #adminPanel .admin-data-page-size { display:inline-block !important; flex:0 0 auto; width:auto !important; min-width:88px; max-width:112px; min-height:34px; margin:0 !important; padding:5px 22px 5px 10px; box-sizing:border-box; }
+      #adminPanel .admin-data-search-toolbar .admin-data-search-info { display:block; margin:0; text-align:left; white-space:nowrap; line-height:1.2; }
       #adminPanel .admin-data-search-info { color:#788797; font-size:11px; transition:color .18s ease,opacity .18s ease; }
       #adminPanel .admin-trip-table-section { margin-top:16px; }
       #adminPanel .admin-trip-table-section:first-of-type { margin-top:0; }
@@ -6302,7 +6308,9 @@
       #adminPanel .admin-trip-table-empty { margin:0; padding:18px 10px; border-top:1px solid #e8edf1; text-align:center; }
       @media(max-width:620px) {
         #adminPanel .admin-data-search-toolbar { align-items:stretch; flex-direction:column; }
-        #adminPanel .admin-data-search { width:100%; }
+        #adminPanel .admin-data-search { width:100%; min-width:0; flex-basis:auto; }
+        #adminPanel .admin-data-search:focus { width:100%; flex-basis:auto; }
+        #adminPanel .admin-data-page-control-group { align-self:flex-start; margin-left:0; }
         #adminPanel .admin-data-search-toolbar .admin-data-search-info { margin-left:0; text-align:left; }
         #adminPanel .admin-table-pagination { justify-content:flex-start; }
       }
@@ -10427,9 +10435,12 @@
             bookingPageSize.value = String(adminBookingsPageSize);
 
             const searchInfo = document.createElement("small");
-            searchInfo.className = "admin-bookings-search-info";
+            searchInfo.className = "admin-data-search-info admin-bookings-search-info";
+            const pageControlGroup = document.createElement("div");
+            pageControlGroup.className = "admin-data-page-control-group";
+            pageControlGroup.append(searchInfo, bookingPageSize);
 
-            searchWrap.append(bookingSearch, bookingPageSize, searchInfo);
+            searchWrap.append(bookingSearch, pageControlGroup);
             bookingContainer.appendChild(searchWrap);
 
             const tableWrap = document.createElement("div");
@@ -12892,7 +12903,10 @@
             pageSizeSelect.value = String(pageSize);
             searchInfo = document.createElement("small");
             searchInfo.className = "admin-data-search-info";
-            searchToolbar.append(searchInput, pageSizeSelect, searchInfo);
+            const pageControlGroup = document.createElement("div");
+            pageControlGroup.className = "admin-data-page-control-group";
+            pageControlGroup.append(searchInfo, pageSizeSelect);
+            searchToolbar.append(searchInput, pageControlGroup);
           }
 
           if (id === "currentTripsAdmin") {
@@ -13360,7 +13374,10 @@ if (recentContainer) {
       });
       const recentSearchInfo = document.createElement("small");
       recentSearchInfo.className = "admin-data-search-info";
-      recentToolbar.append(recentSearch, recentPageSizeSelect, recentSearchInfo);
+      const recentPageControlGroup = document.createElement("div");
+      recentPageControlGroup.className = "admin-data-page-control-group";
+      recentPageControlGroup.append(recentSearchInfo, recentPageSizeSelect);
+      recentToolbar.append(recentSearch, recentPageControlGroup);
       recentContainer.appendChild(recentToolbar);
 
       const tableWrap = document.createElement("div");
@@ -14731,10 +14748,10 @@ if (recentContainer) {
           const wrap = document.createElement("div"), table = document.createElement("table"), thead = document.createElement("thead"), head = document.createElement("tr"), body = document.createElement("tbody");
           wrap.className = "money-center-table-wrap"; table.className = "money-center-table";
           const controls = document.createElement("div"); controls.className = "admin-table-pagination money-table-pagination";
-          const sizeLabel = document.createElement("label"); sizeLabel.className = "admin-table-pagination__size"; sizeLabel.textContent = "Rows";
+          const sizeLabel = document.createElement("label"); sizeLabel.className = "admin-table-pagination__size";
           const sizeSelect = document.createElement("select"); sizeSelect.className = "admin-data-page-size"; sizeSelect.setAttribute("aria-label", "Rows per page");
           [10, 25, 50, 100].forEach((size) => { const option = document.createElement("option"); option.value = String(size); option.textContent = String(size); sizeSelect.appendChild(option); });
-          sizeSelect.value = String(pageSize); sizeLabel.appendChild(sizeSelect);
+          sizeSelect.value = String(pageSize); const rowCount = document.createElement("small"); rowCount.className = "admin-data-search-info"; rowCount.textContent = `Showing ${rows.length ? start + 1 : 0}–${Math.min(start + pageSize, rows.length)} of ${rows.length} row(s).`; sizeLabel.append(rowCount, sizeSelect);
           const previous = document.createElement("button"); previous.type = "button"; previous.textContent = "Previous"; previous.disabled = pageIndex === 0;
           const pageInfo = document.createElement("span"); pageInfo.textContent = `Page ${pageIndex + 1} of ${pageCount}`;
           const next = document.createElement("button"); next.type = "button"; next.textContent = "Next"; next.disabled = start + pageSize >= rows.length;
@@ -14766,7 +14783,7 @@ if (recentContainer) {
           const target=$a("moneyVendorsTable"); if(!target)return; target.replaceChildren();
           const wrap=document.createElement("div"),table=document.createElement("table"),head=document.createElement("thead"),header=document.createElement("tr"),body=document.createElement("tbody");wrap.className="money-center-table-wrap";table.className="money-center-table";
           const vendorRows=moneyCenterData?.vendors||[],pageKey=target.id||"money-vendors",pageSize=moneyTablePageSizes.get(pageKey)||10,pageCount=Math.max(1,Math.ceil(vendorRows.length/pageSize)),pageIndex=Math.min(moneyTablePageIndexes.get(pageKey)||0,pageCount-1),start=pageIndex*pageSize,pageRows=vendorRows.slice(start,start+pageSize);moneyTablePageIndexes.set(pageKey,pageIndex);
-          const controls=document.createElement("div");controls.className="admin-table-pagination money-table-pagination";const sizeLabel=document.createElement("label");sizeLabel.className="admin-table-pagination__size";sizeLabel.textContent="Rows";const sizeSelect=document.createElement("select");sizeSelect.className="admin-data-page-size";sizeSelect.setAttribute("aria-label","Rows per page");[10,25,50,100].forEach(size=>{const option=document.createElement("option");option.value=String(size);option.textContent=String(size);sizeSelect.appendChild(option);});sizeSelect.value=String(pageSize);sizeLabel.appendChild(sizeSelect);const previous=document.createElement("button");previous.type="button";previous.textContent="Previous";previous.disabled=pageIndex===0;const pageInfo=document.createElement("span");pageInfo.textContent=`Page ${pageIndex+1} of ${pageCount}`;const next=document.createElement("button");next.type="button";next.textContent="Next";next.disabled=start+pageSize>=vendorRows.length;controls.append(sizeLabel,previous,pageInfo,next);wrap.appendChild(controls);sizeSelect.addEventListener("change",()=>{moneyTablePageSizes.set(pageKey,Number(sizeSelect.value)||10);moneyTablePageIndexes.set(pageKey,0);renderMoneyCenter();});previous.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,Math.max(0,pageIndex-1));renderMoneyCenter();});next.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,pageIndex+1);renderMoneyCenter();});
+          const controls=document.createElement("div");controls.className="admin-table-pagination money-table-pagination";const sizeLabel=document.createElement("label");sizeLabel.className="admin-table-pagination__size";const sizeSelect=document.createElement("select");sizeSelect.className="admin-data-page-size";sizeSelect.setAttribute("aria-label","Rows per page");[10,25,50,100].forEach(size=>{const option=document.createElement("option");option.value=String(size);option.textContent=String(size);sizeSelect.appendChild(option);});sizeSelect.value=String(pageSize);const rowCount=document.createElement("small");rowCount.className="admin-data-search-info";rowCount.textContent=`Showing ${vendorRows.length?start+1:0}–${Math.min(start+pageSize,vendorRows.length)} of ${vendorRows.length} row(s).`;sizeLabel.append(rowCount,sizeSelect);const previous=document.createElement("button");previous.type="button";previous.textContent="Previous";previous.disabled=pageIndex===0;const pageInfo=document.createElement("span");pageInfo.textContent=`Page ${pageIndex+1} of ${pageCount}`;const next=document.createElement("button");next.type="button";next.textContent="Next";next.disabled=start+pageSize>=vendorRows.length;controls.append(sizeLabel,previous,pageInfo,next);wrap.appendChild(controls);sizeSelect.addEventListener("change",()=>{moneyTablePageSizes.set(pageKey,Number(sizeSelect.value)||10);moneyTablePageIndexes.set(pageKey,0);renderMoneyCenter();});previous.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,Math.max(0,pageIndex-1));renderMoneyCenter();});next.addEventListener("click",()=>{moneyTablePageIndexes.set(pageKey,pageIndex+1);renderMoneyCenter();});
           ["Operator","Onboarding","Cashfree vendor","Cashfree status","Settlement frequency","Actions"].forEach(label=>{const th=document.createElement("th");th.textContent=label;header.appendChild(th);});head.appendChild(header);table.append(head,body);
           pageRows.forEach((vendor)=>{
             const tr=document.createElement("tr");
