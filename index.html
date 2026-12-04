@@ -5951,6 +5951,13 @@
       #adminPanel .admin-bus-existing-documents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin-top:10px; }
       #adminPanel .admin-bus-existing-documents:empty { display:none; }
       #adminPanel .admin-bus-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid #e8eef1; }
+      #adminPanel .admin-conductor-form { max-width:1100px; margin:0; padding:18px; border:1px solid #dce5f0; border-radius:14px; background:#fff; box-shadow:none; }
+      #adminPanel .admin-conductor-form [data-conductor-step][hidden] { display:none !important; }
+      #adminPanel .admin-conductor-form [data-conductor-step] > h4 { margin:0 0 5px; color:#152543; font-size:16px; }
+      #adminPanel .admin-conductor-form .operator-onboarding-grid { margin-top:8px; }
+      #adminPanel .admin-conductor-form-actions { justify-content:space-between; margin-top:18px; padding-top:14px; border-top:1px solid #e8eef1; }
+      #adminPanel .admin-conductor-form-actions button { min-height:36px; padding:8px 15px; border-radius:999px; }
+      @media(max-width:680px) { #adminPanel .admin-conductor-form { padding:14px; } #adminPanel .admin-conductor-form .operator-onboarding-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .admin-conductor-form .operator-onboarding-field--wide { grid-column:auto; } #adminPanel .admin-conductor-steps { grid-template-columns:repeat(3,minmax(0,1fr)); } #adminPanel .admin-conductor-steps li { align-items:flex-start; flex-direction:column; font-size:9px; } }
       #adminPanel .admin-bus-form-actions .row-action { min-height:36px !important; padding:8px 15px !important; border-radius:999px !important; font-size:12px !important; }
       @media(max-width:680px) {
         #adminPanel .admin-section-view.active.admin-editor-screen form.admin-bus-form.admin-focused-form { margin:12px 0; padding:16px; }
@@ -6316,7 +6323,7 @@
             if(/\b(save|save payment|save schedule)\b/.test(value))return "save";
             if(/\b(delete|remove|permanently delete)\b/.test(value)||/\barchive\b/.test(value))return /\barchive\b/.test(value)?"archive":"delete";
             if(/\bcancel\b/.test(value)||/\breject\b/.test(value))return "cancel";
-            if(/\b(request changes|correction|warning)\b/.test(value))return "warning";
+            if(/\b(request changes|correction|warning|objection)\b/.test(value))return "warning";
             if(/\b(reconcile|refresh|retry|sync)\b/.test(value))return "refresh";
             if(/\b(add|register)\b/.test(value))return "add";
             if(/\b(manage|settings)\b/.test(value))return "manage";
@@ -7200,24 +7207,50 @@
                 <button type="button" id="conductorEditBack" class="row-action" style="margin:0 0 16px">← Back to conductors</button>
                 <div class="operator-onboarding-heading"><div><h3>Edit conductor</h3><p>Saving updated details sends the profile back to pending review.</p></div><span class="operator-onboarding-tag">FLEET DETAILS</span></div>
                 <section class="operator-onboarding-card">
-                  <form id="conductorEditForm" class="operator-onboarding-form">
-                    <label for="conductorEditName">Conductor name <em>Required</em><input id="conductorEditName" required maxlength="120" /></label>
-                    <label for="conductorEditStaffCode">Operator-issued Staff ID <em>Optional</em><input id="conductorEditStaffCode" type="text" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,31}" autocomplete="off" spellcheck="false" placeholder="Example: CT-014" title="Use 1–32 letters, numbers, hyphens or underscores" /></label>
-                    <label for="conductorEditEmail">Conductor email <em>Required</em><input id="conductorEditEmail" type="email" required maxlength="254" /></label>
-                    <label for="conductorEditPhone">Phone number <em>Optional</em><input id="conductorEditPhone" type="tel" maxlength="40" /></label>
-                    <p class="operator-onboarding-help"><strong>Personal &amp; emergency details</strong></p>
-                    <label for="conductorEditDateOfBirth">Date of birth <em>Optional</em><input id="conductorEditDateOfBirth" type="date" /></label>
-                    <label for="conductorEditCurrentAddress">Current address <em>Optional</em><textarea id="conductorEditCurrentAddress" maxlength="500" rows="3"></textarea></label>
-                    <label for="conductorEditEmergencyName">Emergency contact name <em>Optional</em><input id="conductorEditEmergencyName" maxlength="120" /></label>
-                    <label for="conductorEditEmergencyRelation">Emergency contact relationship <em>Optional</em><input id="conductorEditEmergencyRelation" maxlength="60" placeholder="Example: Parent" /></label>
-                    <label for="conductorEditEmergencyPhone">Emergency contact phone <em>Optional</em><input id="conductorEditEmergencyPhone" type="tel" maxlength="40" /></label>
-                    <p class="operator-onboarding-help"><strong>Conductor licence &amp; badge details</strong></p>
-                    <label for="conductorEditLicenseNumber">Conductor licence number <em>Optional · enter with its issuing authority when required</em><input id="conductorEditLicenseNumber" maxlength="40" autocomplete="off" /></label>
-                    <label for="conductorEditLicenseAuthority">Licence issuing authority / RTO <em>Required with licence number</em><input id="conductorEditLicenseAuthority" maxlength="120" /></label>
-                    <label for="conductorEditLicenseValidUntil">Licence valid through <em>Optional</em><input id="conductorEditLicenseValidUntil" type="date" /></label>
-                    <label for="conductorEditBadgeNumber">Conductor badge number <em>Optional</em><input id="conductorEditBadgeNumber" maxlength="32" autocomplete="off" /></label>
-                    <p class="operator-onboarding-help">Personal and emergency details are used for staff records, admin verification and emergency contact. Enter both emergency contact name and phone if provided. Licence requirements can vary by state and service. Do not enter Aadhaar, PAN, bank or medical details.</p>
-                    <div class="operator-onboarding-actions"><button type="submit" class="row-action is-positive">Save and send for review</button></div>
+                  <form id="conductorEditForm" class="admin-conductor-form operator-onboarding-form" novalidate>
+                    <ol class="operator-onboarding-steps admin-conductor-steps" aria-label="Conductor form steps">
+                      <li data-conductor-step-indicator="1" aria-current="step"><span>1</span> Contact &amp; staff</li>
+                      <li data-conductor-step-indicator="2"><span>2</span> Personal details</li>
+                      <li data-conductor-step-indicator="3"><span>3</span> Licence &amp; badge</li>
+                    </ol>
+                    <section data-conductor-step="1">
+                      <h4>Contact &amp; staff details</h4>
+                      <p class="operator-onboarding-intro">Enter the conductor's work identity and contact information.</p>
+                      <div class="operator-onboarding-grid">
+                        <div><label for="conductorEditName">Conductor name <em>Required</em></label><input id="conductorEditName" required maxlength="120" /></div>
+                        <div><label for="conductorEditStaffCode">Operator-issued Staff ID <em>Optional</em></label><input id="conductorEditStaffCode" type="text" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,31}" autocomplete="off" spellcheck="false" placeholder="Example: CT-014" title="Use 1–32 letters, numbers, hyphens or underscores" /></div>
+                        <div><label for="conductorEditEmail">Conductor email <em>Required</em></label><input id="conductorEditEmail" type="email" required maxlength="254" /></div>
+                        <div><label for="conductorEditPhone">Phone number <em>Optional</em></label><input id="conductorEditPhone" type="tel" maxlength="40" /></div>
+                      </div>
+                    </section>
+                    <section data-conductor-step="2" hidden>
+                      <h4>Personal &amp; emergency details</h4>
+                      <p class="operator-onboarding-intro">These optional details support staff records and emergency contact.</p>
+                      <div class="operator-onboarding-grid">
+                        <div><label for="conductorEditDateOfBirth">Date of birth <em>Optional</em></label><input id="conductorEditDateOfBirth" type="date" /></div>
+                        <div class="operator-onboarding-field--wide"><label for="conductorEditCurrentAddress">Current address <em>Optional</em></label><textarea id="conductorEditCurrentAddress" maxlength="500" rows="3"></textarea></div>
+                        <div><label for="conductorEditEmergencyName">Emergency contact name <em>Optional</em></label><input id="conductorEditEmergencyName" maxlength="120" /></div>
+                        <div><label for="conductorEditEmergencyRelation">Emergency contact relationship <em>Optional</em></label><input id="conductorEditEmergencyRelation" maxlength="60" placeholder="Example: Parent" /></div>
+                        <div><label for="conductorEditEmergencyPhone">Emergency contact phone <em>Optional</em></label><input id="conductorEditEmergencyPhone" type="tel" maxlength="40" /></div>
+                      </div>
+                    </section>
+                    <section data-conductor-step="3" hidden>
+                      <h4>Conductor licence &amp; badge details</h4>
+                      <p class="operator-onboarding-intro">Enter licence details where required for this service and state.</p>
+                      <div class="operator-onboarding-grid">
+                        <div><label for="conductorEditLicenseNumber">Conductor licence number <em>Optional · enter with its issuing authority when required</em></label><input id="conductorEditLicenseNumber" maxlength="40" autocomplete="off" /></div>
+                        <div><label for="conductorEditLicenseAuthority">Licence issuing authority / RTO <em>Required with licence number</em></label><input id="conductorEditLicenseAuthority" maxlength="120" /></div>
+                        <div><label for="conductorEditLicenseValidUntil">Licence valid through <em>Optional</em></label><input id="conductorEditLicenseValidUntil" type="date" /></div>
+                        <div><label for="conductorEditBadgeNumber">Conductor badge number <em>Optional</em></label><input id="conductorEditBadgeNumber" maxlength="32" autocomplete="off" /></div>
+                      </div>
+                    </section>
+                    <p class="operator-onboarding-help">Enter both emergency contact name and phone if provided. Personal details are used for staff records, admin verification and emergency contact. Do not enter Aadhaar, PAN, bank or medical details.</p>
+                    <div class="operator-onboarding-actions admin-conductor-form-actions">
+                      <button id="conductorEditStepBack" type="button" class="row-action is-view" hidden>Back</button>
+                      <span class="operator-onboarding-spacer"></span>
+                      <button id="conductorEditStepNext" type="button" class="row-action is-view">Continue</button>
+                      <button id="conductorEditStepSubmit" type="submit" class="row-action is-positive" hidden>Save and send for review</button>
+                    </div>
                   </form>
                 </section>
               </div>
@@ -12051,21 +12084,34 @@
           [["Conductor name",conductor.crew_name],["Staff ID",conductor.staff_code],["Email",conductor.email],["Phone",conductor.phone],["Date of birth",conductor.date_of_birth],["Current address",conductor.current_address],["Emergency contact name",conductor.emergency_contact_name],["Emergency contact relationship",conductor.emergency_contact_relationship],["Emergency contact phone",conductor.emergency_contact_phone],["Conductor licence number",conductor.conductor_license_number],["Licence issuing authority",conductor.conductor_license_authority],["Licence valid through",conductor.conductor_license_valid_until],["Badge number",conductor.conductor_badge_number],["Operator",conductor.operator_name],["Assigned bus",conductor.bus_name?conductor.bus_name+(conductor.bus_number?" · "+conductor.bus_number:""):"Unassigned"],["Access",conductor.active?"Active":"Inactive"]].forEach(([label,value])=>{const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";dt.textContent=label;const shown=value==null?"":String(value).trim();dd.textContent=shown||"Not provided";if(!shown)dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);});
           group.appendChild(grid);content.appendChild(group);
           const actions=document.createElement("div");actions.className="operator-onboarding-actions";
-          const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit conductor";edit.onclick=()=>openConductorEdit(conductor);actions.appendChild(edit);
           const canReview=["pending_review","needs_changes"].includes(state);let reviewPanel=null;
           if(canReview){
             reviewPanel=document.createElement("section");reviewPanel.className="operator-onboarding-detail-group";reviewPanel.hidden=true;
-            const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review conductor details";reviewPanel.appendChild(reviewHeading);
-            const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select fields the operator should update and add a short review note.";reviewPanel.appendChild(help);
+            const reviewHeading=document.createElement("h4");reviewHeading.textContent="Request an objection";reviewPanel.appendChild(reviewHeading);
+            const help=document.createElement("p");help.className="operator-onboarding-help";help.textContent="Select the fields to correct and add a note. Click Objection again to send it.";reviewPanel.appendChild(help);
             const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";
             for(const [key,label] of [["crew_name","Conductor name"],["staff_code","Staff ID"],["email","Email"],["phone","Phone number"],["date_of_birth","Date of birth"],["current_address","Current address"],["emergency_contact_name","Emergency contact name"],["emergency_contact_relationship","Emergency contact relationship"],["emergency_contact_phone","Emergency contact phone"],["conductor_license_number","Conductor licence number"],["conductor_license_authority","Licence issuing authority"],["conductor_license_valid_until","Licence valid through"],["conductor_badge_number","Badge number"]]){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=review.fields.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
             const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=review.note;reviewPanel.appendChild(note);
-            const request=document.createElement("button");request.type="button";request.className="row-action danger is-danger";request.textContent="Request changes";request.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}request.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeConductorReview();msg("Conductor correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request conductor changes: "+error.message,true);request.disabled=false;}};
-            const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="row-action is-view";reviewButton.textContent="Review";reviewButton.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;reviewButton.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
-            const verify=document.createElement("button");verify.type="button";verify.className="row-action is-positive";verify.textContent="Verify conductor";verify.onclick=async()=>{if(!confirm("Verify this conductor? The profile will remain inactive until access is enabled."))return;verify.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"approved",p_review_note:null})});closeConductorReview();msg("Conductor verified. Enable its Active toggle when it is ready for duty.");await loadAll();}catch(error){msg("Could not verify conductor: "+error.message,true);verify.disabled=false;}};
-            actions.append(reviewButton,verify);reviewPanel.appendChild(request);
-          }
+            const verify=makeFleetRowAction("verify","Verify conductor");verify.onclick=async()=>{if(!confirm("Verify this conductor? The profile will remain inactive until access is enabled."))return;verify.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"approved",p_review_note:null})});closeConductorReview();msg("Conductor verified. Enable its Active toggle when it is ready for duty.");await loadAll();}catch(error){msg("Could not verify conductor: "+error.message,true);verify.disabled=false;}};
+            const objection=makeFleetRowAction("objection","Objection");objection.onclick=async()=>{if(reviewPanel.hidden){reviewPanel.hidden=false;reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});return;}const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}objection.disabled=true;try{await req("rpc/app_admin_review_conductor_onboarding",{method:"POST",body:JSON.stringify({p_crew_id:conductor.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeConductorReview();msg("Conductor correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request conductor changes: "+error.message,true);objection.disabled=false;}};
+            actions.append(verify,objection);
+          }else{const edit=makeFleetRowAction("edit","Edit conductor");edit.onclick=()=>openConductorEdit(conductor);actions.appendChild(edit);}
           content.appendChild(actions);if(reviewPanel)content.appendChild(reviewPanel);
+        }
+        function setConductorEditStep(step) {
+          const form=$a("conductorEditForm");if(!form)return;
+          conductorEditStep=Math.max(1,Math.min(3,step));
+          form.querySelectorAll("[data-conductor-step]").forEach((panel)=>{panel.hidden=Number(panel.dataset.conductorStep)!==conductorEditStep;});
+          form.querySelectorAll("[data-conductor-step-indicator]").forEach((item)=>{if(Number(item.dataset.conductorStepIndicator)===conductorEditStep)item.setAttribute("aria-current","step");else item.removeAttribute("aria-current");});
+          $a("conductorEditStepBack").hidden=conductorEditStep===1;$a("conductorEditStepNext").hidden=conductorEditStep===3;$a("conductorEditStepSubmit").hidden=conductorEditStep!==3;
+          form.querySelector(`[data-conductor-step="${conductorEditStep}"]`)?.scrollIntoView({behavior:"smooth",block:"nearest"});
+        }
+        function validateConductorEditStep() {
+          const form=$a("conductorEditForm"),panel=form?.querySelector(`[data-conductor-step="${conductorEditStep}"]`);if(!form||!panel)return false;
+          for(const field of panel.querySelectorAll("input[required],select[required]"))if(!field.disabled&&!field.reportValidity())return false;
+          if(conductorEditStep===2){const name=$a("conductorEditEmergencyName").value.trim(),phone=$a("conductorEditEmergencyPhone").value.trim();if(Boolean(name)!==Boolean(phone)){msg("Enter both the emergency contact name and phone.",true);return false;}}
+          if(conductorEditStep===3){const number=$a("conductorEditLicenseNumber").value.trim(),authority=$a("conductorEditLicenseAuthority").value.trim();if(Boolean(number)!==Boolean(authority)){msg("Enter both the conductor licence number and issuing authority.",true);return false;}}
+          return true;
         }
         function openConductorEdit(conductor) {
           editingConductorId=conductor.id;
@@ -12082,15 +12128,22 @@
           $a("conductorEditLicenseAuthority").value=conductor.conductor_license_authority||"";
           $a("conductorEditLicenseValidUntil").value=conductor.conductor_license_valid_until||"";
           $a("conductorEditBadgeNumber").value=conductor.conductor_badge_number||"";
+          setConductorEditStep(1);
           setConductorView("edit");
           $a("conductorEditName")?.focus();
         }
         $a("conductorDetailsBack")?.addEventListener("click",closeConductorReview);
         $a("conductorEditBack")?.addEventListener("click",()=>setConductorView("landing"));
+        $a("conductorEditStepBack")?.addEventListener("click",()=>setConductorEditStep(conductorEditStep-1));
+        $a("conductorEditStepNext")?.addEventListener("click",()=>{if(validateConductorEditStep())setConductorEditStep(conductorEditStep+1);});
+        $a("conductorEditForm")?.addEventListener("submit",(event)=>{if(conductorEditStep<3){event.preventDefault();event.stopImmediatePropagation();if(validateConductorEditStep())setConductorEditStep(conductorEditStep+1);}},true);
         $a("conductorEditForm")?.addEventListener("submit",async(event)=>{
           event.preventDefault();
           const button=$a("conductorEditForm").querySelector("button[type=submit]");
-          if(!editingConductorId||!$a("conductorEditForm").reportValidity())return;
+          if(!editingConductorId)return;
+          if(!validateConductorEditStep())return;
+          const requiredConductorFields=[$a("conductorEditName"),$a("conductorEditEmail")];
+          if(requiredConductorFields.some((field)=>!field.checkValidity())){setConductorEditStep(1);requiredConductorFields.find((field)=>!field.checkValidity())?.reportValidity();return;}
           const emergencyName=$a("conductorEditEmergencyName").value.trim(),emergencyPhone=$a("conductorEditEmergencyPhone").value.trim();
           const licenseNumber=$a("conductorEditLicenseNumber").value.trim(),licenseAuthority=$a("conductorEditLicenseAuthority").value.trim();
           if(Boolean(emergencyName)!==Boolean(emergencyPhone)){msg("Enter both the emergency contact name and phone.",true);return;}
@@ -12192,29 +12245,46 @@
           for(const [type,label] of Object.entries(currentBusDocumentLabels)){const doc=(bus.app_bus_documents||[]).find((item)=>item.doc_type===type),legacy=legacyDocumentFields[type]||{},item=document.createElement("div");item.className="admin-bus-review-document";const title=document.createElement("strong");title.textContent=label;item.appendChild(title);if(doc?.path)item.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));const values=[["Document number",doc?.document_number||legacy.number], ["Valid from",doc?.valid_from], ["Valid to",doc?.valid_to||legacy.to], ["Upload",doc?.path||doc?.file_name?"Uploaded":null]];for(const [caption,value] of values){const line=document.createElement("p"),labelNode=document.createElement("strong"),valueNode=document.createElement("span");line.className="operator-onboarding-help";line.style.margin="0";labelNode.textContent=caption+": ";const shown=value==null?"":String(value).trim();valueNode.textContent=shown||"Not provided";if(!shown)valueNode.classList.add("is-missing");line.append(labelNode,valueNode);item.appendChild(line);}docs.appendChild(item);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
           const actionBar=document.createElement("div");actionBar.className="operator-onboarding-actions";
           const reviewPanel=document.createElement("section");reviewPanel.className="operator-onboarding-detail-group";reviewPanel.hidden=true;
-          const edit=document.createElement("button");edit.type="button";edit.className="row-action is-edit";edit.textContent="Edit bus";edit.onclick=()=>openAdminBusEdit(bus);
           const canReview=["pending_review","needs_changes"].includes(state);
           if(canReview){
-            const review=document.createElement("button");review.type="button";review.className="row-action is-view";review.textContent="Review";
-            review.onclick=()=>{reviewPanel.hidden=!reviewPanel.hidden;review.textContent=reviewPanel.hidden?"Review":"Close review";if(!reviewPanel.hidden)reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});};
-            const verify=document.createElement("button");verify.type="button";verify.className="row-action is-positive";verify.textContent="Verify bus";
+            const verify=makeFleetRowAction("verify","Verify bus");
             verify.onclick=async()=>{if(!confirm("Verify this bus? It will remain inactive until you turn on the Active toggle."))return;verify.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus verified. Turn on its Active toggle when it is ready for use.");await loadAll();}catch(error){msg("Could not verify bus: "+error.message,true);verify.disabled=false;}};
-            actionBar.append(review,verify);
-          }else actionBar.append(edit);
+            const objection=makeFleetRowAction("objection","Objection");
+            objection.onclick=async()=>{if(reviewPanel.hidden){reviewPanel.hidden=false;reviewPanel.scrollIntoView({behavior:"smooth",block:"start"});return;}const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}objection.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);objection.disabled=false;}};
+            actionBar.append(verify,objection);
+          }else{const edit=makeFleetRowAction("edit","Edit bus");edit.onclick=()=>openAdminBusEdit(bus);actionBar.appendChild(edit);}
           content.appendChild(actionBar);
-          const reviewHeading=document.createElement("h4");reviewHeading.textContent="Review bus details";reviewPanel.appendChild(reviewHeading);
-          const reviewHelp=document.createElement("p");reviewHelp.className="operator-onboarding-help";reviewHelp.textContent="Select fields the operator should update and add a short review note.";reviewPanel.appendChild(reviewHelp);
+          const reviewHeading=document.createElement("h4");reviewHeading.textContent="Request an objection";reviewPanel.appendChild(reviewHeading);
+          const reviewHelp=document.createElement("p");reviewHelp.className="operator-onboarding-help";reviewHelp.textContent="Select the fields to correct and add a note. Click Objection again to send it.";reviewPanel.appendChild(reviewHelp);
           const fieldList=document.createElement("div");fieldList.className="operator-review-field-list";const keys=[["bus_name","Bus name"],["bus_number","RC registration number"],["bus_type","Bus type"],["seat_layout","Seat layout"],["total_seats","Seat capacity"],["registered_owner_name","Registered owner name"],["registration_certificate","RC document"],["permit","Vehicle permit"],["road_tax","Road tax receipt"],["insurance","Insurance certificate"],["fitness","Fitness certificate"],["puc","PUC document"]];
           for(const [key,label] of keys){const item=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=requested.includes(key);item.append(check,document.createTextNode(label));fieldList.appendChild(item);}reviewPanel.appendChild(fieldList);
           const note=document.createElement("textarea");note.className="operator-review-note-input";note.placeholder="Add a short review note for the operator";note.maxLength=500;note.value=reviewerNote;reviewPanel.appendChild(note);
-          const corrections=document.createElement("button");corrections.type="button";corrections.className="row-action danger is-danger";corrections.textContent="Request changes";corrections.onclick=async()=>{const fields=[...fieldList.querySelectorAll("input:checked")].map((input)=>input.value),remark=note.value.trim();if(!fields.length||!remark){msg("Select fields and add a review note.",true);return;}corrections.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"needs_changes",p_review_note:"BT_REVIEW_V1:"+JSON.stringify({fields,note:remark})})});closeBusOnboardingReview();msg("Bus correction request sent to the operator.");await loadAll();}catch(error){msg("Could not request bus changes: "+error.message,true);corrections.disabled=false;}};
-          reviewPanel.appendChild(corrections);if(canReview)content.appendChild(reviewPanel);
+          if(canReview)content.appendChild(reviewPanel);
         }
+        const iconifyAdminAction = (button) => {
+          window.BusTripAdminTableTools?.iconifyButton(button);
+          return button;
+        };
         const makeFleetRowAction = (kind,label) => {
-          const button=document.createElement("button");button.type="button";button.className="row-action admin-icon-action "+(kind==="view"?"is-view":"is-edit");button.title=label;button.setAttribute("aria-label",label);
-          const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
-          svg.innerHTML=kind==="view"?'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>';
-          button.appendChild(svg);return button;
+          const button=document.createElement("button");
+          const styles={view:"is-view",edit:"is-edit",verify:"is-positive",objection:"is-warning"};
+          const paths={
+            view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+            edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+            verify:'<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
+            objection:'<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>'
+          };
+          button.type="button";
+          button.className="row-action admin-icon-action "+(styles[kind]||"is-view");
+          button.title=label;
+          button.setAttribute("aria-label",label);
+          const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+          svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+          svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");
+          svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+          svg.innerHTML=paths[kind]||paths.view;
+          button.appendChild(svg);
+          return button;
         };
         const makeFleetStatusToggle = (active,label,disabled=false,disabledTitle="") => {
           const toggle=document.createElement("button");toggle.type="button";toggle.className="fleet-status-toggle is-active-toggle "+(active?"is-active":"is-inactive");toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(Boolean(active)));toggle.setAttribute("aria-label",(active?"Deactivate ":"Activate ")+label);toggle.disabled=disabled;toggle.title=disabledTitle||(active?"Deactivate "+label:"Activate "+label);
@@ -12369,8 +12439,11 @@
             });
             const td = document.createElement("td");
             td.className = "action-cell";
+            const fleetReviewPending = id === "currentOperators"
+              ? ["pending_review","needs_changes"].includes(operatorOnboarding?.status)
+              : ["currentBuses","currentConductors"].includes(id) && ["pending_review","needs_changes"].includes(x.onboarding_status);
             if (id === "currentOperators") {
-              const view = makeFleetRowAction("view","View operator details");
+              const view = makeFleetRowAction("view",fleetReviewPending?"Review operator":"View operator details");
               view.onclick = async () => {
                 try {
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
@@ -12424,16 +12497,16 @@
                   content.appendChild(docsGrid);
                   const reviewActions = document.createElement("div"); reviewActions.className = "operator-onboarding-actions";
                   if (rawStatus === "verified") {
-              const cashfreeVendor = document.createElement("button"); cashfreeVendor.type = "button"; cashfreeVendor.className = "row-action is-view"; cashfreeVendor.textContent = record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement";
+              const cashfreeVendor = iconifyAdminAction(Object.assign(document.createElement("button"), { type: "button", className: "row-action is-view", textContent: record.cashfree_vendor_id ? "Refresh Cashfree verification" : "Register Cashfree settlement" }));
                     cashfreeVendor.onclick = async () => {
-                      cashfreeVendor.disabled = true; cashfreeVendor.textContent = "Checking Cashfree…";
+                      cashfreeVendor.disabled = true; cashfreeVendor.title = "Checking Cashfree…"; cashfreeVendor.setAttribute("aria-label", "Checking Cashfree…");
                       try {
                         const result = await adminBusRequest("/functions/v1/cashfree-register-operator", { method: "POST", body: JSON.stringify({ operator_id: x.id }) });
                         msg(`Cashfree vendor ${result.status || "registered"}. ${result.released_settlements || 0} held settlement(s) released to the payment queue.${result.more_held_settlements ? " Refresh the vendor again to release the remaining held settlements." : ""}`);
                         const latest = await req("app_operator_onboarding?select=cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at&operator_id=eq." + enc(x.id));
                         const latestRecord = Array.isArray(latest) ? latest[0] : null;
-                        if (latestRecord) { settlementText.textContent = `Cashfree vendor: ${latestRecord.cashfree_vendor_status || "UNKNOWN"} · Platform commission 7% · Operator share 93% · Default settlement T+1`; cashfreeVendor.textContent = "Refresh Cashfree verification"; }
-                      } catch (error) { msg("Cashfree vendor setup failed: " + error.message, true); cashfreeVendor.textContent = "Retry Cashfree setup"; }
+                        if (latestRecord) { settlementText.textContent = `Cashfree vendor: ${latestRecord.cashfree_vendor_status || "UNKNOWN"} · Platform commission 7% · Operator share 93% · Default settlement T+1`; cashfreeVendor.title = "Refresh Cashfree verification"; cashfreeVendor.setAttribute("aria-label", "Refresh Cashfree verification"); }
+                      } catch (error) { msg("Cashfree vendor setup failed: " + error.message, true); cashfreeVendor.title = "Retry Cashfree setup"; cashfreeVendor.setAttribute("aria-label", "Retry Cashfree setup"); }
                       finally { cashfreeVendor.disabled = false; }
                     };
                     reviewActions.appendChild(cashfreeVendor);
@@ -12442,10 +12515,10 @@
                   requestPanel.hidden = true;
                   const canReviewKyc = rawStatus === "pending_review" || rawStatus === "needs_changes";
                   if (canReviewKyc) {
-                  const reviewButton = document.createElement("button"); reviewButton.type = "button"; reviewButton.className = "row-action is-view"; reviewButton.textContent = "Review";
-                  reviewButton.onclick = () => { requestPanel.hidden = !requestPanel.hidden; reviewButton.textContent = requestPanel.hidden ? "Review" : "Close review"; if (!requestPanel.hidden) requestPanel.scrollIntoView({ behavior: "smooth", block: "start" }); };
-                  reviewActions.appendChild(reviewButton);
-                  const verifyProfile = document.createElement("button"); verifyProfile.type = "button"; verifyProfile.className = "row-action is-positive"; verifyProfile.textContent = "Mark KYC verified";
+                  const objection = makeFleetRowAction("objection", "Objection");
+
+
+                  const verifyProfile = makeFleetRowAction("verify", "Verify operator KYC");
                   verifyProfile.onclick = async () => {
                     const requiredFields = ["legal_name", "business_type", "owner_name", "owner_phone", "owner_email", "business_pan", "account_holder", "account_number", "ifsc", "operating_regions", "service_model", "bus_service_types"];
                     const requiredDocs = ["business_pan", "bank_proof"];
@@ -12458,16 +12531,16 @@
                     if (conditionalDocs.some(([value, type]) => value && !(record.documents || []).some((doc) => doc.type === type))) { msg("Upload the supporting document for each optional KYC identifier that was provided.", true); return; }
                     try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "verified", review_note: null, updated_at: new Date().toISOString() }) }); msg("Operator KYC marked verified. You can activate the profile after Auth access is ready."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not update KYC status: " + error.message, true); }
                   };
-                  const requestHeading = document.createElement("h4"); requestHeading.textContent = "Request specific corrections"; requestPanel.appendChild(requestHeading);
-                  const requestHelp = document.createElement("p"); requestHelp.className = "operator-onboarding-help"; requestHelp.textContent = "Select only the fields the operator needs to update. All other fields will be locked in the correction form."; requestPanel.appendChild(requestHelp);
+                  const requestHeading = document.createElement("h4"); requestHeading.textContent = "Request an objection"; requestPanel.appendChild(requestHeading);
+                  const requestHelp = document.createElement("p"); requestHelp.className = "operator-onboarding-help"; requestHelp.textContent = "Select the fields to correct and add a note. Click Objection again to send it."; requestPanel.appendChild(requestHelp);
                   const fieldList = document.createElement("div"); fieldList.className = "operator-review-field-list";
                   operatorReviewFields.forEach(([key, label]) => { const item = document.createElement("label"), check = document.createElement("input"); check.type = "checkbox"; check.value = key; check.dataset.reviewField = "true"; item.append(check, document.createTextNode(label)); fieldList.appendChild(item); });
                   const noteInput = document.createElement("textarea"); noteInput.className = "operator-review-note-input"; noteInput.placeholder = "Add a short note for the operator"; noteInput.maxLength = 500; noteInput.setAttribute("aria-label", "Review remark");
-                  const submitChanges = document.createElement("button"); submitChanges.type = "button"; submitChanges.className = "row-action danger is-danger"; submitChanges.textContent = "Send correction request";
-                  submitChanges.onclick = async () => { const fields = [...fieldList.querySelectorAll("input:checked")].map((input) => input.value), note = noteInput.value.trim(); if (!fields.length) { msg("Select at least one field to request a correction.", true); return; } if (!note) { msg("Add a short review remark for the operator.", true); noteInput.focus(); return; } submitChanges.disabled = true; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: "BT_REVIEW_V1:" + JSON.stringify({ fields, note }), updated_at: new Date().toISOString() }) }); msg("Selected corrections and review remark sent to the operator."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not record the review: " + error.message, true); submitChanges.disabled = false; } };
-                  requestPanel.append(fieldList, noteInput, submitChanges);
-                  reviewActions.appendChild(verifyProfile);
-                  } else { const editProfile = document.createElement("button"); editProfile.type = "button"; editProfile.className = "row-action is-edit"; editProfile.textContent = "Edit profile"; editProfile.onclick = () => edit.click(); reviewActions.appendChild(editProfile); }
+
+                  objection.onclick = async () => { if (requestPanel.hidden) { requestPanel.hidden = false; requestPanel.scrollIntoView({ behavior: "smooth", block: "start" }); return; } const fields = [...fieldList.querySelectorAll("input:checked")].map((input) => input.value), note = noteInput.value.trim(); if (!fields.length) { msg("Select at least one field to request a correction.", true); return; } if (!note) { msg("Add a short review remark for the operator.", true); noteInput.focus(); return; } objection.disabled = true; try { await req("app_operator_onboarding?operator_id=eq." + enc(x.id), { method: "PATCH", body: JSON.stringify({ status: "needs_changes", review_note: "BT_REVIEW_V1:" + JSON.stringify({ fields, note }), updated_at: new Date().toISOString() }) }); msg("Selected corrections and review remark sent to the operator."); await loadAll(); setOperatorOnboardingView("landing"); } catch (error) { msg("Could not record the review: " + error.message, true); objection.disabled = false; } };
+                  requestPanel.append(fieldList, noteInput);
+                  reviewActions.append(verifyProfile, objection);
+                  } else { const editProfile = makeFleetRowAction("edit", "Edit operator profile"); editProfile.onclick = () => edit.click(); reviewActions.appendChild(editProfile); }
                   content.appendChild(reviewActions);
                   if (canReviewKyc) content.appendChild(requestPanel);
                   setOperatorOnboardingView("details");
@@ -12476,9 +12549,9 @@
               td.appendChild(view);
             }
             if (id === "currentBuses") {
-              const review=makeFleetRowAction("view","View bus details and review status");review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
+              const review=makeFleetRowAction("view",fleetReviewPending?"Review bus":"View bus details");review.onclick=()=>openBusOnboardingReview(x);td.appendChild(review);
             }
-            if (id === "currentConductors") { const view=makeFleetRowAction("view","View conductor details and review status");view.onclick=()=>openConductorReview(x);td.appendChild(view); }
+            if (id === "currentConductors") { const view=makeFleetRowAction("view",fleetReviewPending?"Review conductor":"View conductor details");view.onclick=()=>openConductorReview(x);td.appendChild(view); }
             const isFleetEdit=["currentOperators","currentBuses","currentConductors"].includes(id);
             const edit = isFleetEdit ? makeFleetRowAction("edit",id==="currentOperators"?"Edit operator profile":id==="currentBuses"?"Edit bus details":"Edit conductor details") : document.createElement("button");
             edit.type = "button";
@@ -12594,8 +12667,8 @@
                 });
               }
             };
-            if (isFleetEdit || (id !== "currentBuses" && id !== "currentOperators" && !busNeedsReview)) td.appendChild(edit);
-            if(id==="currentOperators"){
+            if (isFleetEdit ? !fleetReviewPending : !busNeedsReview) td.appendChild(edit);
+            if (id === "currentOperators" && !fleetReviewPending) {
               const subject=x.operator_name||"operator",toggle=makeFleetStatusToggle(Boolean(x.active),subject);
               toggle.onclick=async()=>{
                 const nextActive=!Boolean(x.active);
@@ -12607,12 +12680,12 @@
               };
               td.appendChild(toggle);
             }
-            if(id==="currentBuses"){
+            if (id === "currentBuses" && !fleetReviewPending) {
               const subject=x.bus_name||"bus",verified=x.onboarding_status==="approved",toggle=makeFleetStatusToggle(Boolean(x.active),subject,!verified&&!x.active,!verified&&!x.active?"Verify the bus before activation":"");
               toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;setFleetStatusToggle(toggle,nextActive,subject);toggle.disabled=true;toggle.title="Saving status…";toggle.setAttribute("aria-busy","true");try{await req("rpc/app_admin_set_bus_active",{method:"POST",body:JSON.stringify({p_bus_id:x.id,p_active:nextActive})});msg(nextActive?"Bus is active in the Operator App.":"Bus is inactive in the Operator App.");await loadAll();}catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=!verified&&!x.active;if(toggle.disabled)toggle.title="Verify the bus before activation";toggle.removeAttribute("aria-busy");msg("Could not change bus status: "+error.message,true);}};
               td.appendChild(toggle);
             }
-            if(id==="currentConductors"){
+            if (id === "currentConductors" && !fleetReviewPending) {
               const subject=x.crew_name||"conductor",verified=x.onboarding_status==="approved",toggle=makeFleetStatusToggle(Boolean(x.active),subject,!verified&&!x.active,!verified&&!x.active?"Verify the conductor before activation":"");
               toggle.onclick=async()=>{const nextActive=!Boolean(x.active);toggle.disabled=true;setFleetStatusToggle(toggle,nextActive,subject);toggle.disabled=true;toggle.title="Saving status…";toggle.setAttribute("aria-busy","true");try{await req("rpc/app_admin_set_conductor_active",{method:"POST",body:JSON.stringify({p_crew_id:x.id,p_active:nextActive})});msg(nextActive?"Conductor access is active in the Operator App.":"Conductor access is inactive in the Operator App.");await loadAll();}catch(error){setFleetStatusToggle(toggle,x.active,subject);toggle.disabled=!verified&&!x.active;if(toggle.disabled)toggle.title="Verify the conductor before activation";toggle.removeAttribute("aria-busy");msg("Could not change conductor status: "+error.message,true);}};
               td.appendChild(toggle);
@@ -12884,6 +12957,7 @@
         let editingOperatorId = null,
           editingBusRecordId = null,
           editingConductorId = null,
+          conductorEditStep = 1,
           editingRouteId = null,
           editingStopId = null;
         let currentBusSavedDocuments = [];
