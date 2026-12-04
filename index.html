@@ -6275,9 +6275,11 @@
       /* Shared presentation for every table rendered inside the Admin Panel. */
       #adminPanel .data-table-wrap,
       #adminPanel .money-center-table-wrap:has(> table) { overflow:auto; border:1px solid #dce5ed; border-radius:12px; background:#fff; box-shadow:0 5px 18px rgba(26,49,65,.06); }
-      #adminPanel .admin-data-search-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
-      #adminPanel .admin-data-search { width:min(420px,100%); min-height:38px; margin:0; padding:8px 12px; border:1px solid #d8e2e8; border-radius:9px; background:#fff; box-shadow:none; }
-      #adminPanel .admin-data-search-info { color:#788797; font-size:11px; }
+      #adminPanel .admin-data-search-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px; }
+      #adminPanel .admin-data-search-toolbar + .data-table-wrap { margin-top:0; }
+      #adminPanel .admin-data-search { box-sizing:border-box; width:min(300px,100%); min-height:34px; margin:0; padding:6px 14px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(25,45,60,.04); transition:width .2s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease; }
+      #adminPanel .admin-data-search:focus { width:min(380px,100%); border-color:#8eb3c0; background:#fff; box-shadow:0 0 0 3px rgba(45,118,139,.12); outline:none; }
+      #adminPanel .admin-data-search-info { color:#788797; font-size:11px; transition:color .18s ease,opacity .18s ease; }
       #adminPanel .admin-trip-table-section { margin-top:16px; }
       #adminPanel .admin-trip-table-section:first-of-type { margin-top:0; }
       #adminPanel .admin-trip-table-section__heading { margin:0 0 8px; color:#263f51; font-size:14px; font-weight:800; }
@@ -12783,10 +12785,11 @@
           const searchableTables = ["currentOperators", "currentConductors", "currentBuses", "currentTripsAdmin"];
           let searchInput = null;
           let searchInfo = null;
+          let searchToolbar = null;
           let searchLoadInProgress = false;
           let loadAllRowsForSearch = null;
           if (searchableTables.includes(id)) {
-            const searchToolbar = document.createElement("div");
+            searchToolbar = document.createElement("div");
             searchToolbar.className = "admin-data-search-toolbar";
             searchInput = document.createElement("input");
             searchInput.type = "search";
@@ -12802,7 +12805,6 @@
             searchInfo = document.createElement("small");
             searchInfo.className = "admin-data-search-info";
             searchToolbar.append(searchInput, searchInfo);
-            wrap.appendChild(searchToolbar);
           }
 
           if (id === "currentTripsAdmin") {
@@ -12884,6 +12886,7 @@
             });
           }
           applyTableSearch();
+          if (searchToolbar) el.appendChild(searchToolbar);
           el.appendChild(wrap);
           if (searchInput && restoreSearchFocus) {
             searchInput.focus({ preventScroll: true });
