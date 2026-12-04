@@ -12407,6 +12407,14 @@
           const value = (type) => parts.find((part) => part.type === type)?.value || "";
           return value("year") + "-" + value("month") + "-" + value("day");
         };
+        const adminDeleteErrorMessage = (error,tableName) => {
+          const detail=String(error?.message||""),normalized=detail.toLowerCase();
+          if(tableName==="app_trips"&&(normalized.includes("app_operator_settlements_order_id_fkey")||(normalized.includes("app_payment_orders")&&normalized.includes("app_operator_settlements"))))
+            return "This trip can’t be permanently deleted because its payment is linked to an operator settlement. The trip and financial records are unchanged.";
+          if(normalized.includes("foreign key constraint")||normalized.includes("violates foreign key"))
+            return "This record can’t be permanently deleted because other records are linked to it. Resolve those linked records first, then try again.";
+          return "Could not delete this record: "+(detail||"An unexpected error occurred.");
+        };
         const list = (id, rows, render) => {
           const el = $a(id);
           if (!el) return;
@@ -12771,7 +12779,7 @@
             if(!["currentOperators","currentBuses","currentConductors"].includes(id)){
               const tableName={currentRoutes:"app_routes",currentRouteStops:"app_route_stops",currentTripsAdmin:"app_trips",currentTripFares:"app_trip_fares"}[id];
               const del=document.createElement("button");del.type="button";del.className="row-action danger is-danger";del.textContent="Permanently delete";
-              del.onclick=async()=>{if(!confirm("Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this record and its linked records.')!=="DELETE")return;del.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:tableName,p_row_id:x.id})});msg("Record and its linked records were permanently deleted.");await loadAll();}catch(error){msg("Could not delete: "+error.message,true);del.disabled=false;}};
+              del.onclick=async()=>{if(!confirm("Permanently delete this record and all linked records, including related trips, bookings or tickets where applicable? This cannot be undone."))return;if(prompt('Type DELETE to permanently remove this record and its linked records.')!=="DELETE")return;del.disabled=true;try{await req("rpc/app_admin_permanently_delete",{method:"POST",body:JSON.stringify({p_table_name:tableName,p_row_id:x.id})});msg("Record and its linked records were permanently deleted.");await loadAll();}catch(error){msg(adminDeleteErrorMessage(error,tableName),true);del.disabled=false;}};
               td.appendChild(del);
             }
             tr.appendChild(td);
