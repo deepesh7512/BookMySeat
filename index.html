@@ -2146,6 +2146,12 @@
         white-space: nowrap;
         min-width: 110px;
       }
+      table th.admin-actions-heading,
+      table td.admin-actions-cell {
+        box-sizing: border-box;
+        min-width: 110px !important;
+        white-space: nowrap;
+      }
       .data-table .row-action {
         padding: 7px 10px;
         margin: 2px;
@@ -6287,8 +6293,8 @@
       #adminPanel table tbody tr:nth-child(even) { background:#f5f8fa; }
       #adminPanel table tbody tr:hover td { background:#fff1f2; }
       #adminPanel table thead tr:hover th { background:linear-gradient(135deg,#4b1116,#861c23) !important; color:#fff !important; box-shadow:inset 0 -2px 0 #d9b45f; }
-      #adminPanel table th.admin-actions-heading { text-align:center !important; }
-      #adminPanel table td.admin-actions-cell { min-width:0; padding:7px 8px !important; text-align:center; white-space:nowrap; }
+      #adminPanel table th.admin-actions-heading { min-width:110px !important; text-align:center !important; }
+      #adminPanel table td.admin-actions-cell { min-width:110px !important; padding:7px 8px !important; text-align:center; white-space:nowrap; }
       #adminPanel .admin-actions-inline { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:5px; width:max-content; margin-inline:auto; }
       #adminPanel .fleet-status-toggle,
       #adminPanel .admin-section-view .data-table .action-cell > .fleet-status-toggle { appearance:none; -webkit-appearance:none; box-sizing:border-box; display:grid !important; place-items:center; flex:0 0 38px !important; width:38px !important; min-width:38px !important; max-width:38px !important; height:24px !important; min-height:24px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:999px !important; background:transparent !important; box-shadow:none !important; line-height:0 !important; vertical-align:middle; }
@@ -6355,7 +6361,7 @@
             svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.innerHTML=iconPaths[kind]||iconPaths.more;button.replaceChildren(svg);return true;
           }
           function decorateTable(table) {
-            if(!table||!table.closest("#adminPanel")||!table.matches("table"))return;
+            if(!table||!table.matches("table"))return;
             const header=table.tHead?.rows?.[table.tHead.rows.length-1];if(!header)return;
             const actionColumns=[...header.cells].map((heading,index)=>({heading,index})).filter(({heading})=>/^actions?$/i.test(String(heading.textContent||"").trim()));
             if(!actionColumns.length)return;
@@ -6373,7 +6379,7 @@
                   cells.push(cell);for(const button of actionRow.querySelectorAll("button"))iconifyButton(button);
                 }
               }
-              let width=52;
+              let width=Math.max(110,Math.ceil(heading.scrollWidth||0));
               for(const cell of cells){
                 const controls=[...cell.querySelectorAll("button,select,input")];
                 const controlWidth=(control)=>control.matches("select,input")?Number.parseFloat(getComputedStyle(control).width)||112:control.classList.contains("fleet-status-toggle")?38:32;
@@ -6391,7 +6397,7 @@
             for(const table of new Set(tables))if(root.contains(table))decorateTable(table);
           }
           function start() {
-            const root=document.getElementById("adminPanel");if(!root)return;
+            const root=document.body;if(!root)return;
             root.querySelectorAll("table").forEach(decorateTable);
             new MutationObserver((mutations)=>{for(const mutation of mutations){if(mutation.target?.nodeType===1)scan(mutation.target,root);for(const node of mutation.addedNodes)scan(node,root);}}).observe(root,{childList:true,subtree:true});
           }
@@ -7109,6 +7115,15 @@
                   </label>
                   <label for="currentBusNumber">Registration number (RC) <em>Required</em>
                     <input id="currentBusNumber" required maxlength="20" placeholder="e.g. MP18TB0001" autocomplete="off" />
+                  </label>
+                  <label for="currentBusManufacturer">Manufacturer <em>Optional</em>
+                    <input id="currentBusManufacturer" maxlength="100" placeholder="Vehicle manufacturer" />
+                  </label>
+                  <label for="currentBusModel">Model <em>Optional</em>
+                    <input id="currentBusModel" maxlength="100" placeholder="Vehicle model" />
+                  </label>
+                  <label for="currentBusManufactureYear">Manufacturing year <em>Optional</em>
+                    <input id="currentBusManufactureYear" type="number" min="1950" max="2100" inputmode="numeric" placeholder="YYYY" />
                   </label>
                 </div>
                 </section>
@@ -12071,11 +12086,25 @@
           const screens = { landing:"conductorOnboardingLanding", details:"conductorDetailsScreen", edit:"conductorEditScreen" };
           Object.entries(screens).forEach(([name,id]) => { const screen=$a(id); if(screen) screen.hidden=name!==view; });
         }
-        function parseConductorReviewNote(value) {
+        function setCorrectionNotice(form,id,fields,note,labels) {
+          let banner=form?.querySelector("#"+id);
+          if(fields===null){banner?.remove();return;}
+          if(!banner){banner=document.createElement("div");banner.id=id;banner.className="operator-onboarding-review-status";form.prepend(banner);}
+          const names=[...fields].map((key)=>labels[key]||key);
+          banner.textContent=["Objection Marked",names.length?"Update only: "+names.join(", "):"No fields were selected for correction.",note].filter(Boolean).join(" · ");
+        }
+        function parseFleetReviewNote(value) {
           const raw=String(value||"");
           if(!raw.startsWith("BT_REVIEW_V1:"))return {fields:[],note:raw};
           try { const parsed=JSON.parse(raw.slice("BT_REVIEW_V1:".length));return {fields:Array.isArray(parsed.fields)?parsed.fields:[],note:String(parsed.note||"")}; }
           catch { return {fields:[],note:raw}; }
+        }
+        function syncConductorCorrectionAccess() {
+          const form=$a("conductorEditForm");if(!form)return;
+          const allowed=conductorCorrectionFields,fieldKeys={conductorEditName:"crew_name",conductorEditStaffCode:"staff_code",conductorEditEmail:"email",conductorEditPhone:"phone",conductorEditDateOfBirth:"date_of_birth",conductorEditCurrentAddress:"current_address",conductorEditEmergencyName:"emergency_contact_name",conductorEditEmergencyRelation:"emergency_contact_relationship",conductorEditEmergencyPhone:"emergency_contact_phone",conductorEditLicenseNumber:"conductor_license_number",conductorEditLicenseAuthority:"conductor_license_authority",conductorEditLicenseValidUntil:"conductor_license_valid_until",conductorEditBadgeNumber:"conductor_badge_number"};
+          form.querySelectorAll("input,select,textarea").forEach((field)=>{const key=fieldKeys[field.id];field.disabled=allowed!==null&&(!key||!allowed.has(key));});
+          const labels={crew_name:"Conductor name",staff_code:"Staff ID",email:"Email",phone:"Phone number",date_of_birth:"Date of birth",current_address:"Current address",emergency_contact_name:"Emergency contact name",emergency_contact_relationship:"Emergency contact relationship",emergency_contact_phone:"Emergency contact phone",conductor_license_number:"Conductor licence number",conductor_license_authority:"Licence issuing authority",conductor_license_valid_until:"Licence validity",conductor_badge_number:"Badge number"};
+          setCorrectionNotice(form,"conductorCorrectionNotice",allowed,conductorCorrectionNote,labels);
         }
         function closeConductorReview() {
           setConductorView("landing");
@@ -12106,13 +12135,14 @@
           return {progress,snapshot,onChange(handler){changeHandler=typeof handler==="function"?handler:()=>{};const result=snapshot();progress.textContent=result.reviewed+" of "+result.total+" fields reviewed";changeHandler(result);}};
         }
         function openConductorReview(conductor) {
+          if((conductor.onboarding_status||"approved")==="needs_changes"){openConductorEdit(conductor);return;}
           setConductorView("details");
           $a("conductorDetailsTitle").textContent=(conductor.crew_name||"Conductor")+" · Details";
           const content=$a("conductorDetailsContent");content.replaceChildren();
-          const state=conductor.onboarding_status||"approved",review=parseConductorReviewNote(conductor.review_note);
+          const state=conductor.onboarding_status||"approved",review=parseFleetReviewNote(conductor.review_note);
           const statusCard=document.createElement("div");statusCard.className="operator-onboarding-review-status";
           const statusTop=document.createElement("div");statusTop.className="operator-onboarding-review-status__top";
-          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Changes requested":state==="pending_review"?"Pending review":conductor.active?"Verified · Active":"Verified · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";statusTop.appendChild(pill);
+          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Objection Marked":state==="pending_review"?"Pending review":conductor.active?"Verified · Active":"Verified · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";statusTop.appendChild(pill);
           const changed=document.createElement("time"),changedAt=conductor.reviewed_at||conductor.submitted_at;if(changedAt)changed.textContent=(conductor.reviewed_at?"Last reviewed ":"Submitted ")+new Date(changedAt).toLocaleString();statusTop.appendChild(changed);statusCard.appendChild(statusTop);
           if(review.note||review.fields.length){const remark=document.createElement("div"),label=document.createElement("strong"),note=document.createElement("span"),labels={crew_name:"Conductor name",email:"Email",phone:"Phone number",staff_code:"Staff ID",date_of_birth:"Date of birth",current_address:"Current address",emergency_contact_name:"Emergency contact name",emergency_contact_relationship:"Emergency contact relationship",emergency_contact_phone:"Emergency contact phone",conductor_license_number:"Conductor licence number",conductor_license_authority:"Licence issuing authority",conductor_license_valid_until:"Licence validity",conductor_badge_number:"Badge number"};remark.className="operator-review-remark";label.textContent=review.fields.length?"Requested corrections":"Admin remark";note.textContent=[review.fields.map((key)=>labels[key]||key).join(", "),review.note].filter(Boolean).join(" · ");remark.append(label,note);statusCard.appendChild(remark);}
           content.appendChild(statusCard);
@@ -12155,6 +12185,9 @@
         }
         function openConductorEdit(conductor) {
           editingConductorId=conductor.id;
+          const isCorrection=(conductor.onboarding_status||"approved")==="needs_changes",review=parseFleetReviewNote(conductor.review_note);
+          conductorCorrectionFields=isCorrection?new Set(review.fields):null;conductorCorrectionNote=isCorrection?review.note:"";
+          $a("conductorEditScreen").querySelector("h3").textContent=isCorrection?"Objection Marked · Update conductor":"Edit conductor";
           $a("conductorEditName").value=conductor.crew_name||"";
           $a("conductorEditStaffCode").value=conductor.staff_code||"";
           $a("conductorEditEmail").value=conductor.email||"";
@@ -12168,9 +12201,10 @@
           $a("conductorEditLicenseAuthority").value=conductor.conductor_license_authority||"";
           $a("conductorEditLicenseValidUntil").value=conductor.conductor_license_valid_until||"";
           $a("conductorEditBadgeNumber").value=conductor.conductor_badge_number||"";
+          syncConductorCorrectionAccess();
           setConductorEditStep(1);
           setConductorView("edit");
-          $a("conductorEditName")?.focus();
+          $a("conductorEditForm")?.querySelector("input:not(:disabled),select:not(:disabled),textarea:not(:disabled)")?.focus();
         }
         $a("conductorDetailsBack")?.addEventListener("click",closeConductorReview);
         $a("conductorEditBack")?.addEventListener("click",()=>setConductorView("landing"));
@@ -12203,6 +12237,18 @@
           $a("currentBusStepSubmit").hidden=adminBusFormStep!==3;
           form.querySelector(`[data-bus-step="${adminBusFormStep}"]`)?.scrollIntoView({behavior:"smooth",block:"nearest"});
         }
+        function syncCurrentBusCorrectionAccess() {
+          const form=$a("currentBusForm");if(!form)return;
+          const allowed=currentBusCorrectionFields;
+          const fieldKeys={currentBusOperator:null,currentBusName:"bus_name",currentBusNumber:"bus_number",currentBusRegisteredOwner:"registered_owner_name",currentBusManufacturer:"manufacturer",currentBusModel:"model",currentBusManufactureYear:"manufacture_year",currentBusAcType:"bus_type",currentBusSingleSeatType:"bus_type",currentBusLowerSeatType:"bus_type",currentBusUpperSeatType:"bus_type",currentBusType:"bus_type",currentBusLayout:"seat_layout",currentBusSingleLayout:"seat_layout",currentBusLowerLayout:"seat_layout",currentBusUpperLayout:"seat_layout",currentBusSingleCount:"total_seats",currentBusLowerSeats:"total_seats",currentBusUpperBerths:"total_seats",currentBusSeats:"total_seats"};
+          form.querySelectorAll("input,select,textarea").forEach((field)=>{
+            let key=fieldKeys[field.id];
+            for(const attribute of ["busDocumentNumber","busValidFrom","busValidTo","busDocument"])if(field.dataset[attribute])key=field.dataset[attribute];
+            field.disabled=allowed!==null&&(!key||!allowed.has(key));
+          });
+          const labels={bus_name:"Bus name",bus_number:"RC registration number",bus_type:"Bus type",seat_layout:"Seat layout",total_seats:"Seat capacity",manufacturer:"Manufacturer",model:"Model",manufacture_year:"Manufacturing year",registered_owner_name:"Registered owner name",registration_certificate:"RC document",permit:"Vehicle permit",road_tax:"Road tax receipt",insurance:"Insurance certificate",fitness:"Fitness certificate",puc:"PUC document"};
+          setCorrectionNotice(form,"currentBusCorrectionNotice",allowed,currentBusCorrectionNote,labels);
+        }
         function validateAdminBusFormStep() {
           const panel=$a("currentBusForm")?.querySelector(`[data-bus-step="${adminBusFormStep}"]`);
           if(!panel)return false;
@@ -12218,6 +12264,7 @@
           if(reset) form?.reset();
           editingBusRecordId=null;
           currentBusSavedDocuments=[];
+          currentBusCorrectionFields=null;currentBusCorrectionNote="";syncCurrentBusCorrectionAccess();
           $a("currentBusOperator")?.querySelectorAll("[data-bus-inactive-operator]").forEach((option)=>option.remove());
           if(form){form.querySelector('button[type="submit"]').textContent="Add Bus";form.querySelectorAll("[data-bus-document]").forEach((input)=>{input.value="";});}
           renderCurrentBusDocuments();
@@ -12227,6 +12274,7 @@
         }
         $a("openCurrentBusForm")?.addEventListener("click",()=>{
           editingBusRecordId=null;currentBusSavedDocuments=[];currentBusOnboardingStatus="pending_review";$a("currentBusForm")?.reset();
+          currentBusCorrectionFields=null;currentBusCorrectionNote="";syncCurrentBusCorrectionAccess();
           $a("busFormScreenTitle").textContent="Register Bus";
           $a("currentBusForm").querySelector('button[type="submit"]').textContent="Add Bus";
           renderCurrentBusDocuments();updateAdminBusLayouts();setAdminBusFormStep(1);setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
@@ -12240,7 +12288,9 @@
         function openAdminBusEdit(bus) {
           editingBusRecordId=bus.id;
           currentBusOnboardingStatus=bus.onboarding_status||(bus.active?"approved":"pending_review");
-          $a("busFormScreenTitle").textContent=(bus.bus_name||"Bus")+" · Update details";
+          const isCorrection=currentBusOnboardingStatus==="needs_changes",review=parseFleetReviewNote(bus.review_note);
+          currentBusCorrectionFields=isCorrection?new Set(review.fields):null;currentBusCorrectionNote=isCorrection?review.note:"";
+          $a("busFormScreenTitle").textContent=(bus.bus_name||"Bus")+(isCorrection?" · Objection Marked":" · Update details");
           currentBusSavedDocuments=Array.isArray(bus.app_bus_documents)?bus.app_bus_documents.map((doc)=>({...doc,type:doc.doc_type})):[];
           $a("currentBusStepSubmit").textContent="Update Bus";
           const operatorSelect=$a("currentBusOperator");
@@ -12252,6 +12302,9 @@
           $a("currentBusName").value=bus.bus_name||"";
           $a("currentBusNumber").value=bus.bus_number||"";
           $a("currentBusRegisteredOwner").value=bus.registered_owner_name||"";
+          $a("currentBusManufacturer").value=bus.manufacturer||"";
+          $a("currentBusModel").value=bus.model||"";
+          $a("currentBusManufactureYear").value=bus.manufacture_year||"";
           const savedType=String(bus.bus_type||"Non AC Seater"),savedSleeper=savedType.toLowerCase().includes("sleeper"),savedMixed=savedType.toLowerCase().includes("seater + sleeper");
           $a("currentBusAcType").value=savedType.toLowerCase().startsWith("ac ")?"AC":"Non AC";
           $a("currentBusSingleSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
@@ -12264,16 +12317,17 @@
           else if(savedLayout.startsWith("double_deck:")){const parts=savedLayout.split(":");$a("currentBusLayout").value="Double decker";$a("currentBusLowerLayout").value=parts[1]||"2x2";$a("currentBusUpperLayout").value=parts[2]||"2x2";$a("currentBusLowerSeats").value=parts[3]||Math.ceil((bus.total_seats||40)/2);$a("currentBusUpperBerths").value=parts[4]||Math.floor((bus.total_seats||40)/2);}
           else{$a("currentBusLayout").value="Single decker";$a("currentBusSingleLayout").value=savedLayout;}
           $a("currentBusSingleCount").value=bus.total_seats||40;
-          updateAdminBusLayouts();renderCurrentBusDocuments();setAdminBusFormStep(1);setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
+          updateAdminBusLayouts();renderCurrentBusDocuments();syncCurrentBusCorrectionAccess();setAdminBusFormStep(1);setBusOnboardingView("form");$a("busOnboardingFormBack")?.focus();
         }
         function openBusOnboardingReview(bus) {
+          if((bus.onboarding_status||"approved")==="needs_changes"){openAdminBusEdit(bus);return;}
           setBusOnboardingView("details");
           $a("busDetailsTitle").textContent=(bus.bus_name||"Bus")+" · Details";
           const content=$a("busDetailsContent");content.replaceChildren();
           const state=bus.onboarding_status||"approved";
           const summary=document.createElement("div");summary.className="operator-onboarding-review-status";
           const top=document.createElement("div");top.className="operator-onboarding-review-status__top";
-          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Changes requested":state==="pending_review"?"Pending review":bus.active?"Approved · Active":"Approved · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";top.appendChild(pill);
+          const pill=document.createElement("strong");pill.textContent=state==="needs_changes"?"Objection Marked":state==="pending_review"?"Pending review":bus.active?"Approved · Active":"Approved · Inactive";pill.className=state==="approved"?"is-verified":state==="pending_review"?"is-pending":"";top.appendChild(pill);
           const changed=document.createElement("time");const changedAt=bus.reviewed_at||bus.submitted_at;if(changedAt)changed.textContent=(bus.reviewed_at?"Last reviewed ":"Submitted ")+new Date(changedAt).toLocaleString();top.appendChild(changed);summary.appendChild(top);
           let requested=[];let reviewerNote=String(bus.review_note||"");
           if(reviewerNote.startsWith("BT_REVIEW_V1:")){try{const parsed=JSON.parse(reviewerNote.slice(13));requested=Array.isArray(parsed.fields)?parsed.fields:[];reviewerNote=String(parsed.note||"");}catch{}}
@@ -12416,8 +12470,8 @@
                 x.operator_name,
                 x.phone || "—",
                 x.email || "—",
-                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:x.active?"Approved · Active":"Approved · Inactive"}[x.onboarding_status] || (x.active?"Active":"Inactive")),
-                operatorOnboarding ? [operatorOnboarding.status?.replaceAll("_", " ") || "Pending review", ...(() => { const review = parseOperatorReviewNote(operatorOnboarding.review_note); return [review.fields.length ? "Fields: " + review.fields.map((key) => operatorReviewFields.find(([id]) => id === key)?.[1] || key).join(", ") : "", review.note ? "Note: " + review.note : ""]; })()].filter(Boolean).join(" · ") : "Not started",
+                ({pending_review:"Pending review",needs_changes:"Objection Marked",approved:x.active?"Approved · Active":"Approved · Inactive"}[x.onboarding_status] || (x.active?"Active":"Inactive")),
+                operatorOnboarding ? [operatorOnboarding.status === "needs_changes" ? "Objection Marked" : operatorOnboarding.status?.replaceAll("_", " ") || "Pending review", ...(() => { const review = parseOperatorReviewNote(operatorOnboarding.review_note); return [review.fields.length ? "Fields: " + review.fields.map((key) => operatorReviewFields.find(([id]) => id === key)?.[1] || key).join(", ") : "", review.note ? "Note: " + review.note : ""]; })()].filter(Boolean).join(" · ") : "Not started",
               ];
             else if (id === "currentBuses")
               cells = [
@@ -12427,7 +12481,7 @@
                 operators.find((o) => o.id === x.operator_id)?.operator_name ||
                   "—",
                 x.active ? "Active" : "Inactive",
-                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:"Approved"}[x.onboarding_status] || "Approved"),
+                ({pending_review:"Pending review",needs_changes:"Objection Marked",approved:"Approved"}[x.onboarding_status] || "Approved"),
               ];
             else if (id === "currentConductors")
               cells = [
@@ -12438,7 +12492,7 @@
                 x.operator_name || "—",
                 x.bus_name ? x.bus_name + (x.bus_number ? " · " + x.bus_number : "") : "Unassigned",
                 x.active ? "Active" : "Inactive",
-                ({pending_review:"Pending review",needs_changes:"Changes requested",approved:"Verified"}[x.onboarding_status] || "Verified"),
+                ({pending_review:"Pending review",needs_changes:"Objection Marked",approved:"Verified"}[x.onboarding_status] || "Verified"),
               ];
             else if (id === "currentRoutes")
               cells = [
@@ -12490,6 +12544,7 @@
                   const saved = await req("app_operator_onboarding?select=details,documents,status,review_note,updated_at,cashfree_vendor_id,cashfree_vendor_status,cashfree_vendor_synced_at,cashfree_vendor_error&operator_id=eq." + enc(x.id));
                   const record = Array.isArray(saved) ? saved[0] : null;
                   if (!record) { msg("No onboarding details have been saved for this operator yet.", true); return; }
+                  if(record.status==="needs_changes"){edit.click();return;}
                   const content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
                   $a("operatorDetailsScreenTitle").textContent = (x.operator_name || "Operator") + " · Onboarding details";
                   content.replaceChildren();
@@ -12497,7 +12552,7 @@
                   const statusTop = document.createElement("div"); statusTop.className = "operator-onboarding-review-status__top";
                   const status = document.createElement("strong");
                   const rawStatus = record.status || "pending_review";
-                  status.textContent = rawStatus === "needs_changes" ? "Changes requested" : rawStatus === "verified" ? "KYC verified" : "In review";
+                  status.textContent = rawStatus === "needs_changes" ? "Objection Marked" : rawStatus === "verified" ? "KYC verified" : "In review";
                   status.className = rawStatus === "verified" ? "is-verified" : rawStatus === "pending_review" ? "is-pending" : "";
                   statusTop.appendChild(status);
                   const updated = document.createElement("time"); updated.textContent = record.updated_at ? "Last updated " + new Date(record.updated_at).toLocaleString() : ""; statusTop.appendChild(updated);
@@ -12611,6 +12666,7 @@
                 operatorOnboardingOriginalOperator = { operator_name: x.operator_name || "", phone: x.phone || "", email: x.email || "" };
                 const editReview = parseOperatorReviewNote(onboarding?.review_note);
                 operatorCorrectionFields = onboarding?.status === "needs_changes" ? new Set(editReview.fields) : null;
+                operatorCorrectionNote = onboarding?.status === "needs_changes" ? editReview.note : "";
                 $a("currentOperatorForm").querySelectorAll("[data-onboarding-field]").forEach((field) => { field.value = profile[field.name] ?? (field.name === "cashfree_business_category" ? "Travel and Hospitality" : ""); });
                 setOperatorRegions(profile.operating_regions || "");
                 $a("operatorAccountNumberConfirm").value = profile.account_number || "";
@@ -12622,33 +12678,7 @@
                   behavior: "smooth",
                 });
               } else if (id === "currentBuses") {
-                editingBusRecordId = x.id;
-                currentBusOnboardingStatus = x.onboarding_status || (x.active ? "approved" : "pending_review");
-                $a("busFormScreenTitle").textContent = (x.bus_name || "Bus") + " · Update details";
-                currentBusSavedDocuments = Array.isArray(x.app_bus_documents) ? x.app_bus_documents.map((doc) => ({ ...doc, type:doc.doc_type })) : [];
-                $a("currentBusForm").querySelector(
-                  "button[type=submit]",
-                ).textContent = "Update Bus";
-                $a("currentBusOperator").value = x.operator_id || "";
-                $a("currentBusName").value = x.bus_name || "";
-                $a("currentBusNumber").value = x.bus_number || "";
-                $a("currentBusRegisteredOwner").value = x.registered_owner_name || "";
-                const savedType=String(x.bus_type||"Non AC Seater"),savedSleeper=savedType.toLowerCase().includes("sleeper"),savedMixed=savedType.toLowerCase().includes("seater + sleeper");
-                $a("currentBusAcType").value=savedType.toLowerCase().startsWith("ac ")?"AC":"Non AC";
-                $a("currentBusSingleSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
-                $a("currentBusLowerSeatType").value=savedSleeper&&!savedMixed?"Sleeper berths":"Chair seats";
-                $a("currentBusUpperSeatType").value=savedSleeper?"Sleeper berths":"Chair seats";
-                $a("currentBusForm").querySelectorAll("[data-bus-document-row]").forEach((row) => { const type=row.dataset.busDocumentRow,doc=currentBusSavedDocuments.find((item)=>item.type===type); row.querySelector(`[data-bus-document-number="${type}"]`).value=doc?.document_number||""; row.querySelector(`[data-bus-valid-from="${type}"]`).value=doc?.valid_from||""; row.querySelector(`[data-bus-valid-to="${type}"]`).value=doc?.valid_to||""; });
-                $a("currentBusForm").querySelectorAll("[data-bus-document]").forEach((input) => { input.value = ""; const fileName = $a("currentBusForm").querySelector(`[data-bus-file-name="${input.dataset.busDocument}"]`); if (fileName) fileName.textContent = "No new file selected"; });
-                renderCurrentBusDocuments();
-                const savedLayout=x.seat_layout||"2x2";
-                if(savedLayout.startsWith("single_deck:")){ $a("currentBusLayout").value="Single decker"; $a("currentBusSingleLayout").value=savedLayout.split(":")[1]||"2x2"; }
-                else if(savedLayout.startsWith("double_deck:")){ const parts=savedLayout.split(":"); $a("currentBusLayout").value="Double decker"; $a("currentBusLowerLayout").value=parts[1]||"2x2"; $a("currentBusUpperLayout").value=parts[2]||"2x2"; $a("currentBusLowerSeats").value=parts[3]||Math.ceil((x.total_seats||40)/2); $a("currentBusUpperBerths").value=parts[4]||Math.floor((x.total_seats||40)/2); }
-                else { $a("currentBusLayout").value="Single decker"; $a("currentBusSingleLayout").value=savedLayout; }
-                $a("currentBusSingleCount").value=x.total_seats||40;
-                updateAdminBusLayouts();
-                updateAdminBusLayouts();setAdminBusFormStep(1);setBusOnboardingView("form");
-                $a("busOnboardingFormBack")?.focus();
+                openAdminBusEdit(x);
               } else if (id === "currentConductors") {
                 openConductorEdit(x);
               } else if (id === "currentRoutes") {
@@ -13000,6 +13030,10 @@
           editingStopId = null;
         let currentBusSavedDocuments = [];
         let currentBusOnboardingStatus = "pending_review";
+        let currentBusCorrectionFields = null;
+        let currentBusCorrectionNote = "";
+        let conductorCorrectionFields = null;
+        let conductorCorrectionNote = "";
         let adminLoadPromise = null;
         async function loadAdminTrips() {
           const today = adminTodayDate();
@@ -13613,6 +13647,7 @@ if (recentContainer) {
         let operatorOnboardingExistingDocs = [];
         let operatorOnboardingStatus = "pending_review";
         let operatorCorrectionFields = null;
+        let operatorCorrectionNote = "";
         let operatorOnboardingOriginalProfile = {};
         let operatorOnboardingOriginalOperator = {};
         function syncOperatorCorrectionAccess() {
@@ -13626,7 +13661,7 @@ if (recentContainer) {
           if (allowed !== null) {
             if (!banner) { banner = document.createElement("div"); banner.id = "operatorCorrectionNotice"; banner.className = "operator-onboarding-review-status"; form.prepend(banner); }
             const names = [...allowed].map((key) => operatorReviewFields.find(([id]) => id === key)?.[1] || key);
-            banner.textContent = names.length ? "Admin requested updates for: " + names.join(", ") : "No fields were selected. Ask an admin to mark the fields that need updating.";
+            banner.textContent = ["Objection Marked",names.length ? "Update only: " + names.join(", ") : "No fields were selected for correction.",operatorCorrectionNote].filter(Boolean).join(" · ");
           } else banner?.remove();
         }
         function setOperatorOnboardingView(view) {
@@ -13637,6 +13672,7 @@ if (recentContainer) {
           editingOperatorId = null;
           operatorOnboardingStatus = "pending_review";
           operatorCorrectionFields = null;
+          operatorCorrectionNote = "";
           operatorOnboardingOriginalProfile = {};
           operatorOnboardingOriginalOperator = {};
           operatorOnboardingExistingDocs = [];
@@ -13650,7 +13686,7 @@ if (recentContainer) {
         $a("operatorOnboardingRegister")?.addEventListener("click", () => {
           editingOperatorId = null;
           operatorOnboardingStatus = "pending_review";
-          operatorCorrectionFields = null; operatorOnboardingOriginalProfile = {}; operatorOnboardingOriginalOperator = {};
+          operatorCorrectionFields = null; operatorCorrectionNote = ""; operatorOnboardingOriginalProfile = {}; operatorOnboardingOriginalOperator = {};
           operatorOnboardingExistingDocs = [];
           $a("currentOperatorForm")?.reset();
           renderOperatorOnboardingDocumentStates();
@@ -14064,7 +14100,7 @@ if (recentContainer) {
             const onboarding = { operator_id: operatorId, details: profile, documents: savedDocs, status: "pending_review", review_note: null, submitted_by: null, updated_at: new Date().toISOString() };
             await req("app_operator_onboarding?on_conflict=operator_id", { method: "POST", headers: { Prefer: "return=representation,resolution=merge-duplicates" }, body: JSON.stringify(onboarding) });
             editingOperatorId = null;
-            operatorCorrectionFields = null; operatorOnboardingOriginalProfile = {}; operatorOnboardingOriginalOperator = {};
+            operatorCorrectionFields = null; operatorCorrectionNote = ""; operatorOnboardingOriginalProfile = {}; operatorOnboardingOriginalOperator = {};
             operatorOnboardingExistingDocs = [];
             $a("currentOperatorForm").reset();
             setOperatorOnboardingStep(1);
@@ -14175,6 +14211,9 @@ if (recentContainer) {
             bus_number: $a("currentBusNumber").value.trim(),
             bus_type: $a("currentBusType").value,
             total_seats: Number($a("currentBusSeats").value),
+            manufacturer: $a("currentBusManufacturer").value.trim() || null,
+            model: $a("currentBusModel").value.trim() || null,
+            manufacture_year: $a("currentBusManufactureYear").value ? Number($a("currentBusManufactureYear").value) : null,
             registered_owner_name: $a("currentBusRegisteredOwner").value.trim() || null,
             seat_layout: $a("currentBusLayout").value === "Double decker"
               ? `double_deck:${$a("currentBusLowerLayout").value}:${$a("currentBusUpperLayout").value}:${$a("currentBusLowerSeats").value}:${$a("currentBusUpperBerths").value}`
@@ -14237,6 +14276,7 @@ if (recentContainer) {
           currentBusSavedDocuments = savedDocuments;
           editingBusRecordId = null;
           currentBusOnboardingStatus = "pending_review";
+          currentBusCorrectionFields=null;currentBusCorrectionNote="";syncCurrentBusCorrectionAccess();
           $a("currentBusForm").querySelector(
             "button[type=submit]",
           ).textContent = "Add Bus";
