@@ -1694,6 +1694,7 @@
       #adminPanel .admin-review-field-actions { display:flex; align-items:center; gap:6px; }
       #adminPanel .admin-review-field-actions--inline { grid-column:1 / -1; justify-content:flex-end; margin-top:4px; }
       #adminPanel .admin-review-field-actions--inline .admin-review-field-state { margin-right:auto; color:#718096; font-size:10px; }
+      #adminPanel .admin-review-field-choice[hidden] { display:none !important; }
       #adminPanel .admin-review-field-progress { display:block; margin:0 auto 0 0; color:#718096; font-size:11px; font-weight:700; }
       #adminPanel .admin-review-field-choice { width:34px; height:32px; }
       #adminPanel .admin-review-field-choice.is-selected.is-positive { border-color:#9fcdb0 !important; background:#e8f7ed !important; color:#23643a !important; }
@@ -12119,20 +12120,24 @@
           const rows=[...(target?.querySelectorAll("[data-review-key]")||[])];
           const reviewable=(fields||[]).map((field)=>({...field,row:rows.find((row)=>row.dataset.reviewKey===field.key)})).filter((field)=>field.row);
           const decisions=new Map(reviewable.map((field)=>[field.key,null]));
+          const documentReviewCallbacks=new Map();
           const progress=document.createElement("small");progress.className="admin-review-field-progress";progress.textContent="0 of "+reviewable.length+" fields reviewed";progress.title="Mark every provided or missing field as correct or flag it for an objection.";
           let changeHandler=()=>{};
           const snapshot=()=>{const changes=reviewable.filter((field)=>decisions.get(field.key)==="objection").map((field)=>field.key),reviewed=reviewable.filter((field)=>decisions.get(field.key)!==null).length;return {complete:reviewable.length>0&&reviewed===reviewable.length,allVerified:reviewable.length>0&&reviewable.every((field)=>decisions.get(field.key)==="verified"),changes,reviewed,total:reviewable.length};};
           for(const field of reviewable){
             const row=field.row;row.classList.add("admin-review-inline-field");
             const actions=document.createElement("div");actions.className="admin-review-field-actions admin-review-field-actions--inline";
-            const status=document.createElement("small");status.className="admin-review-field-state";status.textContent="Response needed";
+            let awaitingDocumentReview=Boolean(field.reviewRequired);
+            const status=document.createElement("small");status.className="admin-review-field-state";status.textContent=awaitingDocumentReview?"Open document before review":"Response needed";
             const verified=makeFleetRowAction("verify","Mark "+field.label+" correct");verified.classList.add("admin-review-field-choice");verified.setAttribute("aria-pressed","false");
             const objection=makeFleetRowAction("objection","Flag "+field.label+" for changes");objection.classList.add("admin-review-field-choice");objection.setAttribute("aria-pressed","false");
-            const setDecision=(decision)=>{const next=decisions.get(field.key)===decision?null:decision;decisions.set(field.key,next);row.classList.toggle("admin-review-inline-verified",next==="verified");row.classList.toggle("admin-review-inline-objection",next==="objection");verified.classList.toggle("is-selected",next==="verified");objection.classList.toggle("is-selected",next==="objection");verified.setAttribute("aria-pressed",String(next==="verified"));objection.setAttribute("aria-pressed",String(next==="objection"));status.textContent=next==="verified"?"Marked correct":next==="objection"?"Flagged for changes":"Response needed";const result=snapshot();progress.textContent=result.reviewed+" of "+result.total+" fields reviewed";changeHandler(result);};
+            verified.hidden=awaitingDocumentReview;objection.hidden=awaitingDocumentReview;
+            documentReviewCallbacks.set(field.key,()=>{if(!awaitingDocumentReview)return;awaitingDocumentReview=false;verified.hidden=false;objection.hidden=false;status.textContent="Document reviewed · response needed";const result=snapshot();changeHandler(result);});
+            const setDecision=(decision)=>{const next=decisions.get(field.key)===decision?null:decision;decisions.set(field.key,next);row.classList.toggle("admin-review-inline-verified",next==="verified");row.classList.toggle("admin-review-inline-objection",next==="objection");verified.classList.toggle("is-selected",next==="verified");objection.classList.toggle("is-selected",next==="objection");verified.setAttribute("aria-pressed",String(next==="verified"));objection.setAttribute("aria-pressed",String(next==="objection"));status.textContent=next==="verified"?"Marked correct":next==="objection"?"Flagged for changes":field.reviewRequired?"Document reviewed · response needed":"Response needed";const result=snapshot();progress.textContent=result.reviewed+" of "+result.total+" fields reviewed";changeHandler(result);};
             verified.onclick=()=>setDecision("verified");objection.onclick=()=>setDecision("objection");
             actions.append(status,verified,objection);row.appendChild(actions);
           }
-          return {progress,snapshot,onChange(handler){changeHandler=typeof handler==="function"?handler:()=>{};const result=snapshot();progress.textContent=result.reviewed+" of "+result.total+" fields reviewed";changeHandler(result);}};
+          return {progress,snapshot,markReviewed(key){documentReviewCallbacks.get(key)?.();},onChange(handler){changeHandler=typeof handler==="function"?handler:()=>{};const result=snapshot();progress.textContent=result.reviewed+" of "+result.total+" fields reviewed";changeHandler(result);}};
         }
         function openConductorReview(conductor) {
           if((conductor.onboarding_status||"approved")==="needs_changes"){openConductorEdit(conductor);return;}
@@ -12324,6 +12329,7 @@
           setBusOnboardingView("details");
           $a("busDetailsTitle").textContent=(bus.bus_name||"Bus")+" · Details";
           const content=$a("busDetailsContent");content.replaceChildren();
+          let checklist;
           const state=bus.onboarding_status||"approved";
           const summary=document.createElement("div");summary.className="operator-onboarding-review-status";
           const top=document.createElement("div");top.className="operator-onboarding-review-status__top";
@@ -12336,7 +12342,7 @@
           for(const [title,fields] of groups){const group=document.createElement("section");group.className="operator-onboarding-detail-group";const h=document.createElement("h4");h.textContent=title;group.appendChild(h);const grid=document.createElement("dl");grid.className="operator-onboarding-detail-grid";for(const [key,label,value] of fields){const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");item.className="operator-onboarding-detail-item";item.dataset.reviewKey=key;dt.textContent=label;const shown=value==null?"":String(value).trim();dd.textContent=shown||"Not provided";if(!shown)dd.classList.add("is-missing");item.append(dt,dd);grid.appendChild(item);}group.appendChild(grid);content.appendChild(group);}
           const docsGroup=document.createElement("section");docsGroup.className="operator-onboarding-detail-group";const docsHeading=document.createElement("h4");docsHeading.textContent="Supporting vehicle documents";docsGroup.appendChild(docsHeading);const docs=document.createElement("div");docs.className="operator-onboarding-detail-grid";
           const legacyDocumentFields={permit:{number:bus.permit_number,to:bus.permit_valid_until},road_tax:{to:bus.road_tax_valid_until},insurance:{number:bus.insurance_policy_number,to:bus.insurance_valid_until},fitness:{number:bus.fitness_certificate_number,to:bus.fitness_valid_until},puc:{number:bus.puc_certificate_number,to:bus.puc_valid_until}};
-          for(const [type,label] of Object.entries(currentBusDocumentLabels)){const doc=(bus.app_bus_documents||[]).find((item)=>item.doc_type===type),legacy=legacyDocumentFields[type]||{},item=document.createElement("div");item.className="admin-bus-review-document";item.dataset.reviewKey=type;const title=document.createElement("strong");title.textContent=label;item.appendChild(title);if(doc?.path)item.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type}));const values=[["Document number",doc?.document_number||legacy.number], ["Valid from",doc?.valid_from], ["Valid to",doc?.valid_to||legacy.to], ["Upload",doc?.path||doc?.file_name?"Uploaded":null]];for(const [caption,value] of values){const line=document.createElement("p"),labelNode=document.createElement("strong"),valueNode=document.createElement("span");line.className="operator-onboarding-help";line.style.margin="0";labelNode.textContent=caption+": ";const shown=value==null?"":String(value).trim();valueNode.textContent=shown||"Not provided";if(!shown)valueNode.classList.add("is-missing");line.append(labelNode,valueNode);item.appendChild(line);}docs.appendChild(item);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
+          for(const [type,label] of Object.entries(currentBusDocumentLabels)){const doc=(bus.app_bus_documents||[]).find((item)=>item.doc_type===type),legacy=legacyDocumentFields[type]||{},item=document.createElement("div");item.className="admin-bus-review-document";item.dataset.reviewKey=type;const title=document.createElement("strong");title.textContent=label;item.appendChild(title);if(doc?.path)item.appendChild(createDocumentPreviewCard({...doc,type:doc.doc_type},null,()=>checklist?.markReviewed(type)));const values=[["Document number",doc?.document_number||legacy.number], ["Valid from",doc?.valid_from], ["Valid to",doc?.valid_to||legacy.to], ["Upload",doc?.path||doc?.file_name?"Uploaded":null]];for(const [caption,value] of values){const line=document.createElement("p"),labelNode=document.createElement("strong"),valueNode=document.createElement("span");line.className="operator-onboarding-help";line.style.margin="0";labelNode.textContent=caption+": ";const shown=value==null?"":String(value).trim();valueNode.textContent=shown||"Not provided";if(!shown)valueNode.classList.add("is-missing");line.append(labelNode,valueNode);item.appendChild(line);}docs.appendChild(item);}docsGroup.appendChild(docs);content.appendChild(docsGroup);
           const actionBar=document.createElement("div");actionBar.className="operator-onboarding-actions";
           const canReview=["pending_review","needs_changes"].includes(state);
           if(canReview){
@@ -12344,8 +12350,8 @@
               {key:"bus_name",label:"Bus name",value:bus.bus_name},{key:"bus_number",label:"RC registration number",value:bus.bus_number},{key:"bus_type",label:"Bus type",value:bus.bus_type},{key:"seat_layout",label:"Seat layout",value:bus.seat_layout},{key:"total_seats",label:"Seat capacity",value:bus.total_seats},
               {key:"manufacturer",label:"Manufacturer",value:bus.manufacturer},{key:"model",label:"Model",value:bus.model},{key:"manufacture_year",label:"Manufacturing year",value:bus.manufacture_year},{key:"registered_owner_name",label:"Registered owner name",value:bus.registered_owner_name}
             ];
-            for(const [type,label] of Object.entries(currentBusDocumentLabels)){const doc=(bus.app_bus_documents||[]).find((item)=>item.doc_type===type),legacy=legacyDocumentFields[type]||{},value=[doc?.document_number||legacy.number,doc?.valid_from,doc?.valid_to||legacy.to,doc?.path||doc?.file_name?"Uploaded":null].filter(isReviewFieldFilled).join(" · ");busReviewFields.push({key:type,label,value});}
-            const checklist=createInlineReviewChecklist(busReviewFields,content);
+            for(const [type,label] of Object.entries(currentBusDocumentLabels)){const doc=(bus.app_bus_documents||[]).find((item)=>item.doc_type===type),legacy=legacyDocumentFields[type]||{},value=[doc?.document_number||legacy.number,doc?.valid_from,doc?.valid_to||legacy.to,doc?.path||doc?.file_name?"Uploaded":null].filter(isReviewFieldFilled).join(" · ");busReviewFields.push({key:type,label,value,reviewRequired:Boolean(doc?.path)});}
+            checklist=createInlineReviewChecklist(busReviewFields,content);
             const note=document.createElement("textarea");note.className="operator-review-note-input admin-review-objection-note";note.placeholder="Add a short objection note for the operator";note.maxLength=500;note.setAttribute("aria-label","Objection note");note.hidden=true;content.appendChild(note);
             const verify=makeFleetRowAction("verify","Verify bus");verify.disabled=true;
             verify.onclick=async()=>{if(!checklist.snapshot().allVerified)return;if(!confirm("Verify this bus? It will remain inactive until you turn on the Active toggle."))return;verify.disabled=true;try{await req("rpc/app_admin_review_bus_onboarding",{method:"POST",body:JSON.stringify({p_bus_id:bus.id,p_status:"approved",p_review_note:null})});closeBusOnboardingReview();msg("Bus verified. Turn on its Active toggle when it is ready for use.");await loadAll();}catch(error){msg("Could not verify bus: "+error.message,true);verify.disabled=false;}};
@@ -12546,6 +12552,7 @@
                   if (!record) { msg("No onboarding details have been saved for this operator yet.", true); return; }
                   if(record.status==="needs_changes"){edit.click();return;}
                   const content = $a("operatorOnboardingDetailsContent"), details = record.details || {};
+                  let checklist;
                   $a("operatorDetailsScreenTitle").textContent = (x.operator_name || "Operator") + " · Onboarding details";
                   content.replaceChildren();
                   const reviewStatus = document.createElement("div"); reviewStatus.className = "operator-onboarding-review-status";
@@ -12588,7 +12595,7 @@
                   const docsGrid = document.createElement("div"); docsGrid.className = "document-preview-gallery";
                   for (const [key,label] of operatorReviewFields.filter(([key])=>key.startsWith("document:"))) {
                     const type=key.slice("document:".length),doc=(record.documents||[]).find((item)=>item.type===type),item=document.createElement("div");item.className="admin-bus-review-document";item.dataset.reviewKey=key;
-                    if(doc)item.appendChild(createDocumentPreviewCard(doc));else{const title=document.createElement("strong");title.textContent=label;item.appendChild(title);}
+                    if(doc)item.appendChild(createDocumentPreviewCard(doc,null,()=>checklist?.markReviewed(key)));else{const title=document.createElement("strong");title.textContent=label;item.appendChild(title);}
                     const state=document.createElement("span");state.className="admin-bus-document-review-state "+(doc?(rawStatus==="verified"?"is-approved":"is-uploaded"):"is-missing");state.textContent=doc?(rawStatus==="verified"?"✓ Approved":"✓ Uploaded · awaiting verification"):"Not provided";item.appendChild(state);docsGrid.appendChild(item);
                   }
                   content.appendChild(docsGrid);
@@ -12612,10 +12619,10 @@
                   if (canReviewKyc) {
                     const fallback={operator_name:x.operator_name,business_phone:x.phone,operator_email:x.email};
                     const operatorFields=operatorReviewFields.map(([key,label])=>{
-                      if(key.startsWith("document:")){const type=key.slice("document:".length),doc=(record.documents||[]).find((item)=>item.type===type);return {key,label,value:doc?(doc.file_name||"Uploaded document"):""};}
+                      if(key.startsWith("document:")){const type=key.slice("document:".length),doc=(record.documents||[]).find((item)=>item.type===type);return {key,label,value:doc?(doc.file_name||"Uploaded document"):"",reviewRequired:Boolean(doc?.path)};}
                       return {key,label,value:details[key]??fallback[key]??""};
                     });
-                    const checklist=createInlineReviewChecklist(operatorFields,content);
+                    checklist=createInlineReviewChecklist(operatorFields,content);
                     const noteInput=document.createElement("textarea");noteInput.className="operator-review-note-input admin-review-objection-note";noteInput.placeholder="Add a short objection note for the operator";noteInput.maxLength=500;noteInput.setAttribute("aria-label","Objection note");noteInput.hidden=true;content.appendChild(noteInput);
                     const verifyProfile=makeFleetRowAction("verify","Verify operator KYC");verifyProfile.disabled=true;
                     verifyProfile.onclick=async()=>{
@@ -13894,14 +13901,15 @@ if (recentContainer) {
         }
         function showUploadedImagePreview(src, title) {
           const dialog = $a("uploadedDocumentPreview"), image = $a("uploadedDocumentPreviewImage");
-          if (!dialog || !image) return;
+          if (!dialog || !image) return false;
           if (dialog.open) dialog.close();
           dialog.dataset.objectUrl = src.startsWith("blob:") ? src : "";
           $a("uploadedDocumentPreviewTitle").textContent = title;
           image.src = src; image.alt = title;
           dialog.showModal();
+          return true;
         }
-        function openUploadedDocument(doc, file = null, cachedUrl = "") {
+        function openUploadedDocument(doc, file = null, cachedUrl = "", onReviewed = () => {}) {
           const title = doc.label || onboardingDocumentLabels[doc.type] || currentBusDocumentLabels?.[doc.type] || "Uploaded document";
           const isPdf = isPdfDocument(doc, file);
           if (isPdf) {
@@ -13909,18 +13917,19 @@ if (recentContainer) {
             if (!popup) { msg("Allow pop-ups to open the PDF document in a new window.", true); return; }
             if (file) {
               const url = URL.createObjectURL(file); popup.location = url;
+              onReviewed();
               window.setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
               return;
             }
-            getPrivateDocumentUrl(doc.path).then((url) => { popup.location = url; }).catch((error) => { popup.close(); msg("Could not open PDF: " + error.message, true); });
+            getPrivateDocumentUrl(doc.path).then((url) => { popup.location = url; onReviewed(); }).catch((error) => { popup.close(); msg("Could not open PDF: " + error.message, true); });
             return;
           }
-          const show = (url, isObjectUrl) => showUploadedImagePreview(url, title);
-          if (file) { show(URL.createObjectURL(file), true); return; }
+          const show = (url) => { if(showUploadedImagePreview(url,title))onReviewed(); };
+          if (file) { show(URL.createObjectURL(file)); return; }
           const urlPromise = cachedUrl ? Promise.resolve(cachedUrl) : getPrivateDocumentUrl(doc.path);
-          urlPromise.then((url) => show(url, false)).catch((error) => msg("Could not load image document: " + error.message, true));
+          urlPromise.then((url) => show(url)).catch((error) => msg("Could not load image document: " + error.message, true));
         }
-        function createDocumentPreviewCard(doc, file = null) {
+        function createDocumentPreviewCard(doc, file = null, onReviewed = () => {}) {
           const type = doc.type || doc.doc_type || "document";
           const title = doc.label || onboardingDocumentLabels[type] || currentBusDocumentLabels?.[type] || "Uploaded document";
           const fileName = file?.name || doc.file_name || title;
@@ -13935,7 +13944,7 @@ if (recentContainer) {
             else if (doc.path) getPrivateDocumentUrl(doc.path).then((url) => { if (image.isConnected) { cachedUrl = url; image.src = url; } }).catch(() => { if (image.isConnected) image.alt = "Preview unavailable"; });
             trigger.appendChild(image);
           }
-          trigger.addEventListener("click", () => openUploadedDocument({ ...doc, type, label:title, file_name:fileName }, file, cachedUrl));
+          trigger.addEventListener("click", () => openUploadedDocument({ ...doc, type, label:title, file_name:fileName }, file, cachedUrl, onReviewed));
           const copy = document.createElement("div"); copy.className = "document-preview-copy";
           const name = document.createElement("strong"); name.textContent = title;
           const meta = document.createElement("span"); meta.textContent = fileName;
