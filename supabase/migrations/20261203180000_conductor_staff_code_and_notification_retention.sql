@@ -198,18 +198,32 @@ create trigger admin_notifications_capture_read_at
   on public.admin_notifications
   for each row execute function public.capture_admin_notification_read_at();
 
-create extension if not exists pg_cron with schema pg_catalog;
-grant usage on schema cron to postgres;
-grant all privileges on all tables in schema cron to postgres;
+-- Supabase manages pg_cron as a platform extension. Enable it from the
+-- Dashboard's Integrations > Cron page before applying this migration.
+-- Do not create the extension or change grants on its managed schema here.
+do $$
+declare
+  v_existing_job_id bigint;
+begin
+  if to_regnamespace('cron') is null
+     or to_regprocedure('cron.schedule(text,text,text)') is null then
+    raise exception 'pg_cron is not enabled. Enable Cron in Supabase Dashboard > Integrations > Cron, then re-run this migration.';
+  end if;
 
-select cron.schedule(
-  'admin-notification-read-retention',
-  '0 * * * *',
-  $$
-    delete from public.admin_notifications
-     where is_read is true
-       and read_at <= now() - interval '7 days'
-  $$
-);
+  execute 'select jobid from cron.job where jobname = $1 order by jobid limit 1'
+    into v_existing_job_id
+    using 'admin-notification-read-retention';
 
+  if v_existing_job_id is not null then
+    execute 'select cron.unschedule($1)' using v_existing_job_id;
+  end if;
+
+  execute 'select cron.schedule($1, $2, $3)'
+    using 'admin-notification-read-retention',
+          '0 * * * *',
+          $command$delete from public.admin_notifications
+             where is_read is true
+               and read_at <= now() - interval '7 days'$command$;
+end;
+$$;
 notify pgrst, 'reload schema';
