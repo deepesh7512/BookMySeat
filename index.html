@@ -3318,6 +3318,12 @@
       #reviewPanel > form > select { max-width: 520px; }
       #reviewPanel .review-payment-note { margin: 0; color: #64748b; line-height: 1.55; }
       .review-payment-card { margin-top: 6px; padding: 18px; border: 1px solid #dce3eb; border-radius: 18px; background: linear-gradient(145deg, #f8fafc, #fff); }
+      .booking-payment-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+      .booking-payment-option { display:flex; align-items:center; gap:9px; min-height:48px; padding:10px 12px; border:1px solid #dce3eb; border-radius:12px; background:#fff; color:#243447; cursor:pointer; }
+      .booking-payment-option:has(input:checked) { border-color:#168596; background:#effbfc; box-shadow:0 0 0 2px rgba(22,133,150,.1); }
+      .booking-payment-option input { width:17px; height:17px; margin:0; accent-color:#168596; }
+      .booking-payment-option:has(input:disabled) { opacity:.62; cursor:not-allowed; }
+      @media(max-width:520px) { .booking-payment-options { grid-template-columns:1fr; } }
       .review-payment-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
       .review-payment-heading span { color:#64748b; font-size:11px; font-weight:750; letter-spacing:.1em; }
       .review-payment-heading strong { color:#182234; font-size:14px; }
@@ -6711,14 +6717,18 @@
       <section id="reviewPanel" hidden>
         <button id="reviewBackBtn" class="booking-step-back" type="button" aria-label="Back to passenger details" title="Back to passenger details">←</button>
         <h2>Review &amp; Pay</h2>
-        <p class="review-payment-note">Check your journey, seats and passenger details before paying. Your ticket is confirmed only after Cashfree verifies your UPI payment.</p>
+        <p class="review-payment-note">Check your journey, seats and passenger details before paying. Your ticket is confirmed only after the payment provider verifies the payment.</p>
         <div id="reviewRouteSummary"></div>
         <div id="reviewDetails"></div>
         <form id="reviewForm">
           <div class="review-payment-card">
-            <div class="review-payment-heading"><span>PAYMENT</span><strong>UPI · Cashfree</strong></div>
-            <p id="paymentStatus" class="review-payment-note" data-state="ready" role="status" aria-live="polite">Your seat fare is shown above. Continue to secure UPI checkout.</p>
-            <button id="confirmBookingBtn" type="submit">Pay with UPI</button>
+            <div class="review-payment-heading"><span>PAYMENT</span><strong id="selectedPaymentLabel">Cashfree · UPI and supported methods</strong></div>
+            <div id="bookingPaymentOptions" class="booking-payment-options" role="radiogroup" aria-label="Choose payment provider">
+              <label class="booking-payment-option"><input type="radio" name="bookingPaymentGateway" value="cashfree" checked><span>Cashfree · UPI and supported methods</span></label>
+              <label class="booking-payment-option"><input type="radio" name="bookingPaymentGateway" value="razorpay"><span>Razorpay · UPI, cards and supported methods</span></label>
+            </div>
+            <p id="paymentStatus" class="review-payment-note" data-state="ready" role="status" aria-live="polite">Your seat fare is shown above. Continue to secure checkout.</p>
+            <button id="confirmBookingBtn" type="submit">Continue to secure payment</button>
           </div>
         </form>
       </section>
@@ -8378,6 +8388,8 @@
         const people = passengerRows.map((person) => ({
           name: String(person?.name || person?.passenger_name || "—"),
           age: person?.age ?? person?.passenger_age ?? "—",
+          gender: String(person?.gender || ""),
+          seat_label: String(person?.seat_label || ""),
           phone: String(person?.phone || person?.mobile || person?.passenger_phone || "—"),
           is_disabled: person?.is_disabled === true,
         }));
@@ -9183,7 +9195,7 @@
         if (cancelled) {
           const note = addText(
             "p",
-            "This booking has been cancelled. This is a demo receipt.",
+            "This booking has been cancelled. Please use the PNR for reference and contact support if you need help with the refund.",
             ticket,
           );
           note.className = "cancelled";
@@ -14951,6 +14963,28 @@ if (recentContainer) {
           Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
           "Content-Type": "application/json",
         };
+        let bookingSessionRefresh = null;
+        async function freshBookingAuthSession() {
+          const current = readDemoAuthSession();
+          if (!current?.access_token) return null;
+          const expiry = Number(current.expires_at || 0);
+          if (!expiry || expiry > Math.floor(Date.now() / 1000) + 60) return current;
+          if (!current.refresh_token) return null;
+          if (!bookingSessionRefresh) {
+            bookingSessionRefresh = fetch(SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", {
+              method: "POST",
+              headers: { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ refresh_token: current.refresh_token }),
+            }).then(async (response) => {
+              const data = await response.json().catch(() => ({}));
+              if (!response.ok || !data.access_token || !data.refresh_token) throw new Error("Your session expired. Please sign in again.");
+              if (!data.expires_at && data.expires_in) data.expires_at = Math.floor(Date.now() / 1000) + Number(data.expires_in);
+              localStorage.setItem(CUSTOMER_SESSION_KEY, JSON.stringify(data));
+              return { ...data, email: data.user?.email || "", userId: data.user?.id || "" };
+            }).finally(() => { bookingSessionRefresh = null; });
+          }
+          return bookingSessionRefresh;
+        }
         let currentTrips = [],
           currentTrip = null,
           pendingAuthTrip = null,
@@ -14960,14 +14994,16 @@ if (recentContainer) {
           reviewPeople = [],
           passengerSeatKey = "";
         let bookingPopupTimer = null;
-        let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false, cashfreeCheckoutInProgress = false;
+        let activePaymentBooking = null, activePaymentPayload = null, activePaymentOrder = null, paymentSuccessTimer = null, paymentVerificationInProgress = false, cashfreeCheckoutInProgress = false, razorpayCheckoutOpen = false;
         let currentBoarding = null,
           currentDropping = null,
           currentFare = 0,
           reviewFare = 0;
         const q = $;
-        async function rest(path) {
-          const r = await fetch(API + path, { headers });
+        async function rest(path, accessToken = "") {
+          const auth = accessToken ? null : await freshBookingAuthSession();
+          const requestHeaders = { ...headers, ...(accessToken || auth?.access_token ? { Authorization: "Bearer " + (accessToken || auth.access_token) } : {}) };
+          const r = await fetch(API + path, { headers: requestHeaders });
           const t = await r.text();
           let d;
           try {
@@ -14979,7 +15015,7 @@ if (recentContainer) {
           return d;
         }
         async function rpc(name, payload) {
-          const auth = readDemoAuthSession();
+          const auth = await freshBookingAuthSession();
           const requestHeaders = {
             ...headers,
             Authorization:
@@ -15015,23 +15051,34 @@ if (recentContainer) {
           }
           return cashfreeSdkPromise;
         }
-        async function cashfreeFunction(name, payload) {
-          const auth = readDemoAuthSession();
+        async function bookingPaymentFunction(name, payload) {
+          const auth = await freshBookingAuthSession();
           if (!auth?.access_token) throw new Error("Please sign in again before paying.");
           const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/" + name, {
             method: "POST",
-            headers: {
-              apikey: SUPABASE_PUBLISHABLE_KEY,
-              Authorization: "Bearer " + auth.access_token,
-              "Content-Type": "application/json",
-            },
+            headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" },
             body: JSON.stringify(payload || {}),
           });
           const raw = await response.text();
           let data = {};
           try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: raw }; }
-          if (!response.ok) throw new Error(data.error || data.message || data.details || "Cashfree payment request failed.");
+          if (!response.ok) throw new Error(data.error || data.message || data.details || "Secure payment request failed.");
           return data;
+        }
+        let razorpaySdkPromise = null;
+        async function ensureRazorpaySdk() {
+          if (window.Razorpay) return window.Razorpay;
+          if (!razorpaySdkPromise) {
+            razorpaySdkPromise = new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = "https://checkout.razorpay.com/v1/checkout.js";
+              script.async = true;
+              script.onload = () => window.Razorpay ? resolve(window.Razorpay) : reject(new Error("Razorpay Checkout did not initialize."));
+              script.onerror = () => reject(new Error("Razorpay Checkout could not load. Check your connection and retry."));
+              document.head.appendChild(script);
+            }).catch((error) => { razorpaySdkPromise = null; throw error; });
+          }
+          return razorpaySdkPromise;
         }
         function showBookingPopup(message, isError = false) {
           if (bookingPopupTimer) clearTimeout(bookingPopupTimer);
@@ -15496,10 +15543,16 @@ if (recentContainer) {
           }, "seatPanel");
         };
         q("reviewBackBtn").onclick = function () {
-          if (cashfreeCheckoutInProgress || paymentVerificationInProgress) return;
+          if (cashfreeCheckoutInProgress || razorpayCheckoutOpen || paymentVerificationInProgress) return;
           if (q("paymentStatus").dataset.state === "success") return;
+          if (activePaymentOrder && !["failed", "cancelled"].includes(q("paymentStatus").dataset.state)) {
+            showBookingPopup("Check this payment’s status before leaving the booking. A completed payment may still confirm the ticket.", true);
+            verifyAndDisplayBookingPayment(activePaymentOrder.gateway, activePaymentOrder.orderId, activePaymentBooking).catch((error) => setPaymentStatus("error", "Could not verify payment status: " + error.message));
+            return;
+          }
           if (paymentSuccessTimer) { clearTimeout(paymentSuccessTimer); paymentSuccessTimer = null; }
           activePaymentBooking = null; activePaymentPayload = null; activePaymentOrder = null;
+          sessionStorage.removeItem("bustrip_booking_payment_pending");
           sessionStorage.removeItem("bustrip_cashfree_pending");
           sessionStorage.removeItem("bookmyseat_cashfree_pending");
           navigateAppBack(() => { q("reviewPanel").hidden = true;q("passengerPanel").hidden = false;q("passengerPanel").scrollIntoView({ behavior: "smooth" }); }, "passengerPanel");
@@ -15669,7 +15722,8 @@ if (recentContainer) {
           addReviewDetail("Seat No.", [...seats].sort((a, b) => a - b).map((seat) => displaySeatLabel(seat)).join(", "));
           addReviewDetail("Passengers", people.map((person, i) => `${i + 1}. ${person.name} · Age ${person.age} · ${person.gender[0].toUpperCase() + person.gender.slice(1)}`).join("; "));
           addReviewDetail("Total Fare", money(reviewFare));
-          addReviewDetail("Payment Method", "UPI · Cashfree");
+          const paymentGateway = document.querySelector('input[name="bookingPaymentGateway"]:checked')?.value || "cashfree";
+          addReviewDetail("Payment Method", paymentGateway === "razorpay" ? "Razorpay Checkout" : "Cashfree Checkout");
           q("passengerPanel").hidden = true;
           q("reviewPanel").hidden = false;
           recordAppNavigation("reviewPanel", "bookTab");
@@ -15688,7 +15742,7 @@ if (recentContainer) {
           submit.textContent = "Preparing secure checkout…";
           try {
             const sortedSeats = [...seats].sort((a, b) => a - b);
-            const selectedPaymentMethod = "upi";
+            const selectedPaymentMethod = selectedBookingGateway();
             const selectedBoarding = currentStops.find((x) => x.id === currentBoarding);
             const selectedDropping = currentStops.find((x) => x.id === currentDropping);
             const confirmedFare = totalFareForSeats(sortedSeats);
@@ -15742,14 +15796,14 @@ if (recentContainer) {
             activePaymentPayload = bookingPayload;
             activePaymentOrder = null;
             renderPaymentSummary(booking);
-            await startWebCashfreeCheckout();
+            await startWebBookingCheckout();
           } catch (err) {
             sessionStorage.removeItem("bustrip_cashfree_pending"); sessionStorage.removeItem("bookmyseat_cashfree_pending");
             showBookingPopup("Booking failed: " + err.message + ". Please review the trip and try again.", true);
           } finally {
             if (q("paymentStatus").dataset.state !== "success") {
               submit.disabled = false;
-              submit.textContent = activePaymentOrder ? "Retry UPI payment" : "Pay with UPI";
+              submit.textContent = activePaymentOrder ? "Retry secure payment" : "Continue to secure payment";
             }
           }
         };
@@ -15864,13 +15918,8 @@ if (recentContainer) {
           const addDetail = (label, value) => {
             const card = document.createElement("div");
             card.className = "review-detail";
-            const title = document.createElement("span");
-            title.className = "review-detail-label";
-            title.textContent = label;
-            const content = document.createElement("span");
-            content.className = "review-detail-value";
-            content.textContent = value || "—";
-            card.append(title, content);
+            addText("span", label, card, "review-detail-label");
+            addText("span", value || "—", card, "review-detail-value");
             details.appendChild(card);
           };
           addDetail("Bus Operator", booking.operatorName);
@@ -15881,148 +15930,248 @@ if (recentContainer) {
           addDetail("Seats", (booking.seatLabels || booking.seats || []).join(", "));
           addDetail("Passengers", (booking.people || []).map((person) => person.name + " · " + person.age + " · " + person.gender).join("; "));
           addDetail("Total Fare", money(booking.total));
-          addDetail("Payment Method", "UPI · Cashfree");
+          const gateway = activePaymentOrder?.gateway || selectedBookingGateway();
+          addDetail("Payment Method", gateway === "razorpay" ? "Razorpay Checkout" : "Cashfree Checkout");
           if (activePaymentOrder?.orderId) {
             const orderId = activePaymentOrder.orderId;
             const compactOrderId = orderId.length > 22 ? `${orderId.slice(0, 10)}…${orderId.slice(-6)}` : orderId;
             addDetail("Order ID", compactOrderId);
             const orderValue = details.lastElementChild?.querySelector(".review-detail-value");
-            if (orderValue) {
-              orderValue.title = orderId;
-              orderValue.setAttribute("aria-label", `Full payment order ID: ${orderId}`);
-              orderValue.style.fontVariantNumeric = "tabular-nums";
-            }
+            if (orderValue) { orderValue.title = orderId; orderValue.setAttribute("aria-label", `Full payment order ID: ${orderId}`); }
           }
+          updateBookingGatewayControls(Boolean(activePaymentOrder));
           q("confirmBookingBtn").disabled = false;
-          q("confirmBookingBtn").textContent = "Pay with UPI";
-          setPaymentStatus("ready", "Payment is ready. Continue to secure UPI checkout.");
+          q("confirmBookingBtn").textContent = activePaymentOrder ? "Retry secure payment" : "Continue to secure payment";
+          setPaymentStatus("ready", "Payment is ready. Continue to the selected provider’s secure checkout.");
         }
-        async function startWebCashfreeCheckout() {
+        function selectedBookingGateway() { return document.querySelector('input[name="bookingPaymentGateway"]:checked')?.value === "razorpay" ? "razorpay" : "cashfree"; }
+        function updateBookingGatewayControls(locked = Boolean(activePaymentOrder)) {
+          const gateway = activePaymentOrder?.gateway || selectedBookingGateway();
+          document.querySelectorAll('input[name="bookingPaymentGateway"]').forEach((input) => {
+            input.disabled = locked;
+            input.checked = input.value === gateway;
+          });
+          const label = gateway === "razorpay" ? "Razorpay · UPI, cards and supported methods" : "Cashfree · UPI and supported methods";
+          q("selectedPaymentLabel").textContent = label;
+        }
+        document.querySelectorAll('input[name="bookingPaymentGateway"]').forEach((input) => input.addEventListener("change", () => {
+          if (activePaymentOrder) return updateBookingGatewayControls(true);
+          updateBookingGatewayControls(false);
+          if (activePaymentBooking) activePaymentBooking.paymentMethod = selectedBookingGateway();
+          const method = q("reviewDetails")?.querySelector(".review-detail:last-child .review-detail-value");
+          if (method) method.textContent = selectedBookingGateway() === "razorpay" ? "Razorpay Checkout" : "Cashfree Checkout";
+          q("confirmBookingBtn").textContent = "Continue to secure payment";
+        }));
+        async function loadOwnedBookingTicket(pnr) {
+          const auth = await freshBookingAuthSession();
+          if (!auth?.access_token || !auth?.userId || !pnr) throw new Error("Sign in to view the verified ticket.");
+          const select = "id,pnr,trip_id,customer_user_id,customer_name,customer_phone,customer_email,boarding_name_snapshot,dropping_name_snapshot,seats,fare,status,payment_method,payment_status,passenger_details,created_at,cancelled_at";
+          const rows = await rest(`/app_bookings?select=${select}&pnr=eq.${esc(pnr)}&customer_user_id=eq.${esc(auth.userId)}&limit=1`, auth.access_token);
+          if (!Array.isArray(rows) || !rows.length) throw new Error("The verified ticket is not available in this account yet.");
+          let details = {};
+          try {
+            const found = await rpc("app_lookup_booking", { p_pnr: pnr });
+            details = Array.isArray(found) ? (found[0] || {}) : (found || {});
+          } catch (_) {}
+          return adminBookingToTicket(rows[0], details);
+        }
+        function openVerifiedTicket(booking) {
+          if (paymentSuccessTimer) clearTimeout(paymentSuccessTimer);
+          paymentSuccessTimer = setTimeout(() => {
+            paymentSuccessTimer = null;
+            if (q("reviewPanel").hidden || q("paymentStatus").dataset.state !== "success") return;
+            sessionStorage.removeItem("bustrip_booking_payment_pending");
+            sessionStorage.removeItem("bustrip_cashfree_pending");
+            sessionStorage.removeItem("bookmyseat_cashfree_pending");
+            renderTicket(booking);
+            q("ticketPanel").dataset.newBookingConfirmation = "true";
+            ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
+            q("ticketPanel").hidden = false;
+            replaceAppNavigation("searchPanel", "bookTab");
+            recordAppNavigation("ticketPanel", "bookTab");
+            q("ticketPanel").scrollIntoView({ behavior: "smooth" });
+            seats = [];
+            reviewPeople = [];
+          }, 1800);
+        }
+        async function startWebBookingCheckout() {
           const button = q("confirmBookingBtn");
-          if (!activePaymentBooking || !activePaymentPayload || paymentVerificationInProgress) return;
+          if (!activePaymentBooking || paymentVerificationInProgress || cashfreeCheckoutInProgress || razorpayCheckoutOpen) return;
+          if (!activePaymentPayload && activePaymentOrder) { await verifyAndDisplayBookingPayment(activePaymentOrder.gateway, activePaymentOrder.orderId, activePaymentBooking); return; }
+          if (!activePaymentPayload) return;
+          const gateway = activePaymentOrder?.gateway || selectedBookingGateway();
           cashfreeCheckoutInProgress = true;
           button.disabled = true;
-          button.textContent = activePaymentOrder ? "Opening UPI checkout…" : "Preparing checkout…";
-          setPaymentStatus("pending", "Connecting to Cashfree secure checkout…");
+          button.textContent = activePaymentOrder ? "Opening secure checkout…" : "Preparing checkout…";
+          setPaymentStatus("pending", `Connecting to ${gateway === "razorpay" ? "Razorpay" : "Cashfree"} secure checkout…`);
           try {
-            await ensureCashfreeSdk();
-            if (!activePaymentOrder) {
-              const payload = { ...activePaymentPayload, client_platform: "web" };
-              const order = await cashfreeFunction("cashfree-create-order", payload);
-              if (!order.order_id || !order.payment_session_id) throw new Error("Cashfree did not return a payment session.");
-              const amount = Number(order.amount ?? order.order_amount);
-              if (!Number.isFinite(amount) || Math.abs(amount - Number(activePaymentBooking.total)) > 0.01) throw new Error("Cashfree order amount does not match the seat-based fare.");
-              if (!["sandbox", "production"].includes(String(order.mode || "").toLowerCase())) throw new Error("Cashfree environment is not configured on the server.");
-              activePaymentOrder = { orderId: order.order_id, paymentSessionId: order.payment_session_id, mode: String(order.mode).toLowerCase(), amount };
+            if (gateway === "cashfree") {
+              await ensureCashfreeSdk();
+              if (!activePaymentOrder) {
+                const order = await bookingPaymentFunction("cashfree-create-order", { ...activePaymentPayload, client_platform: "web" });
+                if (!order.order_id || !order.payment_session_id) throw new Error("Cashfree did not return a payment session.");
+                const amount = Number(order.amount ?? order.order_amount);
+                if (!Number.isFinite(amount) || Math.abs(amount - Number(activePaymentBooking.total)) > 0.01) throw new Error("Cashfree order amount does not match the server-calculated fare.");
+                if (!["sandbox", "production"].includes(String(order.mode || "").toLowerCase())) throw new Error("Cashfree environment is not configured on the server.");
+                activePaymentOrder = { gateway, orderId: order.order_id, paymentSessionId: order.payment_session_id, mode: String(order.mode).toLowerCase(), amount };
+              }
+              updateBookingGatewayControls(true);
+              sessionStorage.setItem("bustrip_booking_payment_pending", JSON.stringify({ gateway, orderId: activePaymentOrder.orderId }));
               renderPaymentSummary(activePaymentBooking);
               setPaymentStatus("pending", "Opening Cashfree secure checkout…");
-              q("confirmBookingBtn").disabled = true;
-              q("confirmBookingBtn").textContent = "Opening UPI checkout…";
+              button.disabled = true;
+              button.textContent = "Opening secure checkout…";
+              const cashfree = window.Cashfree({ mode: activePaymentOrder.mode });
+              const result = await cashfree.checkout({ paymentSessionId: activePaymentOrder.paymentSessionId, redirectTarget: "_modal" });
+              if (result?.redirect) return;
+              await verifyAndDisplayBookingPayment("cashfree", activePaymentOrder.orderId, activePaymentBooking);
+            } else {
+              const Razorpay = await ensureRazorpaySdk();
+              if (!activePaymentOrder) {
+                const order = await bookingPaymentFunction("razorpay-create-order", activePaymentPayload);
+                const expectedPaise = Math.round(Number(activePaymentBooking.total) * 100);
+                if (!order.order_id || !/^order_[A-Za-z0-9]+$/.test(order.order_id) || !order.key_id || Number(order.amount) !== expectedPaise || String(order.currency || "INR") !== "INR") throw new Error("Razorpay order does not match the server-calculated fare.");
+                activePaymentOrder = { gateway, orderId: order.order_id, amountPaise: Number(order.amount), currency: "INR", keyId: order.key_id };
+              }
+              updateBookingGatewayControls(true);
+              sessionStorage.setItem("bustrip_booking_payment_pending", JSON.stringify({ gateway, orderId: activePaymentOrder.orderId }));
+              renderPaymentSummary(activePaymentBooking);
+              setPaymentStatus("pending", "Opening Razorpay secure checkout…");
+              button.disabled = true;
+              button.textContent = "Complete payment in Razorpay…";
+              const checkout = new Razorpay({
+                key: activePaymentOrder.keyId,
+                amount: activePaymentOrder.amountPaise,
+                currency: activePaymentOrder.currency,
+                name: "BusTrip",
+                description: "Bus ticket booking",
+                order_id: activePaymentOrder.orderId,
+                prefill: { name: readDemoAuthSession()?.user?.user_metadata?.full_name || "", email: readDemoAuthSession()?.email || "", contact: readDemoAuthSession()?.user?.user_metadata?.mobile || "" },
+                notes: { booking_order: activePaymentOrder.orderId },
+                modal: { ondismiss: () => { razorpayCheckoutOpen = false; verifyAndDisplayBookingPayment("razorpay", activePaymentOrder.orderId, activePaymentBooking).catch((error) => setPaymentStatus("error", "Could not verify payment status: " + error.message)); } },
+                handler: (response) => {
+                  razorpayCheckoutOpen = false;
+                  verifyAndDisplayBookingPayment("razorpay", activePaymentOrder.orderId, activePaymentBooking, response).catch((error) => setPaymentStatus("error", "Could not verify payment: " + error.message));
+                },
+              });
+              checkout.on("payment.failed", () => {
+                razorpayCheckoutOpen = false;
+                verifyAndDisplayBookingPayment("razorpay", activePaymentOrder.orderId, activePaymentBooking).catch((error) => setPaymentStatus("error", "Could not verify payment status: " + error.message));
+              });
+              razorpayCheckoutOpen = true;
+              checkout.open();
+              return;
             }
-            const pending = { booking: activePaymentBooking, bookingPayload: activePaymentPayload, ...activePaymentOrder };
-            pending.orderId = activePaymentOrder.orderId;
-            sessionStorage.setItem("bustrip_cashfree_pending", JSON.stringify(pending));
-            const cashfree = window.Cashfree({ mode: activePaymentOrder.mode });
-            const result = await cashfree.checkout({ paymentSessionId: activePaymentOrder.paymentSessionId, redirectTarget: "_modal" });
-            if (result?.redirect) return;
-            await verifyAndDisplayCashfreeBooking(activePaymentOrder.orderId, activePaymentBooking);
           } catch (error) {
-            setPaymentStatus("error", "Checkout could not be completed: " + error.message + ". You can retry payment.");
+            setPaymentStatus("error", "Checkout could not be completed: " + error.message + ". You can retry or check payment status.");
           } finally {
             cashfreeCheckoutInProgress = false;
-            if (q("reviewPanel") && !q("reviewPanel").hidden && q("paymentStatus").dataset.state !== "success") {
+            if (!razorpayCheckoutOpen && q("reviewPanel") && !q("reviewPanel").hidden && q("paymentStatus").dataset.state !== "success") {
               button.disabled = false;
-              button.textContent = activePaymentOrder ? "Retry UPI payment" : "Pay with UPI";
+              button.textContent = activePaymentOrder ? "Retry secure payment" : "Continue to secure payment";
             }
           }
         }
-        async function verifyAndDisplayCashfreeBooking(orderId, booking) {
+        async function verifyAndDisplayBookingPayment(gateway, orderId, booking, callback = {}) {
           if (paymentVerificationInProgress) return false;
+          if (!orderId || !(await freshBookingAuthSession())?.access_token) throw new Error("Sign in again to verify this payment.");
           paymentVerificationInProgress = true;
-          setPaymentStatus("pending", "Verifying payment securely with Cashfree…");
+          setPaymentStatus("pending", `Verifying payment securely with ${gateway === "razorpay" ? "Razorpay" : "Cashfree"}…`);
           q("confirmBookingBtn").disabled = true;
           q("confirmBookingBtn").textContent = "Verifying payment…";
           try {
             for (let attempt = 0; attempt < 5; attempt++) {
-              const result = await cashfreeFunction("cashfree-verify-payment", { order_id: orderId });
-              const state = String(result.status || "").toUpperCase();
+              const result = gateway === "razorpay"
+                ? await bookingPaymentFunction("razorpay-verify-payment", { order_id: orderId, razorpay_payment_id: callback.razorpay_payment_id, razorpay_signature: callback.razorpay_signature })
+                : await bookingPaymentFunction("cashfree-verify-payment", { order_id: orderId });
+              const state = String(result.status || "UNKNOWN").toUpperCase();
               if (state === "SUCCESS" && result.booking_pnr) {
-                booking.id = result.booking_pnr;
-                booking.total = Number(result.total_fare ?? booking.total);
-                booking.status = "confirmed";
-                booking.paymentMethod = "upi";
-                booking.paymentStatus = "paid";
-                setPaymentStatus("success", "Payment successful. Ticket confirmed · PNR " + booking.id + ". Opening your ticket in 3 seconds…");
+                let verifiedTicket = null;
+                try { verifiedTicket = await loadOwnedBookingTicket(result.booking_pnr); } catch (_) {}
+                if (!verifiedTicket) {
+                  setPaymentStatus("pending", "Payment is verified. Your ticket is being finalized; check My Trips shortly.");
+                  q("confirmBookingBtn").disabled = false;
+                  q("confirmBookingBtn").textContent = "Check payment status";
+                  return false;
+                }
+                setPaymentStatus("success", "Payment verified. Ticket confirmed · PNR " + verifiedTicket.id + ". Opening your ticket…");
                 q("confirmBookingBtn").disabled = true;
                 q("confirmBookingBtn").textContent = "Payment successful";
-                if (paymentSuccessTimer) clearTimeout(paymentSuccessTimer);
-                paymentSuccessTimer = setTimeout(() => {
-                  paymentSuccessTimer = null;
-                  if (q("reviewPanel").hidden || q("paymentStatus").dataset.state !== "success") return;
-                  sessionStorage.removeItem("bustrip_cashfree_pending");
-                  sessionStorage.removeItem("bookmyseat_cashfree_pending");
-                  renderTicket(booking);
-                  q("ticketPanel").dataset.newBookingConfirmation = "true";
-                  ["searchPanel", "results", "seatPanel", "passengerPanel", "reviewPanel", "authPanel"].forEach((id) => { if (q(id)) q(id).hidden = true; });
-                  q("ticketPanel").hidden = false;
-                  replaceAppNavigation("searchPanel", "bookTab");
-                  recordAppNavigation("ticketPanel", "bookTab");
-                  q("ticketPanel").scrollIntoView({ behavior: "smooth" });
-                  seats = [];
-                  reviewPeople = [];
-                }, 3000);
+                openVerifiedTicket(verifiedTicket);
                 return true;
               }
               if (["FAILED", "CANCELLED"].includes(state)) {
-                setPaymentStatus(state.toLowerCase(), state === "CANCELLED" ? "Payment cancelled. No ticket was booked. Retry UPI payment to complete this booking." : "Payment failed. No ticket was booked. Retry UPI payment to complete this booking.");
+                setPaymentStatus(state.toLowerCase(), state === "CANCELLED" ? "Payment was cancelled. No ticket is confirmed." : "Payment failed. No ticket is confirmed.");
                 q("confirmBookingBtn").disabled = false;
-                q("confirmBookingBtn").textContent = "Retry UPI payment";
+                q("confirmBookingBtn").textContent = "Retry secure payment";
                 return false;
               }
               if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 1500));
             }
-            setPaymentStatus("pending", "Payment is still processing or not confirmed yet. Check again or retry UPI payment; no ticket is confirmed until verification succeeds.");
+            setPaymentStatus("pending", "Payment is pending or still processing. No ticket is confirmed until the provider verifies it.");
             q("confirmBookingBtn").disabled = false;
-            q("confirmBookingBtn").textContent = "Retry UPI payment";
+            q("confirmBookingBtn").textContent = "Check payment status";
+            return false;
+          } catch {
+            setPaymentStatus("error", "Could not confirm the payment state. Check My Trips before retrying so you do not pay twice.");
+            q("confirmBookingBtn").disabled = false;
+            q("confirmBookingBtn").textContent = "Check payment status";
             return false;
           } finally {
             paymentVerificationInProgress = false;
           }
         }
-        async function restoreCashfreeCheckoutReturn() {
+        async function restoreBookingPayment() {
           const url = new URL(window.location.href);
-          const orderId = url.searchParams.get("cashfree_order_id") || url.searchParams.get("order_id");
+          const returnedOrderId = url.searchParams.get("cashfree_order_id") || url.searchParams.get("order_id");
           let pending = null;
-          try { pending = JSON.parse(sessionStorage.getItem("bustrip_cashfree_pending") || sessionStorage.getItem("bookmyseat_cashfree_pending") || "null"); } catch (_) {}
-          const selectedOrderId = orderId || pending?.orderId;
-          if (!selectedOrderId) return;
-          if (orderId) {
+          try { pending = JSON.parse(sessionStorage.getItem("bustrip_booking_payment_pending") || "null"); } catch (_) {}
+          if (!pending) {
+            try {
+              const legacy = JSON.parse(sessionStorage.getItem("bustrip_cashfree_pending") || sessionStorage.getItem("bookmyseat_cashfree_pending") || "null");
+              if (legacy?.orderId) pending = { gateway: "cashfree", orderId: legacy.orderId };
+            } catch (_) {}
+          }
+          sessionStorage.removeItem("bustrip_cashfree_pending");
+          sessionStorage.removeItem("bookmyseat_cashfree_pending");
+          const orderId = returnedOrderId || pending?.orderId;
+          const gateway = returnedOrderId ? "cashfree" : pending?.gateway;
+          if (!orderId || !["cashfree", "razorpay"].includes(gateway)) return;
+          if ((gateway === "cashfree" && !/^BT_[a-f0-9]{32}$/.test(orderId)) || (gateway === "razorpay" && !/^order_[A-Za-z0-9]+$/.test(orderId))) {
+            sessionStorage.removeItem("bustrip_booking_payment_pending");
+            showBookingPopup("The saved payment reference is invalid. Sign in and check My Trips for the latest status.", true);
+            return;
+          }
+          sessionStorage.setItem("bustrip_booking_payment_pending", JSON.stringify({ gateway, orderId }));
+          if (returnedOrderId) {
             url.searchParams.delete("cashfree_order_id");
             url.searchParams.delete("order_id");
             history.replaceState(history.state || {}, "", url.pathname + url.search + url.hash);
           }
-          if (!pending?.booking || !readDemoAuthSession()) {
-            showBookingPopup("Sign in to view your Cashfree booking status.", true);
+          if (!(await freshBookingAuthSession())) {
+            showBookingPopup("Sign in to check your payment status.", true);
             return;
           }
-          activePaymentBooking = pending.booking;
-          activePaymentPayload = pending.bookingPayload || null;
-          activePaymentOrder = pending.paymentSessionId ? pending : null;
-          renderPaymentSummary(activePaymentBooking);
+          activePaymentBooking = { id: "", operatorName: "", bus: "Bus", busNumber: "", busType: "", from: "", to: "", date: "", seats: [], seatLabels: [], people: [], total: 0, paymentMethod: gateway, paymentStatus: "pending", status: "pending" };
+          activePaymentPayload = null;
+          activePaymentOrder = { gateway, orderId };
+          document.querySelector(`input[name="bookingPaymentGateway"][value="${gateway}"]`).checked = true;
+          updateBookingGatewayControls(true);
           q("reviewPanel").hidden = false;
           replaceAppNavigation("reviewPanel", "bookTab");
-          try {
-            await verifyAndDisplayCashfreeBooking(selectedOrderId, pending.booking);
-          } catch (error) {
-            setPaymentStatus("error", "Could not verify payment: " + error.message + ". You can retry payment or go back to passenger details.");
-            q("confirmBookingBtn").disabled = false;
-            q("confirmBookingBtn").textContent = "Retry UPI payment";
-          }
+          setPaymentStatus("pending", "Checking the provider-verified payment and booking status…");
+          q("confirmBookingBtn").disabled = true;
+          await verifyAndDisplayBookingPayment(gateway, orderId, activePaymentBooking);
         }
-        restoreCashfreeCheckoutReturn();
+        document.addEventListener("DOMContentLoaded", updateBookingGatewayControls);
+        restoreBookingPayment();
         window.addEventListener(
           "apniBus:customer-authenticated-for-booking",
           async (event) => {
+            if (sessionStorage.getItem("bustrip_booking_payment_pending")) {
+              await restoreBookingPayment();
+              return;
+            }
             const resumePanel = event.detail?.panel;
             if (
               !["results", "seatPanel", "passengerPanel", "reviewPanel"].includes(

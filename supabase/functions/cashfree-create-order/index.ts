@@ -1,4 +1,4 @@
-import { adminRest, adminRpc, cashfreeBase, cashfreeHeaders, corsHeaders, errorMessage, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
+import { adminRest, adminRpc, cashfreeBase, cashfreeHeaders, corsHeaders, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
 
 async function rows(path: string): Promise<Record<string, unknown>[]> {
   const response = await adminRest(path);
@@ -26,17 +26,22 @@ Deno.serve(async (request) => {
       return json({ error: "Trip, stops, seats and passenger details are required" }, 400);
     }
     const seatNumbers = seats.map((value) => Number(value));
-    if (seatNumbers.some((value) => !Number.isInteger(value) || value < 1) || new Set(seatNumbers).size !== seatNumbers.length) {
+    if (seatNumbers.some((value) => !Number.isInteger(value) || value < 1) || new Set(seatNumbers).size !== seatNumbers.length || seatNumbers.length !== passengers.length) {
       return json({ error: "Selected seats are invalid" }, 400);
     }
     const passengerSeats = new Set<number>();
+    const passengerDetails: Record<string, unknown>[] = [];
     for (const passenger of passengers as Record<string, unknown>[]) {
       const seatNo = Number(passenger.seat_no);
       const age = Number(passenger.age);
-      if (!seatNumbers.includes(seatNo) || passengerSeats.has(seatNo) || !String(passenger.name ?? "").trim() || !Number.isInteger(age) || age < 1 || age > 120) {
+      const name = String(passenger.name ?? "").trim();
+      const gender = String(passenger.gender ?? "").trim().toLowerCase();
+      if (!seatNumbers.includes(seatNo) || passengerSeats.has(seatNo) || !name || name.length > 120 || !Number.isInteger(age) || age < 1 || age > 120 || !["male", "female", "other"].includes(gender)) {
         return json({ error: "Passenger details do not match the selected seats" }, 400);
       }
       passengerSeats.add(seatNo);
+      const seatLabel = String(passenger.seat_label ?? "").trim().slice(0, 24);
+      passengerDetails.push({ seat_no: seatNo, name, age, gender, ...(seatLabel ? { seat_label: seatLabel } : {}) });
     }
     const tripRows = await rows(`/app_trips?select=id,status,bus_id&id=eq.${encodeURIComponent(tripId)}&limit=1`);
     if (!tripRows.length || tripRows[0].status !== "scheduled") return json({ error: "This trip is no longer available" }, 409);
@@ -74,6 +79,7 @@ Deno.serve(async (request) => {
     const phone = String(metadata.mobile ?? metadata.phone ?? payload.p_customer_phone ?? "").replace(/\D/g, "").slice(-10);
     if (!customerName || !/^[6-9]\d{9}$/.test(phone) || !email) return json({ error: "Update your name, email and valid mobile number in your profile before paying" }, 400);
     payload.p_customer_name = customerName;
+    payload.p_passenger_details = passengerDetails;
     payload.p_customer_phone = phone;
     payload.p_customer_email = email;
     payload.p_payment_method = "cashfree";
@@ -154,6 +160,7 @@ Deno.serve(async (request) => {
     if (!mode) throw new Error("CASHFREE_ENVIRONMENT must be explicitly set to SANDBOX or PRODUCTION");
     return json({ order_id: orderId, payment_session_id: cashfreeBody.payment_session_id, amount, currency: "INR", mode });
   } catch (error) {
-    return json({ error: errorMessage(error) }, 400);
+    console.error("Cashfree order creation failed", error instanceof Error ? error.name : "unknown_error");
+    return json({ error: "Could not create a secure Cashfree order. Please retry." }, 500);
   }
 });

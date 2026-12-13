@@ -1,4 +1,4 @@
-import { adminRest, adminRpc, cashfreeBase, cashfreeHeaders, corsHeaders, errorMessage, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
+import { adminRest, adminRpc, cashfreeBase, cashfreeHeaders, corsHeaders, getAuthenticatedUser, json } from "../_shared/cashfree.ts";
 import { scheduleCashfreeSettlement } from "../_shared/easy_split.ts";
 
 async function responseJson(response: Response): Promise<Record<string, unknown>> {
@@ -64,7 +64,7 @@ Deno.serve(async (request) => {
       payment_method: booking.payment_method || paymentGroup || "cashfree",
     });
   } catch (error) {
-    console.error("Cashfree payment verification failed", errorMessage(error));
-    return json({ error: errorMessage(error) }, 400);
+    console.error("Cashfree payment verification failed", error instanceof Error ? error.name : "unknown_error");
+    return json({ error: "Could not verify Cashfree payment status. Please check My Trips or contact support." }, 500);
   }
 });
