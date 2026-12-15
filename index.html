@@ -6365,6 +6365,9 @@
       #adminPanel .customer-batua-stats span,#adminPanel .customer-batua-detail-stats span { color:#718293; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.035em; }
       #adminPanel .customer-batua-stats strong,#adminPanel .customer-batua-detail-stats strong { overflow:hidden; color:#263f51; font-size:17px; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
       #adminPanel .customer-batua-stats small { color:#8795a2; font-size:10px; }
+      #adminPanel .customer-directory-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #adminPanel .customer-directory-table { min-width:760px; }
+      #adminPanel .customer-directory-table td:nth-child(4),#adminPanel .customer-directory-table th:nth-child(4) { text-align:left !important; }
       #adminPanel .customer-batua-pager { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 2px; }
       #adminPanel .customer-batua-table-wrap,#adminPanel .customer-batua-history-wrap { max-height:480px; }
       #adminPanel .customer-batua-table { min-width:900px; }
@@ -6912,6 +6915,7 @@
             <details class="admin-nav-group">
               <summary>Customer Management</summary>
               <div class="admin-nav-group-items">
+                <button type="button" class="admin-nav-btn" data-admin-target="customers">👥 Customers</button>
                 <button type="button" class="admin-nav-btn" data-admin-target="customer-batua">🎁 Batua</button>
               </div>
             </details>
@@ -7534,12 +7538,46 @@
               <div id="adminBookings"></div>
             </div>
 
+            <div class="admin-section-view" data-admin-view="customers">
+              <div class="customer-batua-heading">
+                <div>
+                  <span class="admin-overview-eyebrow">CUSTOMER MANAGEMENT</span>
+                  <h3>Customers</h3>
+                  <p>Search customer accounts and review their booking activity.</p>
+                </div>
+                <button id="refreshCustomers" class="row-action is-view" type="button">↻ Refresh</button>
+              </div>
+              <div class="customer-batua-toolbar">
+                <label for="customerDirectorySearch">Find customer</label>
+                <input id="customerDirectorySearch" type="search" autocomplete="off" placeholder="Name, email, mobile or customer ID" />
+                <label for="customerDirectoryPageSize">Rows</label>
+                <select id="customerDirectoryPageSize" aria-label="Customers per page"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+                <span id="customerDirectoryCount" aria-live="polite">Customers will appear here.</span>
+              </div>
+              <div class="customer-batua-stats customer-directory-stats" aria-label="Customer directory summary">
+                <div><span>Loaded customers</span><strong id="customerDirectoryStatLoaded">0</strong><small>of matched customers</small></div>
+                <div><span>With bookings</span><strong id="customerDirectoryStatBooked">0</strong><small>loaded customers</small></div>
+                <div><span>Bookings</span><strong id="customerDirectoryStatBookings">0</strong><small>for loaded customers</small></div>
+              </div>
+              <div class="data-table-wrap customer-batua-table-wrap">
+                <table class="data-table customer-batua-table customer-directory-table">
+                  <thead><tr><th>Customer</th><th>Contact</th><th>Bookings</th><th>Latest booking</th><th>Actions</th></tr></thead>
+                  <tbody id="customerDirectoryRows"><tr><td colspan="5">Select Customers to load customer accounts.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="customer-batua-pager">
+                <span id="customerDirectoryPageLabel"></span>
+                <button id="customerDirectoryLoadMore" class="row-action is-view" type="button" hidden>Load more</button>
+              </div>
+              <div id="customerDirectoryMessage" class="customer-batua-message" role="status" aria-live="polite"></div>
+            </div>
+
             <div class="admin-section-view" data-admin-view="customer-batua">
               <div class="customer-batua-heading">
                 <div>
                   <span class="admin-overview-eyebrow">CUSTOMER MANAGEMENT</span>
                   <h3>Batua</h3>
-                  <p>Search customer accounts, review booking activity and manage audited Batua adjustments.</p>
+                  <p>Manage promotional balances and review each customer’s audited Batua history.</p>
                 </div>
                 <button id="refreshCustomerBatua" class="row-action is-view" type="button">↻ Refresh</button>
               </div>
@@ -11902,10 +11940,65 @@
         let customerBatuaReloadPending = false;
         let customerBatuaSearchTimer = 0;
         let selectedBatuaCustomer = null;
+      let customerDirectoryItems = [];
+      let customerDirectoryOffset = 0;
+      let customerDirectoryTotal = 0;
+      let customerDirectoryPageSize = 50;
+      let customerDirectoryLoading = false;
+      let customerDirectoryReloadPending = false;
+      let customerDirectorySearchTimer = 0;
         const customerBatuaMoney = (value) => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",minimumFractionDigits:2}).format(Number(value)||0);
         const customerBatuaDate = (value) => value ? new Date(value).toLocaleString("en-IN", {dateStyle:"medium",timeStyle:"short"}) : "—";
         const customerBatuaCell = (row, text, className = "") => { const cell=document.createElement("td"); if(className)cell.className=className; cell.textContent=text; row.appendChild(cell); return cell; };
         const customerBatuaEmpty = (body, text, columns) => { const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=columns;cell.textContent=text;row.appendChild(cell);body.replaceChildren(row); };
+      const renderCustomerDirectoryRows = () => {
+        const body=$a("customerDirectoryRows");if(!body)return;
+        if(!customerDirectoryItems.length){customerBatuaEmpty(body,$a("customerDirectorySearch")?.value.trim()?"No matching customer accounts.":"No customer accounts found.",5);return;}
+        const fragment=document.createDocumentFragment();
+        customerDirectoryItems.forEach((customer)=>{
+          const row=document.createElement("tr"),person=customerBatuaCell(row,"");person.className="customer-batua-person";
+          const name=document.createElement("strong");name.textContent=customer.customer_name||"Customer";
+          const id=document.createElement("small");id.textContent="ID · "+String(customer.customer_user_id||"").slice(0,8);
+          person.append(name,id);
+          const contact=customerBatuaCell(row,"");contact.className="customer-batua-contact";
+          [customer.email,customer.phone].filter(Boolean).forEach((value)=>{const line=document.createElement("span");line.textContent=value;contact.appendChild(line);});
+          if(!contact.childElementCount)contact.textContent="—";
+          customerBatuaCell(row,String(Number(customer.booking_count)||0));
+          customerBatuaCell(row,customer.latest_booking_at?customerBatuaDate(customer.latest_booking_at):"No bookings");
+          const actions=customerBatuaCell(row,"");actions.className="admin-actions-cell";
+          const viewBookings=document.createElement("button");viewBookings.type="button";viewBookings.className="row-action is-view";viewBookings.textContent="Bookings";viewBookings.setAttribute("aria-label","View bookings for "+(customer.customer_name||customer.email||"customer"));
+          viewBookings.addEventListener("click",()=>{const query=customer.email||customer.phone||customer.customer_name||"";document.querySelector('.admin-nav-btn[data-admin-target="bookings"]')?.click();window.setTimeout(()=>{const input=document.querySelector(".admin-bookings-search");if(input){input.value=query;input.dispatchEvent(new Event("input",{bubbles:true}));}},0);});
+          const manageBatua=document.createElement("button");manageBatua.type="button";manageBatua.className="row-action is-view";manageBatua.textContent="Batua";manageBatua.setAttribute("aria-label","Open Batua account for "+(customer.customer_name||customer.email||"customer"));
+          manageBatua.addEventListener("click",()=>{$a("customerBatuaSearch").value=customer.customer_user_id||"";document.querySelector('.admin-nav-btn[data-admin-target="customer-batua"]')?.click();});
+          actions.append(viewBookings,manageBatua);fragment.appendChild(row);
+        });
+        body.replaceChildren(fragment);
+      };
+      const updateCustomerDirectoryPager = () => {
+        const loaded=customerDirectoryItems.length;
+        $a("customerDirectoryCount").textContent=customerDirectoryTotal?`Showing ${loaded} of ${customerDirectoryTotal} customer(s)`:"No customers found";
+        $a("customerDirectoryPageLabel").textContent=customerDirectoryTotal>loaded?`${customerDirectoryTotal-loaded} more customer(s) available`:"All matching customers loaded";
+        $a("customerDirectoryLoadMore").hidden=loaded>=customerDirectoryTotal||customerDirectoryTotal===0;
+        $a("customerDirectoryLoadMore").disabled=customerDirectoryLoading;
+        $a("customerDirectoryStatLoaded").textContent=`${loaded} / ${customerDirectoryTotal}`;
+        $a("customerDirectoryStatBooked").textContent=String(customerDirectoryItems.filter((customer)=>Number(customer.booking_count)>0).length);
+        $a("customerDirectoryStatBookings").textContent=String(customerDirectoryItems.reduce((total,customer)=>total+(Number(customer.booking_count)||0),0));
+      };
+      const loadCustomers = async (reset=true) => {
+        if(customerDirectoryLoading){if(reset)customerDirectoryReloadPending=true;return;}
+        if(reset){customerDirectoryOffset=0;customerDirectoryTotal=0;customerDirectoryItems=[];customerBatuaEmpty($a("customerDirectoryRows"),"Loading customer accounts…",5);}
+        customerDirectoryLoading=true;updateCustomerDirectoryPager();
+        try{
+          const rows=await req("rpc/app_admin_list_customer_batua",{method:"POST",body:JSON.stringify({p_search:$a("customerDirectorySearch")?.value.trim()||"",p_limit:customerDirectoryPageSize,p_offset:customerDirectoryOffset})});
+          const safe=Array.isArray(rows)?rows:[];customerDirectoryItems=reset?safe:customerDirectoryItems.concat(safe);customerDirectoryOffset=customerDirectoryItems.length;customerDirectoryTotal=Number(safe[0]?.total_count)||customerDirectoryItems.length;renderCustomerDirectoryRows();
+          $a("customerDirectoryMessage").textContent=`Loaded ${customerDirectoryItems.length} customer account(s).`;
+        }catch(error){if(reset)customerBatuaEmpty($a("customerDirectoryRows"),"Could not load customers: "+error.message,5);$a("customerDirectoryMessage").textContent="Customer directory could not be loaded.";}
+        finally{customerDirectoryLoading=false;updateCustomerDirectoryPager();if(customerDirectoryReloadPending){customerDirectoryReloadPending=false;loadCustomers(true);}}
+      };
+      $a("refreshCustomers")?.addEventListener("click",()=>loadCustomers(true));
+      $a("customerDirectoryLoadMore")?.addEventListener("click",()=>loadCustomers(false));
+      $a("customerDirectoryPageSize")?.addEventListener("change",(event)=>{customerDirectoryPageSize=Math.max(1,Math.min(100,Number(event.target.value)||50));loadCustomers(true);});
+      $a("customerDirectorySearch")?.addEventListener("input",()=>{window.clearTimeout(customerDirectorySearchTimer);customerDirectorySearchTimer=window.setTimeout(()=>loadCustomers(true),260);});
         const renderCustomerBatuaRows = () => {
           const body=$a("customerBatuaRows"); if(!body)return;
           if(!customerBatuaItems.length){customerBatuaEmpty(body,$a("customerBatuaSearch")?.value.trim()?"No matching customer accounts.":"No customer accounts found.",7);return;}
@@ -15127,6 +15220,7 @@ if (recentContainer) {
             if (target === "home-promo") loadAdminHomePromo();
             if (target === "operator-requests") loadOperatorRouteChangeRequests();
             if (target === "payments-settlements") loadMoneyCenter();
+            if (target === "customers") loadCustomers(true);
             if (target === "customer-batua") loadCustomerBatua(true);
 
             if (window.matchMedia("(max-width: 760px)").matches) {
