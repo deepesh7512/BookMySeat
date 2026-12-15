@@ -6357,8 +6357,14 @@
       #adminPanel .customer-batua-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 9px; }
       #adminPanel .customer-batua-toolbar label { color:#526879; font-size:12px; font-weight:700; }
       #adminPanel .customer-batua-toolbar input { box-sizing:border-box; width:min(360px,100%); min-height:36px; margin:0; padding:7px 14px; border:1px solid #d8e2e8; border-radius:999px; background:#fff; }
+      #adminPanel .customer-batua-toolbar select { box-sizing:border-box; min-height:36px; min-width:76px; margin:0; padding:6px 10px; border:1px solid #d8e2e8; border-radius:10px; background:#fff; color:#344c5d; }
       #adminPanel .customer-batua-toolbar input:focus { outline:0; border-color:#8eb3c0; box-shadow:0 0 0 3px rgba(45,118,139,.12); }
       #adminPanel .customer-batua-toolbar span,#adminPanel .customer-batua-pager,#adminPanel .customer-batua-history-heading span { color:#788797; font-size:11px; }
+      #adminPanel .customer-batua-stats,#adminPanel .customer-batua-detail-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:10px 0 14px; }
+      #adminPanel .customer-batua-stats > div,#adminPanel .customer-batua-detail-stats > div { display:flex; flex-direction:column; gap:4px; min-width:0; padding:11px 12px; border:1px solid #e2eaf0; border-radius:11px; background:linear-gradient(145deg,#fff,#f7fafb); }
+      #adminPanel .customer-batua-stats span,#adminPanel .customer-batua-detail-stats span { color:#718293; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.035em; }
+      #adminPanel .customer-batua-stats strong,#adminPanel .customer-batua-detail-stats strong { overflow:hidden; color:#263f51; font-size:17px; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      #adminPanel .customer-batua-stats small { color:#8795a2; font-size:10px; }
       #adminPanel .customer-batua-pager { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 2px; }
       #adminPanel .customer-batua-table-wrap,#adminPanel .customer-batua-history-wrap { max-height:480px; }
       #adminPanel .customer-batua-table { min-width:900px; }
@@ -6366,9 +6372,17 @@
       #adminPanel .customer-batua-person { display:flex; flex-direction:column; gap:3px; min-width:170px; }
       #adminPanel .customer-batua-person strong { color:#263f51; }
       #adminPanel .customer-batua-person small { color:#7a8b98; font-size:10px; }
+      #adminPanel .customer-batua-contact { display:flex; flex-direction:column; gap:3px; min-width:180px; }
+      #adminPanel .customer-batua-contact span { overflow-wrap:anywhere; color:#465e70; font-size:11px; }
+      #adminPanel .customer-batua-contact span + span { color:#7a8b98; }
       #adminPanel .customer-batua-money { color:#176b47 !important; font-variant-numeric:tabular-nums; font-weight:800; white-space:nowrap; }
       #adminPanel .customer-batua-detail { margin-top:18px; padding:18px; border:1px solid #dce5ed; border-radius:15px; background:#fff; box-shadow:0 5px 18px rgba(26,49,65,.06); }
       #adminPanel .customer-batua-detail[hidden] { display:none !important; }
+      #adminPanel .customer-batua-detail-actions { display:flex; align-items:center; gap:7px; }
+      #adminPanel .customer-batua-detail-stats { margin:13px 0 8px; }
+      #adminPanel .customer-batua-detail-stats > div { background:#f8fafc; }
+      #adminPanel .customer-batua-detail-stats strong { font-size:13px; }
+      #adminPanel .customer-batua-copy-status { min-height:14px; margin:0; color:#28724c; font-size:11px; }
       #adminPanel .customer-batua-current { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:12px 0; padding:14px; border-radius:11px; background:#f2f8f7; color:#516b63; font-size:13px; }
       #adminPanel .customer-batua-current strong { color:#176b47; font-size:22px; }
       #adminPanel .customer-batua-adjustment { padding:15px; border:1px solid #e2e9ee; border-radius:12px; background:#fbfcfd; }
@@ -6384,7 +6398,7 @@
       #adminPanel .customer-batua-adjustment-debit { color:#a13c42 !important; font-weight:800; white-space:nowrap; }
       #adminPanel .customer-batua-message { margin-top:8px; color:#536d62; font-size:12px; }
       #adminPanel .customer-batua-message:empty { display:none; }
-      @media(max-width:680px) { #adminPanel .customer-batua-heading,#adminPanel .customer-batua-detail-heading { align-items:stretch; flex-direction:column; } #adminPanel .customer-batua-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-batua-toolbar input { flex:1 1 100%; width:100%; } }
+      @media(max-width:680px) { #adminPanel .customer-batua-heading,#adminPanel .customer-batua-detail-heading { align-items:stretch; flex-direction:column; } #adminPanel .customer-batua-detail-actions { justify-content:flex-end; } #adminPanel .customer-batua-stats,#adminPanel .customer-batua-detail-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } #adminPanel .customer-batua-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-batua-toolbar input { flex:1 1 100%; width:100%; } }
 
       </style>
       <script>
@@ -6896,9 +6910,9 @@
             </details>
 
             <details class="admin-nav-group">
-              <summary>Customers</summary>
+              <summary>Customer Management</summary>
               <div class="admin-nav-group-items">
-                <button type="button" class="admin-nav-btn" data-admin-target="customer-batua">🎁 Customer Rewards &amp; Batua</button>
+                <button type="button" class="admin-nav-btn" data-admin-target="customer-batua">🎁 Batua</button>
               </div>
             </details>
 
@@ -7524,23 +7538,31 @@
               <div class="customer-batua-heading">
                 <div>
                   <span class="admin-overview-eyebrow">CUSTOMER MANAGEMENT</span>
-                  <h3>Customer Rewards &amp; Batua</h3>
-                  <p>View customer reward credits and record audited promotional Batua adjustments.</p>
+                  <h3>Batua</h3>
+                  <p>Search customer accounts, review booking activity and manage audited Batua adjustments.</p>
                 </div>
                 <button id="refreshCustomerBatua" class="row-action is-view" type="button">↻ Refresh</button>
               </div>
               <div class="customer-batua-notice" role="note">
-                <strong>Promotional Batua credits only</strong>
+                <strong>Batua is promotional only</strong>
                 <span>No customer top-ups, cash withdrawal or cash transfers. Every admin adjustment is recorded in an append-only history with its reason.</span>
               </div>
               <div class="customer-batua-toolbar">
                 <label for="customerBatuaSearch">Find customer</label>
                 <input id="customerBatuaSearch" type="search" autocomplete="off" placeholder="Name, email, mobile or customer ID" />
+                <label for="customerBatuaPageSize">Rows</label>
+                <select id="customerBatuaPageSize" aria-label="Customers per page"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
                 <span id="customerBatuaCount" aria-live="polite">Customers will appear here.</span>
+              </div>
+              <div class="customer-batua-stats" aria-label="Customer list summary">
+                <div><span>Loaded accounts</span><strong id="customerBatuaStatLoaded">0</strong><small>of matched customers</small></div>
+                <div><span>With Batua</span><strong id="customerBatuaStatAccounts">0</strong><small>loaded accounts</small></div>
+                <div><span>Bookings</span><strong id="customerBatuaStatBookings">0</strong><small>for loaded accounts</small></div>
+                <div><span>Batua balance</span><strong id="customerBatuaStatBalance">₹0.00</strong><small>for loaded accounts</small></div>
               </div>
               <div class="data-table-wrap customer-batua-table-wrap">
                 <table class="data-table customer-batua-table">
-                  <thead><tr><th>Customer</th><th>Contact</th><th>Bookings</th><th>Batua credits</th><th>Reward entries</th><th>Latest booking</th><th>Action</th></tr></thead>
+                  <thead><tr><th>Customer</th><th>Contact</th><th>Bookings</th><th>Batua balance</th><th>Reward entries</th><th>Latest booking</th><th>Action</th></tr></thead>
                   <tbody id="customerBatuaRows"><tr><td colspan="7">Select this tab to load customer accounts.</td></tr></tbody>
                 </table>
               </div>
@@ -7551,11 +7573,18 @@
               <section id="customerBatuaDetail" class="customer-batua-detail" aria-labelledby="customerBatuaDetailTitle" hidden>
                 <div class="customer-batua-detail-heading">
                   <div><span class="admin-overview-eyebrow">BATUA ACCOUNT</span><h4 id="customerBatuaDetailTitle">Customer</h4><p id="customerBatuaDetailContact"></p></div>
-                  <button id="closeCustomerBatuaDetail" class="row-action is-view" type="button">Close</button>
+                  <div class="customer-batua-detail-actions"><button id="copyCustomerBatuaId" class="row-action is-view" type="button">Copy customer ID</button><button id="closeCustomerBatuaDetail" class="row-action is-view" type="button">Close</button></div>
                 </div>
+                <div class="customer-batua-detail-stats">
+                  <div><span>Bookings</span><strong id="customerBatuaDetailBookings">0</strong></div>
+                  <div><span>Latest booking</span><strong id="customerBatuaDetailLatest">No bookings yet</strong></div>
+                  <div><span>Reward entries</span><strong id="customerBatuaDetailEntries">0</strong></div>
+                  <div><span>Customer ID</span><strong id="customerBatuaDetailId">—</strong></div>
+                </div>
+                <p id="customerBatuaCopyStatus" class="customer-batua-copy-status" role="status" aria-live="polite"></p>
                 <div class="customer-batua-current"><span>Current Batua balance</span><strong id="customerBatuaCurrentBalance">₹0.00</strong></div>
                 <form id="customerBatuaAdjustmentForm" class="customer-batua-adjustment">
-                  <h4>Adjust promotional credits</h4>
+                  <h4>Adjust Batua balance</h4>
                   <p>Use a positive amount to issue Batua credits or a negative amount to reverse unused credits. Balance cannot go below zero.</p>
                   <div class="customer-batua-form-grid">
                     <label>Adjustment (₹)<input id="customerBatuaDelta" type="number" step="0.01" required placeholder="250 or -50" /></label>
@@ -11865,7 +11894,7 @@
           if ([...el.options].some((o) => o.value === old)) el.value = old;
         };
         const exhaustedAdminTablePages = new Set();
-        const CUSTOMER_BATUA_PAGE_SIZE = 50;
+        let customerBatuaPageSize = 50;
         let customerBatuaItems = [];
         let customerBatuaOffset = 0;
         let customerBatuaTotal = 0;
@@ -11887,7 +11916,9 @@
             const name=document.createElement("strong");name.textContent=customer.customer_name||"Customer";
             const uid=document.createElement("small");uid.textContent="ID · "+String(customer.customer_user_id||"").slice(0,8);
             person.append(name,uid);
-            customerBatuaCell(row,customer.email||customer.phone||"—");
+            const contact=customerBatuaCell(row,"");contact.className="customer-batua-contact";
+            [customer.email,customer.phone].filter(Boolean).forEach((value)=>{const line=document.createElement("span");line.textContent=value;contact.appendChild(line);});
+            if(!contact.childElementCount)contact.textContent="—";
             customerBatuaCell(row,String(Number(customer.booking_count)||0));
             customerBatuaCell(row,customerBatuaMoney(customer.batua_balance),"customer-batua-money");
             customerBatuaCell(row,String(Number(customer.activity_count)||0));
@@ -11904,13 +11935,17 @@
           $a("customerBatuaPageLabel").textContent=customerBatuaTotal>loaded?`${customerBatuaTotal-loaded} more customer(s) available`:"All matching customers loaded";
           $a("customerBatuaLoadMore").hidden=loaded>=customerBatuaTotal||customerBatuaTotal===0;
           $a("customerBatuaLoadMore").disabled=customerBatuaLoading;
+          $a("customerBatuaStatLoaded").textContent=`${loaded} / ${customerBatuaTotal}`;
+          $a("customerBatuaStatAccounts").textContent=String(customerBatuaItems.filter((customer)=>Number(customer.batua_balance)>0).length);
+          $a("customerBatuaStatBookings").textContent=String(customerBatuaItems.reduce((total,customer)=>total+(Number(customer.booking_count)||0),0));
+          $a("customerBatuaStatBalance").textContent=customerBatuaMoney(customerBatuaItems.reduce((total,customer)=>total+(Number(customer.batua_balance)||0),0));
         };
         const loadCustomerBatua = async (reset = true) => {
           if(customerBatuaLoading){if(reset)customerBatuaReloadPending=true;return;}
           if(reset){customerBatuaOffset=0;customerBatuaTotal=0;customerBatuaItems=[];customerBatuaEmpty($a("customerBatuaRows"),"Loading customer accounts…",7);}
           customerBatuaLoading=true;updateCustomerBatuaPager();
           try{
-            const rows=await req("rpc/app_admin_list_customer_batua",{method:"POST",body:JSON.stringify({p_search:$a("customerBatuaSearch")?.value.trim()||"",p_limit:CUSTOMER_BATUA_PAGE_SIZE,p_offset:customerBatuaOffset})});
+            const rows=await req("rpc/app_admin_list_customer_batua",{method:"POST",body:JSON.stringify({p_search:$a("customerBatuaSearch")?.value.trim()||"",p_limit:customerBatuaPageSize,p_offset:customerBatuaOffset})});
             const safe=Array.isArray(rows)?rows:[];customerBatuaItems=reset?safe:customerBatuaItems.concat(safe);customerBatuaOffset=customerBatuaItems.length;customerBatuaTotal=Number(safe[0]?.total_count)||customerBatuaItems.length;renderCustomerBatuaRows();
             $a("customerBatuaMessage").textContent=`Loaded ${customerBatuaItems.length} customer account(s).`;
           }catch(error){if(reset)customerBatuaEmpty($a("customerBatuaRows"),"Could not load customers: "+error.message,7);$a("customerBatuaMessage").textContent="Customer Batua list could not be loaded.";}
@@ -11924,13 +11959,20 @@
         };
         const openCustomerBatuaDetails = async (customer) => {
           selectedBatuaCustomer=customer;$a("customerBatuaDetail").hidden=false;$a("customerBatuaDetailTitle").textContent=customer.customer_name||"Customer";$a("customerBatuaDetailContact").textContent=[customer.email,customer.phone].filter(Boolean).join(" · ")||customer.customer_user_id;$a("customerBatuaCurrentBalance").textContent=customerBatuaMoney(customer.batua_balance);$a("customerBatuaFormStatus").textContent="";customerBatuaEmpty($a("customerBatuaHistoryRows"),"Loading Batua history…",4);
+          $a("customerBatuaDetailBookings").textContent=String(Number(customer.booking_count)||0);
+          $a("customerBatuaDetailLatest").textContent=customer.latest_booking_at?customerBatuaDate(customer.latest_booking_at):"No bookings yet";
+          $a("customerBatuaDetailEntries").textContent=String(Number(customer.activity_count)||0);
+          $a("customerBatuaDetailId").textContent=String(customer.customer_user_id||"—");
+          $a("customerBatuaCopyStatus").textContent="";
           $a("customerBatuaDetail").scrollIntoView({behavior:"smooth",block:"start"});
           try{const rows=await req("rpc/app_admin_list_customer_batua_transactions",{method:"POST",body:JSON.stringify({p_customer_user_id:customer.customer_user_id,p_limit:50,p_offset:0})});if(selectedBatuaCustomer?.customer_user_id===customer.customer_user_id)renderCustomerBatuaHistory(Array.isArray(rows)?rows:[]);}
           catch(error){customerBatuaEmpty($a("customerBatuaHistoryRows"),"Could not load adjustment history: "+error.message,4);}
         };
         $a("refreshCustomerBatua")?.addEventListener("click",()=>loadCustomerBatua(true));
         $a("customerBatuaLoadMore")?.addEventListener("click",()=>loadCustomerBatua(false));
+        $a("customerBatuaPageSize")?.addEventListener("change",(event)=>{customerBatuaPageSize=Math.max(1,Math.min(100,Number(event.target.value)||50));loadCustomerBatua(true);});
         $a("customerBatuaSearch")?.addEventListener("input",()=>{window.clearTimeout(customerBatuaSearchTimer);customerBatuaSearchTimer=window.setTimeout(()=>loadCustomerBatua(true),260);});
+        $a("copyCustomerBatuaId")?.addEventListener("click",async()=>{const id=selectedBatuaCustomer?.customer_user_id;if(!id)return;try{await navigator.clipboard.writeText(String(id));$a("customerBatuaCopyStatus").textContent="Customer ID copied.";}catch(error){$a("customerBatuaCopyStatus").textContent="Could not copy ID. Select it from the details above.";}});
         $a("closeCustomerBatuaDetail")?.addEventListener("click",()=>{$a("customerBatuaDetail").hidden=true;selectedBatuaCustomer=null;});
         $a("customerBatuaAdjustmentForm")?.addEventListener("submit",async(event)=>{
           event.preventDefault();const customer=selectedBatuaCustomer,delta=Number($a("customerBatuaDelta").value),reason=$a("customerBatuaReason").value.trim(),button=$a("saveCustomerBatuaAdjustment");

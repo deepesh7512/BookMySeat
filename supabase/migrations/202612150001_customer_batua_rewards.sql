@@ -203,3 +203,5 @@ grant execute on function public.app_admin_list_customer_batua(text, integer, in
 grant execute on function public.app_admin_list_customer_batua_transactions(uuid, integer, integer) to authenticated;
 grant execute on function public.app_admin_adjust_customer_batua(uuid, numeric, text) to authenticated;
 grant execute on function public.app_customer_batua_summary() to authenticated;
+
+notify pgrst, 'reload schema';
