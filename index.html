@@ -6367,12 +6367,11 @@
       #adminPanel .customer-batua-stats small { color:#8795a2; font-size:10px; }
       #adminPanel .customer-directory-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
       #adminPanel .customer-directory-table { min-width:760px; table-layout:fixed; }
-      #adminPanel .customer-directory-table th:nth-child(1) { width:25%; }
-      #adminPanel .customer-directory-table th:nth-child(2) { width:29%; }
-      #adminPanel .customer-directory-table th:nth-child(3) { width:12%; }
-      #adminPanel .customer-directory-table th:nth-child(4) { width:20%; }
-      #adminPanel .customer-directory-table th:nth-child(5) { width:14%; }
-      #adminPanel .customer-directory-table td:nth-child(4),#adminPanel .customer-directory-table th:nth-child(4) { text-align:left !important; }
+      #adminPanel .customer-batua-table.customer-directory-table { min-width:760px; table-layout:auto; }
+      #adminPanel .customer-batua-table.customer-directory-table th:last-child { width:1%; }
+      #adminPanel .customer-batua-table.customer-directory-table td:nth-child(4),#adminPanel .customer-batua-table.customer-directory-table th:nth-child(4) { text-align:left !important; }
+      #adminPanel .customer-batua-table.customer-directory-table td.admin-actions-cell { width:1%; min-width:78px !important; max-width:110px; white-space:nowrap; text-align:center; }
+      #adminPanel .customer-batua-table.customer-directory-table td.admin-actions-cell .row-action { display:inline-flex; width:auto; min-width:62px; justify-content:center; }
       #adminPanel .customer-profile-heading-actions,#adminPanel .customer-profile-detail-heading,#adminPanel .customer-profile-form-heading,#adminPanel .customer-profile-actions { display:flex; align-items:center; justify-content:space-between; gap:9px; }
       #adminPanel .customer-profile-form,#adminPanel .customer-profile-detail { margin:12px 0; padding:15px; border:1px solid #dfe8ee; border-radius:12px; background:#fff; }
       #adminPanel .customer-profile-form[hidden],#adminPanel .customer-profile-detail[hidden] { display:none !important; }
@@ -7596,7 +7595,7 @@
               </form>
               <div class="customer-batua-toolbar">
                 <label for="customerDirectorySearch">Find customer</label>
-                <input id="customerDirectorySearch" type="search" autocomplete="off" placeholder="Name, email, mobile or customer ID" />
+                <input id="customerDirectorySearch" type="search" autocomplete="off" placeholder="Name, email or mobile" />
                 <label for="customerDirectoryPageSize">Rows</label>
                 <select id="customerDirectoryPageSize" aria-label="Customers per page"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
                 <span id="customerDirectoryCount" aria-live="polite">Customers will appear here.</span>
@@ -7608,7 +7607,7 @@
               </div>
               <div class="data-table-wrap customer-batua-table-wrap">
                 <table class="data-table customer-batua-table customer-directory-table">
-                  <thead><tr><th>Customer</th><th>Contact</th><th>Bookings</th><th>Latest booking</th><th>Actions</th></tr></thead>
+                  <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Last Login</th><th>Actions</th></tr></thead>
                   <tbody id="customerDirectoryRows"><tr><td colspan="5">Select Customers to load customer accounts.</td></tr></tbody>
                 </table>
               </div>
@@ -12024,15 +12023,11 @@
         if(!customerDirectoryItems.length){customerBatuaEmpty(body,$a("customerDirectorySearch")?.value.trim()?"No matching customer accounts.":"No customer accounts found.",5);return;}
         const fragment=document.createDocumentFragment();
         customerDirectoryItems.forEach((customer)=>{
-          const row=document.createElement("tr"),person=customerBatuaCell(row,"");
-          const personContent=document.createElement("div");personContent.className="customer-batua-person";
-          const name=document.createElement("strong");name.textContent=customer.customer_name||"Customer";
-          personContent.append(name);person.appendChild(personContent);
-          const contact=customerBatuaCell(row,""),contactContent=document.createElement("div");contactContent.className="customer-batua-contact";
-          [customer.email,customer.phone].filter(Boolean).forEach((value)=>{const line=document.createElement("span");line.textContent=value;contactContent.appendChild(line);});
-          if(!contactContent.childElementCount)contactContent.textContent="—";contact.appendChild(contactContent);
-          customerBatuaCell(row,String(Number(customer.booking_count)||0));
-          customerBatuaCell(row,customer.latest_booking_at?customerBatuaDate(customer.latest_booking_at):"No bookings");
+          const row=document.createElement("tr");
+          customerBatuaCell(row,customer.customer_name||"Customer");
+          customerBatuaCell(row,customer.email||"—");
+          customerBatuaCell(row,customer.phone||"—");
+          customerBatuaCell(row,customer.last_sign_in_at?customerBatuaDate(customer.last_sign_in_at):"Never logged in");
           const actions=customerBatuaCell(row,"");actions.className="admin-actions-cell";
           const manage=document.createElement("button");manage.type="button";manage.className="row-action is-view";manage.textContent="Manage";manage.setAttribute("aria-label","Manage profile for "+(customer.customer_name||customer.email||"customer"));
           manage.addEventListener("click",()=>openCustomerProfile(customer));
@@ -12055,7 +12050,7 @@
         if(reset){customerDirectoryOffset=0;customerDirectoryTotal=0;customerDirectoryItems=[];customerBatuaEmpty($a("customerDirectoryRows"),"Loading customer accounts…",5);}
         customerDirectoryLoading=true;updateCustomerDirectoryPager();
         try{
-          const rows=await req("rpc/app_admin_list_customer_batua",{method:"POST",body:JSON.stringify({p_search:$a("customerDirectorySearch")?.value.trim()||"",p_limit:customerDirectoryPageSize,p_offset:customerDirectoryOffset})});
+          const rows=await req("rpc/app_admin_list_customer_directory",{method:"POST",body:JSON.stringify({p_search:$a("customerDirectorySearch")?.value.trim()||"",p_limit:customerDirectoryPageSize,p_offset:customerDirectoryOffset})});
           const safe=Array.isArray(rows)?rows:[];customerDirectoryItems=reset?safe:customerDirectoryItems.concat(safe);customerDirectoryOffset=customerDirectoryItems.length;customerDirectoryTotal=Number(safe[0]?.total_count)||customerDirectoryItems.length;renderCustomerDirectoryRows();
           $a("customerDirectoryMessage").textContent=`Loaded ${customerDirectoryItems.length} customer account(s).`;
         }catch(error){if(reset)customerBatuaEmpty($a("customerDirectoryRows"),"Could not load customers: "+error.message,5);$a("customerDirectoryMessage").textContent="Customer directory could not be loaded.";}
