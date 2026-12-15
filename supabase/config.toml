@@ -2,3 +2,6 @@ project_id = "yqqkikkeimqykxkkssov"
 
 [functions.cashfree-webhook]
 verify_jwt = false
+
+[functions.admin-customer-management]
+verify_jwt = true

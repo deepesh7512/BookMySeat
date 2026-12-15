@@ -6368,10 +6368,28 @@
       #adminPanel .customer-directory-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
       #adminPanel .customer-directory-table { min-width:760px; }
       #adminPanel .customer-directory-table td:nth-child(4),#adminPanel .customer-directory-table th:nth-child(4) { text-align:left !important; }
+      #adminPanel .customer-profile-heading-actions,#adminPanel .customer-profile-detail-heading,#adminPanel .customer-profile-form-heading,#adminPanel .customer-profile-actions { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+      #adminPanel .customer-profile-form,#adminPanel .customer-profile-detail { margin:12px 0; padding:15px; border:1px solid #dfe8ee; border-radius:12px; background:#fff; }
+      #adminPanel .customer-profile-form[hidden],#adminPanel .customer-profile-detail[hidden] { display:none !important; }
+      #adminPanel .customer-profile-form h4,#adminPanel .customer-profile-detail h4 { margin:0; color:#263f51; }
+      #adminPanel .customer-profile-form p,#adminPanel .customer-profile-detail-heading p { margin:4px 0 0; color:#718293; font-size:11px; }
+      #adminPanel .customer-profile-detail-heading small { display:block; margin-top:4px; color:#8795a2; font-size:10px; overflow-wrap:anywhere; }
+      #adminPanel .customer-profile-detail-actions { display:flex; align-items:center; gap:7px; }
+      #adminPanel .customer-profile-times { display:flex; flex-wrap:wrap; gap:8px 18px; margin:9px 0; color:#718293; font-size:11px; }
+      #adminPanel .customer-profile-times strong { color:#3e5668; font-weight:700; }
+      #adminPanel .customer-profile-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+      #adminPanel .customer-profile-form-grid label { display:flex; flex-direction:column; gap:5px; color:#526879; font-size:11px; font-weight:700; }
+      #adminPanel .customer-profile-form-grid input { width:100%; min-height:36px; box-sizing:border-box; padding:7px 10px; border:1px solid #d8e2e8; border-radius:8px; background:#fff; color:#30485a; }
+      #adminPanel .customer-profile-form-grid input[readonly] { background:#f5f7f9; color:#6c7c8a; }
+      #adminPanel .customer-profile-form #customerOnboardStatus,#adminPanel .customer-profile-form #customerProfileFormStatus { min-height:14px; margin:6px 0 0; color:#536d62; }
+      #adminPanel .customer-profile-state { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; padding:10px 12px; border:1px solid #e2eaf0; border-radius:9px; background:#f7fafb; color:#718293; font-size:11px; }
+      #adminPanel .customer-profile-state strong { color:#176b47; }
+      #adminPanel .customer-profile-state strong.is-disabled { color:#a13c42; }
+      #adminPanel .customer-profile-actions { justify-content:flex-start; padding-top:10px; border-top:1px solid #edf0f3; }
       #adminPanel .admin-section-view[data-admin-view="customers"] .data-table th,#adminPanel .admin-section-view[data-admin-view="customers"] .data-table td,
       #adminPanel .admin-section-view[data-admin-view="customer-batua"] .data-table th,#adminPanel .admin-section-view[data-admin-view="customer-batua"] .data-table td { padding:7px 9px !important; font-size:11px; line-height:1.2; }
       #adminPanel .admin-section-view[data-admin-view="customers"] .data-table .row-action,#adminPanel .admin-section-view[data-admin-view="customer-batua"] .data-table .row-action { min-height:24px !important; margin:1px !important; padding:4px 7px !important; border-radius:6px !important; font-size:10px !important; line-height:1.1; }
-      #adminPanel .admin-section-view[data-admin-view="customers"] table td.admin-actions-cell { min-width:120px !important; }
+      #adminPanel .admin-section-view[data-admin-view="customers"] table td.admin-actions-cell { min-width:78px !important; }
       #adminPanel .admin-section-view[data-admin-view="customer-batua"] table td.admin-actions-cell { min-width:74px !important; }
       #adminPanel .customer-batua-pager { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 2px; }
       #adminPanel .customer-batua-table-wrap,#adminPanel .customer-batua-history-wrap { max-height:480px; }
@@ -6406,7 +6424,7 @@
       #adminPanel .customer-batua-adjustment-debit { color:#a13c42 !important; font-weight:800; white-space:nowrap; }
       #adminPanel .customer-batua-message { margin-top:8px; color:#536d62; font-size:12px; }
       #adminPanel .customer-batua-message:empty { display:none; }
-      @media(max-width:680px) { #adminPanel .customer-batua-heading,#adminPanel .customer-batua-detail-heading { align-items:stretch; flex-direction:column; } #adminPanel .customer-batua-detail-actions { justify-content:flex-end; } #adminPanel .customer-batua-stats,#adminPanel .customer-batua-detail-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } #adminPanel .customer-batua-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-batua-toolbar input { flex:1 1 100%; width:100%; } }
+      @media(max-width:680px) { #adminPanel .customer-batua-heading,#adminPanel .customer-batua-detail-heading,#adminPanel .customer-profile-detail-heading,#adminPanel .customer-profile-form-heading { align-items:stretch; flex-direction:column; } #adminPanel .customer-profile-heading-actions { flex-wrap:wrap; justify-content:flex-start; } #adminPanel .customer-profile-detail-actions { justify-content:flex-end; } #adminPanel .customer-profile-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-profile-actions { flex-wrap:wrap; } #adminPanel .customer-batua-detail-actions { justify-content:flex-end; } #adminPanel .customer-batua-stats,#adminPanel .customer-batua-detail-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } #adminPanel .customer-batua-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-batua-toolbar input { flex:1 1 100%; width:100%; } }
 
       </style>
       <script>
@@ -7550,8 +7568,18 @@
                   <h3>Customers</h3>
                   <p>Search customer accounts and review their booking activity.</p>
                 </div>
-                <button id="refreshCustomers" class="row-action is-view" type="button">↻ Refresh</button>
+                <div class="customer-profile-heading-actions"><button id="openCustomerOnboarding" class="row-action is-positive" type="button">＋ Add customer</button><button id="refreshCustomers" class="row-action is-view" type="button">↻ Refresh</button></div>
               </div>
+              <form id="customerOnboardingForm" class="customer-profile-form" hidden>
+                <div class="customer-profile-form-heading"><div><h4>Customer onboarding</h4><p>Send a secure account invitation. The customer sets their own password.</p></div><button id="closeCustomerOnboarding" class="row-action is-view" type="button">Close</button></div>
+                <div class="customer-profile-form-grid">
+                  <label>Full name<input id="customerOnboardName" name="full_name" type="text" maxlength="100" autocomplete="name" required /></label>
+                  <label>Email address<input id="customerOnboardEmail" name="email" type="email" maxlength="254" autocomplete="email" required /></label>
+                  <label>Mobile number (optional)<input id="customerOnboardMobile" name="mobile" type="tel" maxlength="16" autocomplete="tel" placeholder="10 digit mobile" /></label>
+                </div>
+                <button id="sendCustomerInvite" class="row-action is-positive" type="submit">Send invitation</button>
+                <p id="customerOnboardStatus" role="status" aria-live="polite"></p>
+              </form>
               <div class="customer-batua-toolbar">
                 <label for="customerDirectorySearch">Find customer</label>
                 <input id="customerDirectorySearch" type="search" autocomplete="off" placeholder="Name, email, mobile or customer ID" />
@@ -7574,6 +7602,22 @@
                 <span id="customerDirectoryPageLabel"></span>
                 <button id="customerDirectoryLoadMore" class="row-action is-view" type="button" hidden>Load more</button>
               </div>
+              <section id="customerProfileDetail" class="customer-profile-detail" hidden aria-labelledby="customerProfileTitle">
+                <div class="customer-profile-detail-heading"><div><span class="admin-overview-eyebrow">CUSTOMER PROFILE</span><h4 id="customerProfileTitle">Customer</h4><p id="customerProfileMeta"></p><small id="customerProfileId"></small></div><div class="customer-profile-detail-actions"><button id="copyCustomerProfileId" class="row-action is-view" type="button">Copy ID</button><button id="closeCustomerProfile" class="row-action is-view" type="button">Close</button></div></div>
+                <div class="customer-profile-state"><span>Account status</span><strong id="customerProfileState">Loading…</strong><span id="customerProfileVerified"></span></div>
+                <div class="customer-profile-times"><span>Joined <strong id="customerProfileJoined">—</strong></span><span>Last sign-in <strong id="customerProfileLastSignIn">—</strong></span></div>
+                <form id="customerProfileForm" class="customer-profile-form">
+                  <p>Update the customer’s name and mobile number. Login email is read-only because changes need email verification.</p>
+                  <div class="customer-profile-form-grid">
+                    <label>Full name<input id="customerProfileName" name="full_name" type="text" maxlength="100" required /></label>
+                    <label>Email address<input id="customerProfileEmail" name="email" type="email" readonly /></label>
+                    <label>Mobile number<input id="customerProfileMobile" name="mobile" type="tel" maxlength="16" /></label>
+                  </div>
+                  <button id="saveCustomerProfile" class="row-action is-positive" type="submit">Save profile</button>
+                  <p id="customerProfileFormStatus" role="status" aria-live="polite"></p>
+                </form>
+                <div class="customer-profile-actions"><button id="viewCustomerBookings" class="row-action is-view" type="button">View bookings</button><button id="openCustomerBatua" class="row-action is-view" type="button">Open Batua</button><button id="sendCustomerPasswordReset" class="row-action is-view" type="button">Send password reset</button><button id="toggleCustomerAccess" class="row-action is-warning" type="button">Deactivate account</button></div>
+              </section>
               <div id="customerDirectoryMessage" class="customer-batua-message" role="status" aria-live="polite"></div>
             </div>
 
@@ -8182,6 +8226,11 @@
           );
         return includeHeaders ? { data, headers: response.headers } : data;
       }
+      window.busTripAdminCustomerManagement = (payload) =>
+        adminBusRequest("/functions/v1/admin-customer-management", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
       function updateAdminPromoPreview() {
         const value = (id, fallback) => $(id)?.value?.trim() || fallback;
         $("adminPromoPreviewEyebrow").textContent = value("adminPromoEyebrow", "PLAN YOUR JOURNEY");
@@ -11952,6 +12001,8 @@
       let customerDirectoryLoading = false;
       let customerDirectoryReloadPending = false;
       let customerDirectorySearchTimer = 0;
+      let selectedCustomerProfile = null;
+      let selectedCustomerDisabled = false;
         const customerBatuaMoney = (value) => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",minimumFractionDigits:2}).format(Number(value)||0);
         const customerBatuaDate = (value) => value ? new Date(value).toLocaleString("en-IN", {dateStyle:"medium",timeStyle:"short"}) : "—";
         const customerBatuaCell = (row, text, className = "") => { const cell=document.createElement("td"); if(className)cell.className=className; cell.textContent=text; row.appendChild(cell); return cell; };
@@ -11971,11 +12022,9 @@
           customerBatuaCell(row,String(Number(customer.booking_count)||0));
           customerBatuaCell(row,customer.latest_booking_at?customerBatuaDate(customer.latest_booking_at):"No bookings");
           const actions=customerBatuaCell(row,"");actions.className="admin-actions-cell";
-          const viewBookings=document.createElement("button");viewBookings.type="button";viewBookings.className="row-action is-view";viewBookings.textContent="Bookings";viewBookings.setAttribute("aria-label","View bookings for "+(customer.customer_name||customer.email||"customer"));
-          viewBookings.addEventListener("click",()=>{const query=customer.email||customer.phone||customer.customer_name||"";document.querySelector('.admin-nav-btn[data-admin-target="bookings"]')?.click();window.setTimeout(()=>{const input=document.querySelector(".admin-bookings-search");if(input){input.value=query;input.dispatchEvent(new Event("input",{bubbles:true}));}},0);});
-          const manageBatua=document.createElement("button");manageBatua.type="button";manageBatua.className="row-action is-view";manageBatua.textContent="Batua";manageBatua.setAttribute("aria-label","Open Batua account for "+(customer.customer_name||customer.email||"customer"));
-          manageBatua.addEventListener("click",()=>{$a("customerBatuaSearch").value=customer.customer_user_id||"";document.querySelector('.admin-nav-btn[data-admin-target="customer-batua"]')?.click();});
-          actions.append(viewBookings,manageBatua);fragment.appendChild(row);
+          const manage=document.createElement("button");manage.type="button";manage.className="row-action is-view";manage.textContent="Manage";manage.setAttribute("aria-label","Manage profile for "+(customer.customer_name||customer.email||"customer"));
+          manage.addEventListener("click",()=>openCustomerProfile(customer));
+          actions.appendChild(manage);fragment.appendChild(row);
         });
         body.replaceChildren(fragment);
       };
@@ -12004,6 +12053,97 @@
       $a("customerDirectoryLoadMore")?.addEventListener("click",()=>loadCustomers(false));
       $a("customerDirectoryPageSize")?.addEventListener("change",(event)=>{customerDirectoryPageSize=Math.max(1,Math.min(100,Number(event.target.value)||50));loadCustomers(true);});
       $a("customerDirectorySearch")?.addEventListener("input",()=>{window.clearTimeout(customerDirectorySearchTimer);customerDirectorySearchTimer=window.setTimeout(()=>loadCustomers(true),260);});
+      const customerManagementRequest=(payload)=>{
+        if(typeof window.busTripAdminCustomerManagement!=="function")throw new Error("Customer management service is not available. Deploy the admin-customer-management Edge Function first.");
+        return window.busTripAdminCustomerManagement(payload);
+      };
+      const showCustomerBookings=(customer)=>{
+        const query=customer?.email||customer?.phone||customer?.customer_name||"";
+        document.querySelector('.admin-nav-btn[data-admin-target="bookings"]')?.click();
+        window.setTimeout(()=>{const input=document.querySelector(".admin-bookings-search");if(input){input.value=query;input.dispatchEvent(new Event("input",{bubbles:true}));}},0);
+      };
+      const showCustomerBatua=(customer)=>{
+        if(!customer)return;
+        $a("customerBatuaSearch").value=customer.customer_user_id||"";
+        document.querySelector('.admin-nav-btn[data-admin-target="customer-batua"]')?.click();
+      };
+      const updateCustomerAccessState=(disabled)=>{
+        selectedCustomerDisabled=disabled;
+        const state=$a("customerProfileState"),toggle=$a("toggleCustomerAccess");
+        state.textContent=disabled?"Deactivated":"Active";
+        state.classList.toggle("is-disabled",disabled);
+        toggle.textContent=disabled?"Reactivate account":"Deactivate account";
+        toggle.classList.toggle("is-positive",disabled);
+        toggle.classList.toggle("is-warning",!disabled);
+      };
+      const openCustomerProfile=async(customer)=>{
+        selectedCustomerProfile=customer;
+        $a("customerProfileDetail").hidden=false;
+        $a("customerProfileTitle").textContent=customer.customer_name||"Customer";
+        $a("customerProfileMeta").textContent=[customer.email,customer.phone].filter(Boolean).join(" · ")||customer.customer_user_id;
+        $a("customerProfileId").textContent="ID · "+String(customer.customer_user_id||"—");
+        $a("customerProfileName").value=customer.customer_name||"";
+        $a("customerProfileEmail").value=customer.email||"";
+        $a("customerProfileMobile").value=customer.phone||"";
+        $a("customerProfileState").textContent="Loading account status…";
+        $a("customerProfileVerified").textContent="";
+        $a("customerProfileJoined").textContent="Loading…";
+        $a("customerProfileLastSignIn").textContent="Loading…";
+        $a("customerProfileFormStatus").textContent="";
+        $a("customerProfileDetail").scrollIntoView({behavior:"smooth",block:"start"});
+        try{
+          const profile=await customerManagementRequest({action:"get",customer_user_id:customer.customer_user_id});
+          if(selectedCustomerProfile?.customer_user_id!==customer.customer_user_id)return;
+          selectedCustomerProfile={...customer,...profile};
+          $a("customerProfileName").value=profile.full_name||customer.customer_name||"";
+          $a("customerProfileEmail").value=profile.email||customer.email||"";
+          $a("customerProfileMobile").value=profile.mobile||customer.phone||"";
+          $a("customerProfileJoined").textContent=profile.created_at?customerBatuaDate(profile.created_at):"Unavailable";
+          $a("customerProfileLastSignIn").textContent=profile.last_sign_in_at?customerBatuaDate(profile.last_sign_in_at):"Never";
+          const bannedUntil=profile.banned_until?new Date(profile.banned_until).getTime():0;
+          updateCustomerAccessState(Boolean(bannedUntil&&bannedUntil>Date.now()));
+          $a("customerProfileVerified").textContent=profile.email_confirmed_at?"Email verified":"Email not verified";
+        }catch(error){$a("customerProfileState").textContent="Status unavailable";$a("customerProfileFormStatus").textContent=error.message||"Could not load customer profile.";}
+      };
+      $a("openCustomerOnboarding")?.addEventListener("click",()=>{$a("customerOnboardingForm").hidden=false;$a("customerOnboardStatus").textContent="";$a("customerOnboardName").focus();});
+      $a("closeCustomerOnboarding")?.addEventListener("click",()=>{$a("customerOnboardingForm").hidden=true;});
+      $a("customerOnboardingForm")?.addEventListener("submit",async(event)=>{
+        event.preventDefault();const button=$a("sendCustomerInvite");button.disabled=true;$a("customerOnboardStatus").textContent="Sending secure invitation…";
+        try{
+          const result=await customerManagementRequest({action:"invite",full_name:$a("customerOnboardName").value.trim(),email:$a("customerOnboardEmail").value.trim(),mobile:$a("customerOnboardMobile").value.trim()});
+          $a("customerOnboardStatus").textContent=`Invitation sent to ${result.email||$a("customerOnboardEmail").value.trim()}. The customer can set their password from the email.`;
+          event.currentTarget.reset();await loadCustomers(true);
+        }catch(error){$a("customerOnboardStatus").textContent=error.message||"Could not send the customer invitation.";}
+        finally{button.disabled=false;}
+      });
+      $a("closeCustomerProfile")?.addEventListener("click",()=>{$a("customerProfileDetail").hidden=true;selectedCustomerProfile=null;});
+      $a("copyCustomerProfileId")?.addEventListener("click",async()=>{const id=selectedCustomerProfile?.customer_user_id;if(!id)return;try{await navigator.clipboard.writeText(String(id));$a("customerProfileFormStatus").textContent="Customer ID copied.";}catch(error){$a("customerProfileFormStatus").textContent="Could not copy customer ID.";}});
+      $a("customerProfileForm")?.addEventListener("submit",async(event)=>{
+        event.preventDefault();const customer=selectedCustomerProfile;if(!customer)return;const button=$a("saveCustomerProfile");button.disabled=true;$a("customerProfileFormStatus").textContent="Saving profile…";
+        try{
+          const result=await customerManagementRequest({action:"update_profile",customer_user_id:customer.customer_user_id,full_name:$a("customerProfileName").value.trim(),mobile:$a("customerProfileMobile").value.trim()});
+          selectedCustomerProfile={...customer,...result};$a("customerProfileTitle").textContent=result.full_name;$a("customerProfileMeta").textContent=[result.email,result.mobile].filter(Boolean).join(" · ");$a("customerProfileFormStatus").textContent="Customer profile updated.";await loadCustomers(true);
+        }catch(error){$a("customerProfileFormStatus").textContent=error.message||"Could not update customer profile.";}
+        finally{button.disabled=false;}
+      });
+      $a("viewCustomerBookings")?.addEventListener("click",()=>showCustomerBookings(selectedCustomerProfile));
+      $a("openCustomerBatua")?.addEventListener("click",()=>showCustomerBatua(selectedCustomerProfile));
+      $a("sendCustomerPasswordReset")?.addEventListener("click",async()=>{
+        const customer=selectedCustomerProfile;if(!customer)return;
+        if(!window.confirm(`Send a password reset email to ${customer.email||"this customer"}?`))return;
+        const button=$a("sendCustomerPasswordReset");button.disabled=true;$a("customerProfileFormStatus").textContent="Requesting password reset email…";
+        try{await customerManagementRequest({action:"password_reset",customer_user_id:customer.customer_user_id});$a("customerProfileFormStatus").textContent=`Password reset email requested for ${customer.email}.`;}
+        catch(error){$a("customerProfileFormStatus").textContent=error.message||"Could not send password reset email.";}
+        finally{button.disabled=false;}
+      });
+      $a("toggleCustomerAccess")?.addEventListener("click",async()=>{
+        const customer=selectedCustomerProfile;if(!customer)return;const disabled=!selectedCustomerDisabled;
+        if(!window.confirm(`${disabled?"Deactivate":"Reactivate"} ${customer.full_name||customer.customer_name||customer.email||"this customer"}'s account?`))return;
+        const button=$a("toggleCustomerAccess");button.disabled=true;$a("customerProfileFormStatus").textContent=disabled?"Deactivating account…":"Reactivating account…";
+        try{await customerManagementRequest({action:"set_access",customer_user_id:customer.customer_user_id,disabled});updateCustomerAccessState(disabled);$a("customerProfileFormStatus").textContent=disabled?"Customer account deactivated.":"Customer account reactivated.";}
+        catch(error){$a("customerProfileFormStatus").textContent=error.message||"Could not update customer access.";}
+        finally{button.disabled=false;}
+      });
         const renderCustomerBatuaRows = () => {
           const body=$a("customerBatuaRows"); if(!body)return;
           if(!customerBatuaItems.length){customerBatuaEmpty(body,$a("customerBatuaSearch")?.value.trim()?"No matching customer accounts.":"No customer accounts found.",7);return;}
