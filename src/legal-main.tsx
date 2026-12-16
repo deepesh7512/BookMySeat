@@ -1,0 +1,1 @@
+import{StrictMode}from"react";import{createRoot}from"react-dom/client";import Legal from"./Legal";const root=document.getElementById("root");if(!root)throw Error("Missing React root element");createRoot(root).render(<StrictMode><Legal/></StrictMode>);
