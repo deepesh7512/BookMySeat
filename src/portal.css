@@ -6430,11 +6430,3 @@
 
       
 .portal-load-error { position: fixed; z-index: 10000; inset: 12px 12px auto; padding: 12px 16px; border: 1px solid #d66; border-radius: 10px; background: #fff4f4; color: #7b2020; box-shadow: 0 6px 24px #0002; font: 500 14px/1.45 system-ui, sans-serif; }
-
-/* Keep the ticket view flush within its overlay; space its own controls instead. */
-#ticketPanel:not([hidden]) { padding: 0; }
-#ticketPanel > h2 { padding: 18px 18px 8px; }
-#ticketPanel > #ticket { margin: 0 12px; }
-#ticketPanel > button { margin: 12px 6px 12px 12px; }
-#ticketPanel > button + button { margin-left: 0; }
-@media (max-width: 600px) { #ticketPanel:not([hidden]) { padding: 0; } #ticketPanel > #ticket { margin-right: 8px; margin-left: 8px; } #ticketPanel > h2 { padding: 14px 12px 8px; } #ticketPanel > button { margin: 10px 4px 10px 8px; } }
