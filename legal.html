@@ -114,7 +114,7 @@
   <div class="legal-topbar">
     <div class="legal-topbar__inner">
       <a class="legal-brand-link" href="./index.html"><img src="./assets/bustrip-mark.svg" alt=""><span>BusTrip</span></a>
-      <a class="legal-home-link" href="./index.html">← Back to BusTrip</a>
+      <a class="legal-home-link" id="legalBackBtn" href="./index.html">← Back to BusTrip</a>
     </div>
   </div>
   <header class="legal-hero">
@@ -202,5 +202,16 @@
     </div>
     <div class="site-footer__bottom"><p class="site-footer__copyright">© 2026 <strong>Sukanya IT Support</strong>. All rights reserved.</p><p>Founded by Deepesh Tiwari · Beohari, Shahdol, Madhya Pradesh</p></div>
   </footer>
+  <script>
+    document.getElementById("legalBackBtn")?.addEventListener("click", function (event) {
+      try {
+        const previousPage = document.referrer ? new URL(document.referrer) : null;
+        if (previousPage && previousPage.origin === window.location.origin && window.history.length > 1) {
+          event.preventDefault();
+          window.history.back();
+        }
+      } catch (_) {}
+    });
+  </script>
 </body>
 </html>

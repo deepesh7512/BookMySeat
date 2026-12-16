@@ -6551,6 +6551,98 @@
         .auth-moving-bus,.auth-float-card,.auth-form-side,.auth-form-side form:not([hidden]) { animation:none !important; }
         .auth-submit,.auth-submit svg,#authPanel .auth-input-wrap input,#adminLoginPanel .auth-input-wrap input { transition:none !important; }
       }
+
+      /* Single-card auth layout: keep the form centered without a promo column. */
+      #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) {
+        display:flex; align-items:center; justify-content:center; min-height:100vh; min-height:100dvh;
+        padding:clamp(20px,4vh,42px) 18px; background:radial-gradient(circle at 18% 14%,rgba(31,147,156,.12),transparent 30%),radial-gradient(circle at 83% 85%,rgba(231,190,119,.12),transparent 26%),#f2f7f8;
+      }
+      .auth-visual { display:none !important; }
+      .auth-form-side { width:min(100%,540px); max-width:540px; margin:0 auto; padding:clamp(26px,4vw,42px); border:1px solid #dfe9eb; border-radius:22px; background:rgba(255,255,255,.97); box-shadow:0 24px 70px rgba(20,57,71,.13),0 2px 8px rgba(20,57,71,.035); }
+      .auth-form-side::before { inset:0 20px auto; height:3px; }
+      .auth-form-brand-mobile { display:flex; align-items:center; gap:10px; margin:0 0 30px; color:#173748; font-size:16px; font-weight:800; letter-spacing:.01em; }
+      .auth-form-brand-mobile img { width:40px; height:40px; padding:4px; object-fit:contain; border:1px solid #e1ebed; border-radius:12px; background:#f6fafb; }
+      .auth-form-kicker { margin-bottom:8px; color:#13808c; font-size:10px; letter-spacing:.16em; }
+      .auth-form-side h2 { font-size:clamp(29px,4vw,36px); }
+      .auth-form-intro { max-width:390px; margin:9px 0 19px; }
+      .auth-status-message { margin-bottom:20px; }
+      #registerForm:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 15px; }
+      .auth-field--wide { grid-column:1 / -1; }
+      .auth-submit { min-height:50px; margin-top:7px !important; }
+      .auth-switch-row { margin-top:20px; }
+      @media (max-width:560px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { min-height:100dvh; padding:18px 14px; }
+        .auth-form-side { width:100%; max-width:500px; margin:auto; padding:26px 21px 22px; border-radius:19px; }
+        .auth-form-brand-mobile { margin-bottom:24px; }
+      }
+      @media (max-width:440px) {
+        #registerForm:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:11px; }
+        #registerForm .auth-field--wide { grid-column:auto; }
+      }
+      @media (max-height:700px) and (min-width:561px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { align-items:flex-start; }
+      }
+
+      /* Full-width auth scene: promos and route motion fill the canvas around one form card. */
+      #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { position:relative; isolation:isolate; overflow:hidden; }
+      .auth-scene { position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 7% 54%,rgba(20,132,145,.10),transparent 34%),radial-gradient(ellipse at 94% 22%,rgba(226,182,105,.12),transparent 30%),linear-gradient(135deg,#f5f9fa 0%,#edf4f5 52%,#f7f8f5 100%); }
+      .auth-scene::before { content:""; position:absolute; width:min(62vw,860px); aspect-ratio:1; top:-48%; left:-17%; border:1px solid rgba(22,127,139,.10); border-radius:50%; box-shadow:0 0 0 34px rgba(22,127,139,.025),0 0 0 78px rgba(22,127,139,.02); animation:authSceneOrbit 30s linear infinite; }
+      .auth-scene::after { content:""; position:absolute; width:430px; height:430px; right:-220px; bottom:-285px; border:1px solid rgba(189,143,75,.15); border-radius:50%; box-shadow:0 0 0 32px rgba(189,143,75,.035),0 0 0 72px rgba(189,143,75,.025); }
+      .auth-scene-route { position:absolute; left:5%; right:5%; top:50%; height:1px; border-top:1px dashed rgba(37,124,137,.22); }
+      .auth-scene-route span { position:absolute; top:-5px; width:9px; height:9px; border:2px solid #73b6b7; border-radius:50%; background:#edf5f5; box-shadow:0 0 0 5px rgba(60,153,158,.07); }
+      .auth-scene-route span:nth-child(1) { left:8%; }.auth-scene-route span:nth-child(2) { left:50%; border-color:#d4a760; }.auth-scene-route span:nth-child(3) { right:8%; }
+      .auth-scene-route i { position:absolute; top:-30px; left:8%; font-size:24px; font-style:normal; filter:drop-shadow(0 5px 5px rgba(22,53,65,.18)); animation:authSceneBus 18s ease-in-out infinite; }
+      .auth-scene-promo { position:absolute; z-index:1; display:grid; gap:9px; max-width:250px; color:#284856; animation:authPromoReveal .7s cubic-bezier(.2,.75,.25,1) both; }
+      .auth-scene-promo--left { left:5.5%; top:27%; animation-delay:.12s; }.auth-scene-promo--right { right:5.5%; top:35%; animation-delay:.24s; text-align:right; }
+      .auth-scene-promo small { color:#16808b; font-size:9px; font-weight:850; letter-spacing:.17em; }
+      .auth-scene-promo strong { color:#1c3a49; font-size:clamp(19px,2vw,27px); font-weight:760; letter-spacing:-.035em; line-height:1.12; }
+      .auth-scene-promo em { color:#718891; font-size:11px; font-style:normal; font-weight:600; }
+      .auth-scene-admin .auth-scene-promo small { color:#315c87; }.auth-scene-admin .auth-scene-route { border-color:rgba(48,92,133,.22); }.auth-scene-admin .auth-scene-route span { border-color:#7098bd; }.auth-scene-admin .auth-scene-route span:nth-child(2) { border-color:#d1a258; }
+      .auth-promo-rail { position:absolute; z-index:1; right:clamp(18px,5vw,72px); bottom:24px; left:clamp(18px,5vw,72px); display:flex; align-items:center; justify-content:center; gap:22px; min-height:48px; padding:9px 18px; border:1px solid rgba(193,211,215,.72); border-radius:999px; background:rgba(255,255,255,.64); color:#55717d; box-shadow:0 8px 28px rgba(35,74,88,.045); backdrop-filter:blur(12px); animation:authPromoReveal .65s .3s both; }
+      .auth-promo-rail__label { flex:0 0 auto; color:#16808b; font-size:9px; font-weight:850; letter-spacing:.13em; }
+      .auth-promo-rail > div { display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; }
+      .auth-promo-rail b { color:#47636e; font-size:11px; font-weight:700; white-space:nowrap; }
+      .auth-promo-rail i { width:4px; height:4px; border-radius:50%; background:#d3a454; }
+      .auth-form-side { z-index:2; position:relative; }
+      .auth-form-side:hover { box-shadow:0 28px 78px rgba(20,57,71,.16),0 3px 10px rgba(20,57,71,.045); }
+      .auth-form-side { transition:box-shadow .28s ease,transform .28s ease; }
+      .auth-scene-admin { background:radial-gradient(ellipse at 7% 54%,rgba(54,111,157,.12),transparent 35%),radial-gradient(ellipse at 94% 20%,rgba(221,174,97,.12),transparent 30%),linear-gradient(135deg,#f4f7fa 0%,#edf2f6 52%,#f7f8f5 100%); }
+      @keyframes authSceneOrbit { to { transform:rotate(360deg); } }
+      @keyframes authSceneBus { 0%,8% { left:8%; transform:translateY(0); } 46%,54% { left:calc(92% - 24px); transform:translateY(-3px); } 92%,100% { left:8%; transform:translateY(0); } }
+      @keyframes authPromoReveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+      @media (max-width:1180px) { .auth-scene-promo { max-width:195px; }.auth-scene-promo--left { left:2.5%; }.auth-scene-promo--right { right:2.5%; }.auth-scene-promo strong { font-size:19px; }.auth-promo-rail { right:18px; left:18px; gap:12px; }.auth-promo-rail > div { gap:11px; } }
+      @media (max-width:900px) { .auth-scene-promo { display:none; }.auth-scene-route { left:2%; right:2%; opacity:.55; }.auth-promo-rail { bottom:14px; min-height:42px; padding:8px 12px; }.auth-promo-rail__label { display:none; }.auth-promo-rail > div { gap:9px 13px; }.auth-promo-rail b { font-size:10px; } }
+      @media (max-width:560px) { #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { padding-bottom:76px; }.auth-promo-rail { right:10px; bottom:12px; left:10px; min-height:38px; padding:7px 8px; border-radius:13px; }.auth-promo-rail > div { gap:6px 10px; }.auth-promo-rail b { font-size:9px; }.auth-promo-rail i { width:3px; height:3px; } }
+      @media (max-width:390px) { .auth-promo-rail b:nth-of-type(3),.auth-promo-rail i:nth-of-type(2) { display:none; }.auth-promo-rail > div { gap:8px; } }
+      @media (prefers-reduced-motion:reduce) { .auth-scene::before,.auth-scene-route i,.auth-scene-promo,.auth-promo-rail { animation:none !important; transition:none !important; } }
+
+      /* Side-by-side auth composition on one continuous canvas. */
+      #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) {
+        display:grid; grid-template-columns:minmax(0,1fr) minmax(390px,500px); align-items:center; justify-content:stretch;
+        gap:clamp(28px,6vw,96px); width:100%; max-width:none; padding:clamp(24px,4vh,42px) clamp(26px,7vw,112px);
+      }
+      .auth-form-side { grid-column:2; justify-self:end; width:100%; max-width:500px; margin:0; }
+      .auth-scene-promo--left { left:clamp(30px,8vw,140px); top:29%; width:min(42vw,480px); max-width:480px; }
+      .auth-scene-promo--left strong { max-width:460px; font-size:clamp(30px,4vw,54px); line-height:1.04; }
+      .auth-scene-promo--left small { font-size:10px; }
+      .auth-scene-promo--left em { margin-top:4px; font-size:13px; }
+      .auth-scene-promo--right { display:none; }
+      .auth-promo-rail { justify-content:center; }
+      @media (max-width:900px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(340px,440px); gap:18px; padding:20px; }
+        .auth-scene-promo--left { left:24px; width:calc(100% - 390px); max-width:none; }
+        .auth-scene-promo--left strong { font-size:clamp(25px,4vw,36px); }
+      }
+      @media (max-width:700px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { display:flex; justify-content:center; padding:18px 14px 76px; }
+        .auth-form-side { grid-column:auto; justify-self:center; max-width:500px; margin:auto; }
+        .auth-scene-promo--left { display:none; }
+      }
+      @media (min-width:701px) and (max-width:1180px) {
+        .auth-scene-promo--left { left:24px; width:clamp(195px,calc((100vw - 700px) / 2),300px); max-width:300px; }
+        .auth-scene-promo--left strong { font-size:clamp(22px,2.5vw,30px); }
+        .auth-scene-promo--left em { font-size:11px; }
+      }
     </style>
       <script>
         (() => {
@@ -6781,6 +6873,12 @@
       </section>
       <!-- Customer Login and Registration -->
       <section id="authPanel" class="auth-screen" hidden>
+        <div class="auth-scene auth-scene-customer" aria-hidden="true">
+          <div class="auth-scene-route"><span></span><span></span><span></span><i>🚌</i></div>
+          <div class="auth-scene-promo auth-scene-promo--left"><small>BUS PARTNER OFFERS</small><strong>Make every trip<br />a little more yours.</strong><em>Explore journeys · Find an offer</em></div>
+          <div class="auth-scene-promo auth-scene-promo--right"><small>FEATURED OPERATORS</small><strong>Good journeys<br />start with a good ride.</strong><em>Discover travel partners</em></div>
+          <div class="auth-promo-rail"><span class="auth-promo-rail__label">BUSTRIP HIGHLIGHTS</span><div><b>Easy bus booking</b><i></i><b>Partner offers</b><i></i><b>Journey updates</b><i></i><b>Tickets in one place</b></div></div>
+        </div>
         <div class="auth-visual auth-visual-customer" aria-hidden="true">
           <div class="auth-visual-brand"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip<small>TRAVEL, SIMPLIFIED</small></span></div>
           <div class="auth-visual-copy">
@@ -6932,6 +7030,12 @@
       </section>
       <!-- Admin Login Panel -->
       <section id="adminLoginPanel" class="auth-screen auth-screen-admin" hidden>
+        <div class="auth-scene auth-scene-admin" aria-hidden="true">
+          <div class="auth-scene-route"><span></span><span></span><span></span><i>🚌</i></div>
+          <div class="auth-scene-promo auth-scene-promo--left"><small>TRIP OPERATIONS</small><strong>Every moving part,<br />in one clear view.</strong><em>Trips · Operators · Bookings</em></div>
+          <div class="auth-scene-promo auth-scene-promo--right"><small>ADMIN WORKSPACE</small><strong>Keep your service<br />running in rhythm.</strong><em>Review · Manage · Grow</em></div>
+          <div class="auth-promo-rail"><span class="auth-promo-rail__label">BUSTRIP WORKSPACE</span><div><b>Trip overview</b><i></i><b>Operator tools</b><i></i><b>Booking control</b><i></i><b>Clear reporting</b></div></div>
+        </div>
         <div class="auth-visual auth-visual-admin" aria-hidden="true">
           <div class="auth-visual-brand"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip<small>ADMIN WORKSPACE</small></span></div>
           <div class="auth-visual-copy">
@@ -16826,7 +16930,6 @@ if (recentContainer) {
     </script>
   </body>
 </html>
-
 
 
 
