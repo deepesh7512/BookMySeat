@@ -6439,7 +6439,119 @@
       #adminPanel .customer-batua-message:empty { display:none; }
       @media(max-width:680px) { #adminPanel .customer-batua-heading,#adminPanel .customer-batua-detail-heading,#adminPanel .customer-profile-detail-heading,#adminPanel .customer-profile-form-heading { align-items:stretch; flex-direction:column; } #adminPanel .customer-profile-heading-actions { flex-wrap:wrap; justify-content:flex-start; } #adminPanel .customer-profile-detail-actions { justify-content:flex-end; } #adminPanel .customer-profile-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-profile-actions { flex-wrap:wrap; } #adminPanel .customer-batua-detail-actions { justify-content:flex-end; } #adminPanel .customer-batua-stats,#adminPanel .customer-batua-detail-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } #adminPanel .customer-batua-form-grid { grid-template-columns:minmax(0,1fr); } #adminPanel .customer-batua-toolbar input { flex:1 1 100%; width:100%; } }
 
-      </style>
+  
+      /* Refined customer and admin authentication screens */
+      body:has(#authPanel:not([hidden])) > .site-footer,
+      body:has(#adminLoginPanel:not([hidden])) > .site-footer { display:none !important; }
+      body:has(#authPanel:not([hidden])), body:has(#adminLoginPanel:not([hidden])) { background:#f3f7f8; }
+      #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) {
+        display:grid; grid-template-columns:minmax(0,1.15fr) minmax(390px,.85fr); align-items:center;
+        gap:clamp(20px,4vw,58px); width:100%; max-width:1320px; min-height:100vh; min-height:100dvh;
+        margin:0 auto; padding:clamp(18px,3.2vw,48px); border:0; border-radius:0;
+        background:radial-gradient(ellipse at 20% 8%,#fff 0,transparent 46%),#f3f7f8; box-shadow:none;
+      }
+      .auth-visual {
+        position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between;
+        min-width:0; min-height:min(760px,calc(100dvh - 96px)); padding:clamp(30px,4.3vw,64px);
+        overflow:hidden; border:1px solid rgba(255,255,255,.16); border-radius:30px;
+        background:radial-gradient(circle at 86% 12%,rgba(110,223,216,.2),transparent 29%),linear-gradient(145deg,#113548,#155b6b 62%,#16838b);
+        color:#fff; box-shadow:0 24px 64px rgba(16,56,70,.16);
+      }
+      .auth-visual::before { content:""; position:absolute; z-index:-1; width:520px; height:520px; right:-245px; top:-245px; border:1px solid rgba(255,255,255,.13); border-radius:50%; box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02); }
+      .auth-visual::after { content:""; position:absolute; z-index:-1; width:420px; height:420px; left:-290px; bottom:-270px; border:1px solid rgba(255,255,255,.12); border-radius:50%; }
+      .auth-visual-brand { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:800; letter-spacing:0; }
+      .auth-visual-brand img { width:44px; height:44px; padding:5px; object-fit:contain; border:1px solid rgba(255,255,255,.22); border-radius:14px; background:rgba(255,255,255,.12); }
+      .auth-visual-brand span { display:grid; gap:3px; color:#fff; font-size:17px; font-weight:800; }
+      .auth-visual-brand small { color:#a8d5d9; font-size:9px; font-weight:750; letter-spacing:.16em; }
+      .auth-visual-copy { position:relative; z-index:1; max-width:600px; margin:40px 0 0; padding:0; }
+      .auth-visual-eyebrow { margin-bottom:17px; color:#a9e6df; font-size:10px; font-weight:800; letter-spacing:.18em; }
+      .auth-visual-title { max-width:620px; color:#fff; font-size:clamp(42px,5.2vw,72px); font-weight:760; letter-spacing:-.055em; line-height:1.02; }
+      .auth-visual-copy p { max-width:420px; margin:20px 0 0; color:rgba(240,250,250,.78); font-size:16px; line-height:1.7; }
+      .auth-visual-art { height:160px; margin-top:22px; }
+      .auth-route-line { top:76px; border-color:rgba(208,247,242,.45); }
+      .auth-route-stop { top:69px; width:15px; height:15px; border-color:#e6fbf8; background:#16838b; box-shadow:0 0 0 5px rgba(215,250,245,.09); }
+      .auth-route-stop-two { background:#f2c27d; }
+      .auth-route-city { top:101px; color:rgba(230,248,247,.66); }
+      .auth-moving-bus { top:26px; filter:drop-shadow(0 12px 12px rgba(0,0,0,.22)); animation-duration:11s; }
+      .auth-float-card { right:10%; top:0; border-color:rgba(222,249,245,.22); border-radius:12px; background:rgba(231,251,248,.12); box-shadow:0 10px 25px rgba(4,35,45,.12); backdrop-filter:blur(12px); }
+      .auth-float-card span { color:#f4c574; }
+      .auth-visual-footer { color:rgba(223,245,244,.66); font-size:11px; letter-spacing:.04em; }
+      .auth-visual-footer span { color:#fff; }
+      .auth-visual-admin { background:radial-gradient(circle at 85% 10%,rgba(125,168,220,.2),transparent 30%),linear-gradient(145deg,#192f48,#1e4b68 62%,#237889); }
+      .auth-form-side { position:relative; align-self:center; justify-self:center; width:min(100%,500px); padding:clamp(28px,3.5vw,46px); overflow:visible; border:1px solid #e0e8eb; border-radius:24px; background:#fff; box-shadow:0 22px 65px rgba(20,54,68,.105),0 3px 10px rgba(20,54,68,.035); animation:authCardEnter .48s cubic-bezier(.2,.75,.25,1) both; }
+      .auth-form-side::before { content:""; position:absolute; inset:0 22px auto; height:3px; border-radius:0 0 3px 3px; background:linear-gradient(90deg,#0b7182,#46b3ae,#e6b866); }
+      .auth-form-brand-mobile { display:none; }
+      .auth-form-kicker { display:block; margin:0 0 9px; color:#0e7886; font-size:10px; font-weight:800; letter-spacing:.15em; }
+      .auth-form-side h2 { margin:0; color:#173345; font-size:clamp(28px,3vw,35px); font-weight:760; letter-spacing:-.045em; line-height:1.15; }
+      .auth-form-intro { margin:9px 0 18px; color:#6a7e89; font-size:14px; line-height:1.55; }
+      .auth-status-message { margin:0 0 18px; padding:10px 12px; border:1px solid #e3eeee !important; border-radius:10px; background:#f5f9f9 !important; color:#526b76 !important; font-size:12px; line-height:1.45; }
+      .auth-form-side form { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+      .auth-form-side form:not([hidden]) { animation:authFormEnter .32s ease both; }
+      #registerForm:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; }
+      .auth-field { display:grid; min-width:0; gap:6px; }
+      .auth-field--wide { grid-column:1 / -1; }
+      .auth-field label { margin:0 !important; color:#425a66 !important; font-size:11px !important; font-weight:750 !important; letter-spacing:.015em !important; }
+      .auth-input-wrap { position:relative; display:flex; align-items:center; min-width:0; }
+      .auth-input-wrap > svg { position:absolute; z-index:1; left:13px; width:18px; height:18px; fill:none; stroke:#79919b; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+      #authPanel .auth-input-wrap input, #adminLoginPanel .auth-input-wrap input { width:100%; min-width:0; min-height:47px; margin:0; padding:11px 13px 11px 41px; border:1px solid #d9e4e8; border-radius:11px; background:#fbfcfd; color:#193545; font-family:inherit; font-size:14px; font-weight:500; line-height:1.3; box-shadow:inset 0 1px 2px rgba(20,54,68,.025); transition:border-color .18s,background .18s,box-shadow .18s; }
+      #authPanel .auth-input-wrap input::placeholder, #adminLoginPanel .auth-input-wrap input::placeholder { color:#9aabb3; font-weight:400; }
+      #authPanel .auth-input-wrap input:focus, #adminLoginPanel .auth-input-wrap input:focus { outline:0; border-color:#168594; background:#fff; box-shadow:0 0 0 4px rgba(22,133,148,.11); transform:none; }
+      .auth-submit { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:49px; margin:7px 0 0 !important; padding:12px 16px !important; border:1px solid #0c7184 !important; border-radius:12px !important; background:linear-gradient(105deg,#0d7183,#168b91) !important; color:#fff !important; font-size:14px !important; font-weight:750 !important; letter-spacing:.01em; box-shadow:0 8px 18px rgba(12,113,132,.19) !important; transition:transform .18s,box-shadow .18s,filter .18s; }
+      .auth-submit svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .18s; }
+      .auth-submit:hover { color:#fff !important; filter:brightness(1.05); transform:translateY(-1px); box-shadow:0 11px 22px rgba(12,113,132,.24) !important; }
+      .auth-submit:hover svg { transform:translateX(3px); }
+      .auth-submit:active { transform:scale(.99); }
+      .auth-switch-row { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 7px; margin:18px 0 0; padding-top:16px; border-top:1px solid #edf1f3; }
+      .auth-switch-row p { margin:0; color:#748791; font-size:12px; }
+      #authSwitchBtn { margin:0 !important; padding:5px 3px !important; border:0; background:transparent; color:#0c7184; font-size:12px !important; font-weight:750; box-shadow:none; }
+      #authSwitchBtn:hover { color:#075d70; text-decoration:underline; transform:none; }
+      #authNewTicketBtn, #adminLoginBackBtn { display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; margin:11px 0 0 !important; padding:9px 13px !important; border:1px solid #dce7ea; border-radius:11px; background:#fff; color:#506b76; font-size:12px !important; font-weight:700; box-shadow:none; }
+      #authNewTicketBtn:hover, #adminLoginBackBtn:hover { border-color:#b7d4d8; background:#f6fbfb; color:#0c7184; transform:none; }
+      .auth-legal-note { margin:14px 0 0; color:#91a0a7; font-size:10px; line-height:1.5; text-align:center; }
+      .auth-legal-note a { color:#0c7184; font-weight:700; text-decoration:none; }
+      .auth-legal-note a:hover { text-decoration:underline; }
+      #authPanel #logoutBtn { width:100%; margin:12px 0 0; }
+      @media (max-width:900px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(340px,.95fr); gap:18px; padding:18px; }
+        .auth-visual { min-height:calc(100dvh - 36px); padding:30px; }
+        .auth-form-side { padding:28px; }
+      }
+      @media (max-width:700px) {
+        #authPanel:not([hidden]), #adminLoginPanel:not([hidden]) { grid-template-columns:minmax(0,1fr); align-content:start; gap:0; min-height:100dvh; padding:0 12px 22px; }
+        .auth-visual { min-height:230px; padding:20px 22px; border-radius:0 0 22px 22px; }
+        .auth-visual-brand { font-size:15px; }
+        .auth-visual-brand img { width:36px; height:36px; border-radius:11px; }
+        .auth-visual-brand span { font-size:15px; }
+        .auth-visual-brand small { font-size:8px; }
+        .auth-visual-copy { max-width:64%; margin:28px 0 0; }
+        .auth-visual-eyebrow { margin-bottom:8px; font-size:8px; }
+        .auth-visual-title { font-size:clamp(27px,7.7vw,38px); }
+        .auth-visual-copy p { max-width:270px; margin-top:8px; font-size:12px; line-height:1.4; }
+        .auth-visual-art { position:absolute; right:6px; bottom:0; width:45%; height:112px; margin:0; transform:scale(.8); transform-origin:right bottom; }
+        .auth-route-line { top:55px; }
+        .auth-route-stop { top:48px; width:12px; height:12px; }
+        .auth-route-city { top:73px; font-size:7px; }
+        .auth-moving-bus { top:6px; font-size:34px; }
+        .auth-float-card { top:0; right:7%; padding:6px 8px; font-size:8px; }
+        .auth-visual-footer { display:none; }
+        .auth-form-side { z-index:2; width:100%; max-width:520px; margin:-12px auto 0; padding:25px 21px 21px; border-radius:20px; }
+        .auth-form-brand-mobile { display:none; }
+        .auth-form-intro { margin:7px 0 14px; font-size:13px; }
+        .auth-status-message { margin-bottom:14px; }
+        .auth-form-side form { gap:12px; }
+        #registerForm:not([hidden]) { gap:10px; }
+      }
+      @media (max-width:390px) {
+        #registerForm:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+        #registerForm .auth-field--wide { grid-column:auto; }
+        .auth-visual { min-height:218px; }
+        .auth-form-side { padding:23px 17px 19px; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        .auth-moving-bus,.auth-float-card,.auth-form-side,.auth-form-side form:not([hidden]) { animation:none !important; }
+        .auth-submit,.auth-submit svg,#authPanel .auth-input-wrap input,#adminLoginPanel .auth-input-wrap input { transition:none !important; }
+      }
+    </style>
       <script>
         (() => {
           const iconPaths = {
@@ -6667,14 +6779,14 @@
         </form>
         </div>
       </section>
-      <!-- Step 10A: Customer Login and Registration -->
-      <section id="authPanel" hidden>
+      <!-- Customer Login and Registration -->
+      <section id="authPanel" class="auth-screen" hidden>
         <div class="auth-visual auth-visual-customer" aria-hidden="true">
-          <div class="auth-visual-brand">BUSTRIP <span>BOOKING</span></div>
+          <div class="auth-visual-brand"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip<small>TRAVEL, SIMPLIFIED</small></span></div>
           <div class="auth-visual-copy">
             <span class="auth-visual-eyebrow">YOUR JOURNEY STARTS HERE</span>
-            <div class="auth-visual-title">Travel with ease.</div>
-            <p>Find your bus, choose your seat, and keep every trip in one place.</p>
+            <div class="auth-visual-title">Travel well.<br />Arrive happy.</div>
+            <p>Find your bus, choose your seat, and keep every journey close at hand.</p>
           </div>
           <div class="auth-visual-art">
             <div class="auth-route-line"></div>
@@ -6689,80 +6801,51 @@
           <div class="auth-visual-footer"><span>Simple booking.</span> More time for the journey.</div>
         </div>
         <div class="auth-form-side">
-        <h2 id="authTitle">Customer Login</h2>
-        <p id="authMessage" role="status">
-          Login or create your customer account.
-        </p>
-        <form id="loginForm">
-          <label for="loginEmail">Email Address</label>
-          <input
-            id="loginEmail"
-            type="email"
-            placeholder="Enter your registered email"
-            required
-          />
-          <label for="loginPassword">Password</label>
-          <input
-            id="loginPassword"
-            type="password"
-            minlength="6"
-            placeholder="Enter password"
-            required
-          />
-          <button type="submit">Login</button>
-        </form>
-        <form id="registerForm" hidden>
-          <label for="regName">Full Name</label>
-          <input
-            id="regName"
-            maxlength="80"
-            placeholder="Enter your name"
-            required
-          />
-          <label for="regMobile">Mobile Number</label>
-          <input
-            id="regMobile"
-            type="text"
-            inputmode="numeric"
-            autocomplete="tel-national"
-            maxlength="10"
-            minlength="10"
-            pattern="[6-9][0-9]{9}"
-            placeholder="10-digit mobile number"
-            required
-          />
-          <label for="regEmail">Email Address</label>
-          <input
-            id="regEmail"
-            type="email"
-            placeholder="Enter your email"
-            required
-          />
-          <label for="regPassword">Create Password</label>
-          <input
-            id="regPassword"
-            type="password"
-            minlength="6"
-            placeholder="Minimum 6 characters"
-            required
-          />
-          <label for="regConfirmPassword">Confirm Password</label>
-          <input
-            id="regConfirmPassword"
-            type="password"
-            minlength="6"
-            placeholder="Re-enter password"
-            required
-          />
-          <button type="submit">Create Customer Account</button>
-        </form>
-        <p id="authSwitchText">New customer?</p>
-        <button type="button" id="authSwitchBtn">Create Account</button>
-        <button type="button" id="logoutBtn" hidden>Logout</button>
-        <button type="button" id="authNewTicketBtn">New Ticket</button>
+          <div class="auth-form-brand-mobile"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip</span></div>
+          <span class="auth-form-kicker">CUSTOMER ACCOUNT</span>
+          <h2 id="authTitle">Welcome back</h2>
+          <p class="auth-form-intro">Sign in to manage bookings and keep your travel details together.</p>
+          <p id="authMessage" class="auth-status-message" role="status" aria-live="polite">Login or create your customer account.</p>
+          <form id="loginForm" class="auth-login-form">
+            <div class="auth-field">
+              <label for="loginEmail">Email address</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6" /></svg><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required /></div>
+            </div>
+            <div class="auth-field">
+              <label for="loginPassword">Password</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" /></svg><input id="loginPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Enter your password" required /></div>
+            </div>
+            <button class="auth-submit" type="submit"><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+          </form>
+          <form id="registerForm" class="auth-register-form" hidden>
+            <div class="auth-field auth-field--wide">
+              <label for="regName">Full name</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg><input id="regName" maxlength="80" autocomplete="name" placeholder="Enter your full name" required /></div>
+            </div>
+            <div class="auth-field">
+              <label for="regMobile">Mobile number</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M10 6h4m-3 12h2" /></svg><input id="regMobile" type="text" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" required /></div>
+            </div>
+            <div class="auth-field">
+              <label for="regEmail">Email address</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6" /></svg><input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required /></div>
+            </div>
+            <div class="auth-field">
+              <label for="regPassword">Create password</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" /></svg><input id="regPassword" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required /></div>
+            </div>
+            <div class="auth-field">
+              <label for="regConfirmPassword">Confirm password</label>
+              <div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" /></svg><input id="regConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter password" required /></div>
+            </div>
+            <button class="auth-submit auth-field--wide" type="submit"><span>Create account</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+          </form>
+          <div class="auth-switch-row"><p id="authSwitchText">New customer?</p><button type="button" id="authSwitchBtn">Create account</button></div>
+          <button type="button" id="logoutBtn" hidden>Logout</button>
+          <button type="button" id="authNewTicketBtn">← Back to bus search</button>
+          <p class="auth-legal-note">Your account details are used to manage your bookings. <a href="./legal.html#privacy">Privacy policy</a></p>
         </div>
-      </section>
-      <section id="dashboardPanel" hidden>
+      </section>      <section id="dashboardPanel" hidden>
         <div class="customer-header-actions">
           <button id="dashboardLogoutBtn" type="button" aria-label="Logout" title="Logout">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67zM19 3H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
@@ -6848,51 +6931,37 @@
         <div id="pnrResult"></div>
       </section>
       <!-- Admin Login Panel -->
-      <section id="adminLoginPanel" hidden>
+      <section id="adminLoginPanel" class="auth-screen auth-screen-admin" hidden>
         <div class="auth-visual auth-visual-admin" aria-hidden="true">
-          <div class="auth-visual-brand">BUSTRIP <span>BOOKING</span></div>
+          <div class="auth-visual-brand"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip<small>ADMIN WORKSPACE</small></span></div>
           <div class="auth-visual-copy">
             <span class="auth-visual-eyebrow">OPERATIONS DASHBOARD</span>
-            <div class="auth-visual-title">Everything in motion.</div>
+            <div class="auth-visual-title">Your operations,<br />in sync.</div>
             <p>Manage routes, trips, bookings, and payments from one clear workspace.</p>
           </div>
           <div class="auth-visual-art">
             <div class="auth-route-line"></div>
-            <i class="auth-route-stop auth-route-stop-one"></i>
-            <i class="auth-route-stop auth-route-stop-two"></i>
-            <i class="auth-route-stop auth-route-stop-three"></i>
-            <span class="auth-route-city auth-route-city-one">OPERATIONS</span>
-            <span class="auth-route-city auth-route-city-two">ON TRACK</span>
-            <span class="auth-moving-bus">🚌</span>
-            <div class="auth-float-card"><span>✓</span> All trips in view</div>
+            <i class="auth-route-stop auth-route-stop-one"></i><i class="auth-route-stop auth-route-stop-two"></i><i class="auth-route-stop auth-route-stop-three"></i>
+            <span class="auth-route-city auth-route-city-one">OPERATIONS</span><span class="auth-route-city auth-route-city-two">ON TRACK</span>
+            <span class="auth-moving-bus">🚌</span><div class="auth-float-card"><span>✓</span> All trips in view</div>
           </div>
           <div class="auth-visual-footer"><span>Clear oversight.</span> Smoother journeys.</div>
         </div>
         <div class="auth-form-side">
-        <h2>Admin Login</h2>
-        <p id="adminLoginMessage" role="status">Enter Admin credentials...</p>
-        <form id="adminLoginForm">
-          <label for="adminUsername">Admin Email</label>
-          <input
-            id="adminUsername"
-            type="email"
-            required
-            autocomplete="username"
-            placeholder="Admin email"
-          />
-          <label for="adminPassword">Password</label>
-          <input
-            id="adminPassword"
-            type="password"
-            required
-            autocomplete="current-password"
-          />
-          <button type="submit">Login as Admin</button>
-        </form>
-        <button type="button" id="adminLoginBackBtn">New Ticket</button>
+          <div class="auth-form-brand-mobile"><img src="./assets/bustrip-mark.svg" alt="" /><span>BusTrip</span></div>
+          <span class="auth-form-kicker">SECURE ADMIN ACCESS</span>
+          <h2>Welcome back</h2>
+          <p class="auth-form-intro">Sign in to continue to the BusTrip operations workspace.</p>
+          <p id="adminLoginMessage" class="auth-status-message" role="status" aria-live="polite">Enter Admin credentials...</p>
+          <form id="adminLoginForm" class="auth-login-form">
+            <div class="auth-field"><label for="adminUsername">Admin email</label><div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6" /></svg><input id="adminUsername" type="email" autocomplete="username" placeholder="admin@example.com" required /></div></div>
+            <div class="auth-field"><label for="adminPassword">Password</label><div class="auth-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" /></svg><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required /></div></div>
+            <button class="auth-submit" type="submit"><span>Sign in to admin</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+          </form>
+          <button type="button" id="adminLoginBackBtn" class="auth-back-search">← Back to bus search</button>
+          <p class="auth-legal-note">Authorized BusTrip administrators only.</p>
         </div>
-      </section>
-      <section id="adminPanel" hidden>
+      </section>      <section id="adminPanel" hidden>
         <div class="admin-panel-header-card">
           <div class="admin-header-actions"></div>
           <div class="admin-panel-heading-content">
@@ -11496,8 +11565,8 @@
           loginForm.hidden = registerMode;
           registerForm.hidden = !registerMode;
           authTitle.textContent = registerMode
-            ? "Customer Registration"
-            : "Customer Login";
+            ? "Create your account"
+            : "Welcome back";
           authSwitchBtn.textContent = registerMode
             ? "Back to Login"
             : "Create Account";
@@ -11507,7 +11576,7 @@
           showMessage(
             registerMode
               ? "Create your account."
-              : "Log in with your Supabase customer account.",
+              : "Sign in to see your bookings and keep your trips together.",
           );
         }
         function refreshAuthStatus() {
@@ -11518,7 +11587,7 @@
             authSwitchBtn.hidden = true;
             authSwitchText.hidden = true;
           } else {
-            showMessage("Log in or create a new customer account.");
+            showMessage("Sign in or create an account to manage your trips.");
             logoutBtn.hidden = true;
             authSwitchBtn.hidden = false;
             authSwitchText.hidden = false;
@@ -16757,3 +16826,7 @@ if (recentContainer) {
     </script>
   </body>
 </html>
+
+
+
+
