@@ -3,7 +3,7 @@ import "./portal.css";
 let portalScriptsPromise: Promise<void> | undefined;
 const scripts=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",...Array.from({length:7},(_,i)=>import.meta.env.BASE_URL+"legacy/"+String(i).padStart(2,"0")+"-"+["table-tools","busy-indicator","portal-core","admin-management","customer-engine","table-sorting","android-back"][i]+".js")];
 function loadPortalScripts(){if(!portalScriptsPromise)portalScriptsPromise=(async()=>{for(const src of scripts)await new Promise<void>((resolve,reject)=>{const e=document.createElement("script");e.src=src;e.async=false;e.onload=()=>resolve();e.onerror=()=>reject(new Error("Could not load "+src));document.head.appendChild(e)})})();return portalScriptsPromise}
-export default function Portal(){const [err,setErr]=useState("");useEffect(()=>{let cancelled=false;loadPortalScripts().catch(e=>{if(!cancelled)setErr(e instanceof Error?e.message:"Portal scripts failed to load.")});return()=>{cancelled=true}},[]);return <>{err&&<div role="alert" className="portal-load-error">BusTrip could not load: {err}. Refresh the page or check your connection.</div>}<div id="portal-root">
+export default function Portal(){const [err,setErr]=useState("");useEffect(()=>{let cancelled=false;loadPortalScripts().catch(e=>{if(!cancelled)setErr(e instanceof Error?e.message:"Portal scripts failed to load.")});return()=>{cancelled=true}},[]);return <>{err&&<div role="alert" className="portal-load-error">BusTrip could not load: {err}. Refresh the page or check your connection.</div>}<main id="portal-root">
       <div>
               <div id="appBusyBar" aria-hidden="true" />
               <div id="appBusyOverlay" role="status" aria-live="polite" aria-label="Processing">
@@ -1204,4 +1204,4 @@ export default function Portal(){const [err,setErr]=useState("");useEffect(()=>{
               </footer>
             </div>
       
-</div></>}
+</main></>}
